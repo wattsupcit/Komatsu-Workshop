@@ -112,8 +112,8 @@ export function camAt(f) {
   if (f <= 175) {
     // S01: Hook — Balete trunk & swirling smoke, tilting gently up to glowing Kapre on high branch
     c = camFromKeys([
-      { f: 0,   pos: [0.8, 3.2, 11.4], look: [0.6, 4.2, -1.8], fov: 46, roll: 0 },
-      { f: 175, pos: [1.8, 5.2, 10.6], look: [1.5, 7.2, -1.2], fov: 45, roll: -1.5, ease: 'smooth' },
+      { f: 0,   pos: [1.3, 3.4, 11.8], look: [1.2, 4.4, -1.6], fov: 46, roll: 0 },
+      { f: 175, pos: [2.1, 5.4, 10.8], look: [1.9, 7.4, -1.1], fov: 45, roll: -1.5, ease: 'smooth' },
     ], f);
   } else if (f <= 324) {
     // S02: Wide Barrio Reveal — villagers hurrying away from Balete (100% clear of houses!)
@@ -194,10 +194,10 @@ export function camAt(f) {
   } else if (f <= 1720) {
     // S11: Continuous tilt-up from Cardo looking up -> pair of blue tsinelas hanging neatly on top branch!
     c = camFromKeys([
-      { f: 1541, pos: [0.4, 1.45, 7.2],  look: [0.0, 1.1, 0.3],    fov: 44, roll: 0 },
-      { f: 1620, pos: [1.8, 5.4, 7.6],   look: [1.8, 5.8, -1.0],   fov: 43, roll: 0, ease: 'smooth' },
-      { f: 1685, pos: [2.4, 8.6, 5.0],   look: [2.4, 8.6, -1.0],   fov: 40, roll: 0, ease: 'smooth' },
-      { f: 1720, pos: [2.4, 8.65, 4.5],  look: [2.4, 8.6, -1.0],   fov: 39, roll: 0, ease: 'smooth' },
+      { f: 1541, pos: [0.4, 1.45, 7.2],  look: [0.0, 1.1, 0.3],     fov: 44, roll: 0 },
+      { f: 1620, pos: [1.8, 6.2, 7.6],   look: [1.8, 6.6, -1.0],    fov: 43, roll: 0, ease: 'smooth' },
+      { f: 1685, pos: [2.4, 10.05, 5.0], look: [2.4, 10.05, -1.0],  fov: 40, roll: 0, ease: 'smooth' },
+      { f: 1720, pos: [2.4, 10.1, 4.5],  look: [2.4, 10.05, -1.0],  fov: 39, roll: 0, ease: 'smooth' },
     ], f);
   } else {
     // S12: Comedic wide pull-back — tiny barefoot Cardo jumping futilely at the giant Balete base!
@@ -364,7 +364,7 @@ export function actorsAt(f, T) {
     const sw = f * 0.09;
     out.push({
       key: `tsinelas_${q(sw, 1)}`,
-      x: 2.4, y: 7.55, z: -1.0, s: 0.88, blob: false, order: 4,
+      x: 2.4, y: 9.05, z: -1.0, s: 0.88, blob: false, order: 4,
       draw: (p) => T.fxTsinelasBranch(p, sw),
     });
   }
@@ -381,7 +381,7 @@ export function actorsAt(f, T) {
     const sw = f * 0.09;
     out.push({
       key: `tsinelas_s12_${q(sw, 1)}`,
-      x: 2.4, y: 7.6, z: -1.0, s: 0.95, blob: false, order: 4,
+      x: 2.4, y: 9.1, z: -1.0, s: 0.95, blob: false, order: 4,
       draw: (p) => T.fxTsinelasBranch(p, sw),
     });
   }
