@@ -1,0 +1,111 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      job:        { description: "folder under jobs/ (needs story.js)", required: true, default: "soldier-test" }
+      shards:     { description: "parallel shards (max 20)", required: true, default: "12" }
+      first:      { description: "first frame (blank = 0)", required: false, default: "" }
+      last:       { description: "last frame (blank = TOTAL-1 from story.js)", required: false, default: "" }
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      total:  ${{ steps.m.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          J="jobs/${{ inputs.job }}"; test -f "$J/story.js" || { echo "no $J/story.js"; exit 1; }
+          TOTAL=$(grep -oP 'TOTAL\s*=\s*\K[0-9]+' "$J/story.js" | head -1)
+          A="${{ inputs.first }}"; B="${{ inputs.last }}"
+          A=${A:-0}; B=${B:-$((TOTAL-1))}
+          echo "total=$((B-A+1))" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(python3 tools/shards.py $A $B ${{ inputs.shards }})" >> "$GITHUB_OUTPUT"
+          echo "frames $A-$B of TOTAL=$TOTAL"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm i -g playwright
+          npx playwright install --with-deps chromium
+      - name: Project setup (three.js + toon library)
+        run: |
+          bash kit/tools/setup.sh "$PWD/build"
+          cp "jobs/${{ inputs.job }}/story.js" build/web/story.js
+          # optional per-job engine overrides (modified main.js, roman.js, paint.js, motion.js, extra modules)
+          if [ -d "jobs/${{ inputs.job }}/web" ]; then cp -r "jobs/${{ inputs.job }}/web/." build/web/; fi
+          cat build/web/toonbase.js build/web/roman.js $(ls build/web/props.js 2>/dev/null) > build/web/toon.js
+      - name: Render ${{ matrix.range }}
+        working-directory: build
+        run: |
+          mkdir -p frames
+          node render.mjs frames "${{ matrix.range }}" 2>&1 | tail -20 | tee "frames/_timing-${{ matrix.i }}.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.i }}
+          path: build/frames/
+          retention-days: 3
+          compression-level: 0
+
+  finish:
+    needs: [plan, render]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "frames-*"
+          path: frames
+          merge-multiple: true
+      - name: Encode
+        run: |
+          which ffmpeg >/dev/null || { sudo apt-get update -y && sudo apt-get install -y ffmpeg; }
+          J="jobs/${{ inputs.job }}"; mkdir -p out
+          ls frames | head -3; echo "frames: $(ls frames | grep -c '^f')"; cp frames/_timing-*.txt out/ 2>/dev/null || true
+          FIRST=$(ls frames | grep '^f' | head -1 | sed 's/[^0-9]//g' | sed 's/^0*//'); FIRST=${FIRST:-0}
+          if [ ! -f "$J/mix_raw.wav" ] && [ -f "$J/voice.mp3" ]; then
+            if [ -f "$J/music.wav" ] && [ -f "$J/sfx.wav" ]; then
+              python3 -c "import numpy" 2>/dev/null || pip install -q numpy
+              python3 tools/mix.py "$J/voice.mp3" "$J/music.wav" "$J/sfx.wav" "$J/mix_raw.wav"
+            else
+              ffmpeg -v error -y -i "$J/voice.mp3" -ac 1 -ar 48000 "$J/mix_raw.wav"   # voice only
+            fi
+          fi
+          if [ -f "$J/mix_raw.wav" ]; then
+            ffmpeg -v error -y -i "$J/mix_raw.wav" -af "loudnorm=I=-14:TP=-1.5:LRA=7" -ar 48000 -ac 2 mix.wav
+            ffmpeg -v error -y -framerate 30 -start_number $FIRST -i frames/f%04d.jpg -i mix.wav -map 0:v:0 -map 1:a:0 \
+              -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/${{ inputs.job }}.mp4
+          else
+            ffmpeg -v error -y -framerate 30 -start_number $FIRST -i frames/f%04d.jpg \
+              -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart out/${{ inputs.job }}.mp4
+          fi
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height -of compact out/${{ inputs.job }}.mp4
+          echo "--- QA (empty = no black/frozen spans)"
+          ffmpeg -i out/${{ inputs.job }}.mp4 -vf "freezedetect=n=0.0005:d=0.4,blackdetect=d=0.05" -an -f null - 2>&1 | grep -E "freeze_start|black_start" || true
+          ffmpeg -v error -y -i out/${{ inputs.job }}.mp4 -vf "fps=2,scale=180:-1,tile=10x4" -frames:v 1 out/qa_sheet.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ inputs.job }}
+          path: out/
+          retention-days: 7
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.job }}-${{ github.run_number }}"
+          gh release create "$TAG" out/* --title "$TAG" --notes "Rendered by run ${{ github.run_id }}" 
