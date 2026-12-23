@@ -170,8 +170,8 @@ mainBranch.rotation.z = -1.46; mainBranch.rotation.y = -0.25;
 // Left counter-branch at y=7.4
 const leftBranch = add(new THREE.CylinderGeometry(0.28, 0.55, 5.4, 9), M.bark, -2.3, 7.4, 0.1, baleteG);
 leftBranch.rotation.z = 1.38;
-// Upper crown branch for the highest tsinelas reveal (y=8.9, x=2.2, z=+1.6 local -> world z=-1.2)
-const topBranch = add(new THREE.CylinderGeometry(0.18, 0.34, 4.4, 8), M.bark, 2.0, 8.95, 1.45, baleteG);
+// Upper crown branch for the highest tsinelas reveal (y=10.45, cleanly above Kapre's head!)
+const topBranch = add(new THREE.CylinderGeometry(0.18, 0.34, 4.4, 8), M.bark, 2.0, 10.45, 1.45, baleteG);
 topBranch.rotation.z = -1.48; topBranch.rotation.y = -0.22;
 
 // Hanging aerial roots / vines (only on outer flanks so they never block characters!)
