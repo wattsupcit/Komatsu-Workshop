@@ -34,6 +34,24 @@ def runs(n):
         out.append((r, js))
     return out
 
+def purge_runs(slug):
+    """Delete this job's workflow runs (their logs and run files go with them). Called by cleanup."""
+    import json, os, urllib.request
+    base = "https://api.github.com/repos/wattsupcit/Komatsu-Workshop"
+    def call(u, m="GET"):
+        rq = urllib.request.Request(base + u, method=m, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
+        b = urllib.request.urlopen(rq).read()
+        return json.loads(b) if b else None
+    def every(u, key):
+        n = 1
+        while True:
+            x = call(f"{u}?per_page=100&page={n}")[key]; yield from x; n += 1
+            if len(x) < 100: return
+    ids = {r["id"] for r in every("/actions/runs", "workflow_runs") if r["display_title"] in (f"render {slug}", f"stills {slug}") and r["status"] == "completed"}
+    ids |= {a["workflow_run"]["id"] for a in every("/actions/artifacts", "artifacts") if a["name"] == f"video-{slug}"}
+    for i in ids: call(f"/actions/runs/{i}", "DELETE")
+    print(f"deleted {len(ids)} run(s) with their logs and files")
+
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     c, a = sys.argv[1], sys.argv[2:]
@@ -102,5 +120,6 @@ def main():
             if r["tag_name"].startswith(slug + "-"):
                 api(f"/releases/{r['id']}", "DELETE"); api(f"/git/refs/tags/{r['tag_name']}", "DELETE"); n += 1
         print(f"removed jobs/{slug} and {n} release(s)")
+        purge_runs(slug)
     else: sys.exit(__doc__)
 main()
