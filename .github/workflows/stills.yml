@@ -1,0 +1,40 @@
+name: stills
+on:
+  workflow_dispatch:
+    inputs:
+      job:    { description: "folder under jobs/", required: true, default: "vasa" }
+      frames: { description: "comma separated frame numbers", required: true }
+permissions:
+  contents: write
+jobs:
+  stills:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm i -g playwright
+          npx playwright install --with-deps chromium
+      - name: Project setup
+        run: |
+          bash kit/tools/setup.sh "$PWD/build"
+          cp "jobs/${{ inputs.job }}/story.js" build/web/story.js
+          if [ -d "jobs/${{ inputs.job }}/web" ]; then cp -r "jobs/${{ inputs.job }}/web/." build/web/; fi
+          cat build/web/toonbase.js build/web/roman.js $(ls build/web/props.js 2>/dev/null) > build/web/toon.js
+      - name: Render stills
+        working-directory: build
+        run: |
+          mkdir -p stills
+          node render.mjs stills "${{ inputs.frames }}" 2>&1 | tail -40 | tee stills/_log.txt
+          pip install -q pillow 2>/dev/null || true
+          python3 sheet.py stills stills/sheet.jpg 8 || true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.job }}-stills-${{ github.run_number }}"
+          FULL=$(ls build/stills/*.png build/stills/*.jpg 2>/dev/null | grep -v "sheet.jpg" | head -8 | tr "\n" " ")
+          gh release create "$TAG" build/stills/sheet.jpg build/stills/_log.txt $FULL --title "$TAG" --notes "stills run ${{ github.run_id }}: ${{ inputs.frames }}"
