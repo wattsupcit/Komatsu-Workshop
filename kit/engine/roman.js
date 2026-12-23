@@ -172,11 +172,18 @@ for (const [k, v] of Object.entries(FACES)) if (OUTFITS[k]) Object.assign(OUTFIT
 export const romanFront = (p, key, opts = {}) => {
   const O = typeof key === "string" ? OUTFITS[key] : key;
   const { expr = "neutral", blink = 0, look = 0, facing = 0, seed = 3, L = "hang", R = O.spear ? "spear" : "hang", tilt = 0, headTilt = 0,
-    bob = 0, nohelmet = false, light = rad(-120), web = false, step = 0 } = opts;
+    bob = 0, nohelmet = false, light = rad(-120), web = false, step = 0, gait = null, dir = 1, amt = 1, from = null, k = 1, sway = 0 } = opts;
+  // side walk: pass gait (cycles), dir (+1 right, -1 left) and amt (0 = standing). Use M.travel() so feet stay planted.
+  const walking = gait != null && amt > 0, footAt = (side) => {
+    const t = (((gait + (side > 0 ? 0.5 : 0)) % 1) + 1) % 1;
+    if (t < 0.5) return { x: 1 - 4 * t, lift: 0 }; // planted: moves back exactly as fast as the body moves forward
+    const k = (t - 0.5) * 2; return { x: -1 + 2 * k * k * (3 - 2 * k), lift: Math.sin(Math.PI * k) };
+  };
   const lid = lidOf(blink), skin = O.skin ?? SKIN;
   const H = headBlob(seed, 118, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const torsoL = O.stout ? 1.12 : 1.08, legsL = 1.38, sole = 975;
-  const torsoBot = sole - legsL * HH - bob * HH, chin = torsoBot - torsoL * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
+  const gbob = walking ? amt * (0.035 * Math.abs(Math.sin(2 * Math.PI * gait)) - 0.02) : 0; // body highest as the legs pass
+  const torsoBot = sole - legsL * HH - (bob + gbob) * HH, chin = torsoBot - torsoL * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u, cx = 300;
   const modern = !!O.modern; // modern outfit: no Roman skirt block, real trousers, shoes
   const legCol = modern ? (O.pants ?? "#34404d") : mix(O.tunic, INK, 0.62), armCol = mix(O.tunic, INK, 0.5);
@@ -192,17 +199,21 @@ export const romanFront = (p, key, opts = {}) => {
   const dress = !!O.dress;
   for (const side of [-1, 1]) {
     const up = Math.max(0, Math.sin(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0)))) * 30 * (step ? 1 : 0);
-    const hx = cx + side * 16 * u, fx = cx + side * 22 * u, fy = sole - 4 * u - up;
-    const legPts = curve([hx, hipY], [(hx + fx) / 2 + side * 2 * u, (hipY + fy) / 2], [fx, fy]);
+    const ft = walking ? footAt(side) : null, hx = cx + side * 16 * u;
+    const fx = cx + side * (ft ? 22 - 8 * amt : 22) * u + (ft ? dir * ft.x * 60 * amt : 0), fy = sole - 4 * u - (ft ? ft.lift * 30 * amt : up);
+    const knee = ft ? dir * (6 + 24 * ft.lift) * amt : side * 2 * u;
+    const legPts = curve([hx, hipY], [(hx + fx) / 2 + knee, (hipY + fy) / 2], [fx, fy]);
     if (modern) p.stroke(legPts, 9.2 * u + 3, INK);
     p.stroke(legPts, modern ? 9.2 * u : 5.8 * u, legCol);
     const sandal = modern ? (O.shoes ?? "#1c1a1a") : O.helmet ? LEATHER : "#5a3b2a", sw = modern ? 10.5 * u : 7.5 * u, sl = modern ? 15 : 13;
-    p.stroke([[fx - side * 3 * u, fy], [fx + side * sl * u, fy + 0.5 * u]], sw + 3, INK);
-    p.stroke([[fx - side * 3 * u, fy], [fx + side * sl * u, fy + 0.5 * u]], sw, sandal);
+    const toe = walking && amt > 0.3 ? dir : side;
+    p.stroke([[fx - toe * 3 * u, fy], [fx + toe * sl * u, fy + 0.5 * u]], sw + 3, INK);
+    p.stroke([[fx - toe * 3 * u, fy], [fx + toe * sl * u, fy + 0.5 * u]], sw, sandal);
     if (O.helmet) for (let k = 1; k <= 3; k++) p.stroke([[fx - 4 * u, fy - k * 0.07 * HH], [fx + 4 * u, fy - k * 0.07 * HH - 2 * u]], 2 * u, LEATHER);
   }
   // ---- upper body ----
-  p.rot = tilt ? [rad(tilt), cx, hipY] : null;
+  const lean = tilt + (walking ? dir * 3 * amt : 0);
+  p.rot = lean || sway ? [rad(lean), cx, hipY, sway * 7 * u, 0] : null;
   const T = { a: (0.4 * W) / 1.06 * (O.stout ? 1.12 : 1), b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.6, egg: O.stout ? 0.17 : 0.12, asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = cx + 3 * u * facing, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
   const S = (side) => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
@@ -222,10 +233,19 @@ export const romanFront = (p, key, opts = {}) => {
       case "reach": { const lf = (opts.lift || 0) * 0.62 * HH; return { pts: [s, [X(42), s[1] - 0.12 * HH - lf * 0.6], [X(82), s[1] - 0.5 * HH - lf]], front: false }; }
       case "cheek": return { pts: [s, [X(16), s[1] + 0.05 * HH], [cx + side * (H.a + 2 * u), hc + 0.25 * H.b]], front: false };
       case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], front: false, thumb: true };
-      default: return { pts: [s, [X(4), s[1] + 0.48 * HH], [X(3), chin + 1.04 * HH]], front: false };
+      default: { // hanging arms swing against the legs while walking
+        const sw = walking ? dir * footAt(-side).x * 26 * amt : 0;
+        return { pts: [s, [X(4) + sw * 0.4, s[1] + 0.48 * HH], [X(3) + sw, chin + 1.04 * HH - Math.abs(sw) * 0.25]], front: false };
+      }
     }
   };
-  const arms = [arm(-1, L), arm(1, R)];
+  // smooth gestures: from = [leftPose, rightPose] we are leaving, k = 0..1 (may overshoot, see M.gesture)
+  const blendArm = (side, to, i) => {
+    const b = arm(side, to); if (!from || k === 1) return b;
+    const a = arm(side, from[i]), pts = b.pts.map((q, j) => [a.pts[j][0] + (q[0] - a.pts[j][0]) * k, a.pts[j][1] + (q[1] - a.pts[j][1]) * k]);
+    return { ...(k < 0.5 ? a : b), pts };
+  };
+  const arms = [blendArm(-1, L, 0), blendArm(1, R, 1)];
   const drawArm = (a) => {
     const [hx, hy] = a.pts[2], cv = curve(a.pts[0], a.pts[1], a.pts[2]);
     if (modern) { // sleeve with an ink outline and a skin-coloured hand (no bare grey stick)

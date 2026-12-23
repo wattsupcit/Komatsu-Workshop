@@ -47,3 +47,26 @@ export const blinkAt = (f, seed) => { const per = 38 + (seed * 17) % 31, ph = (f
 export const walk = (f, f0, speed = 1.1, stride = 0.8) => { const t = Math.max(0, f - f0) / 30; return { dist: t * speed, phase: (t * speed / (2 * stride)) % 1 }; };
 /** Round values used in card keys so canvas redraws happen only when the pose visibly changes. */
 export const q = (x, n = 2) => Math.round(x * 10 ** n) / 10 ** n;
+/** Side walk from x0 to x1 between frames f0 and f1, easing in and out. Returns { x, gait, dir, amt }:
+ *  put x on the card and pass gait, dir, amt to romanFront. The step cycle follows distance, so feet do not slide.
+ *  s = card scale. Keep speed near 0.6-0.9 m/s. */
+export const travel = (f, f0, f1, x0, x1, s = 1) => {
+  const u = ramp(f, f0, f1), r = 0.2, cyc = 4 * 60 * 0.00225 * s; // metres covered per full step cycle
+  const e = u < r ? u * u / (2 * r * (1 - r)) : u > 1 - r ? 1 - (1 - u) ** 2 / (2 * r * (1 - r)) : (u - r / 2) / (1 - r);
+  const total = Math.abs(x1 - x0), d = total * e;
+  return { x: lerp(x0, x1, e), gait: d / cyc, dir: Math.sign(x1 - x0), amt: clamp(Math.min(d, total - d) / (cyc * 0.35)) };
+};
+/** Arm gestures without snapping. keys = [[frame, leftPose, rightPose], ...]. Spread into romanFront opts. */
+export const gesture = (f, keys, dur = 11) => {
+  let i = 0; while (i + 1 < keys.length && f >= keys[i + 1][0]) i++;
+  const [f0, L, R] = keys[i], prev = keys[Math.max(0, i - 1)];
+  return { L, R, from: [prev[1], prev[2]], k: i ? M.anticip(ramp(f, f0, f0 + dur)) : 1 };
+};
+/** Standing life: breathing, a slow weight shift now and then, small glances and blinks. */
+export const alive = (f, seed = 1) => {
+  const per = 110 + (seed * 29) % 50, n = Math.floor((f + seed * 17) / per), ph = ((f + seed * 17) % per) / 24;
+  const side = (i) => [0, 1, -1, 0, -1, 1][(i + seed) % 6], look = (i) => [0, 0.8, 0, -0.8, 0][(i * 3 + seed) % 5];
+  const e = M.smooth(ph), sway = lerp(side(n - 1 + 6), side(n), e);
+  return { bob: 0.008 * Math.sin((f + seed * 11) * 0.13), sway, headTilt: sway * -2.5 + Math.sin(f * 0.03 + seed),
+    look: lerp(look(n - 1 + 5), look(n), M.smooth(((f + seed * 17) % per) / 6)), blink: blinkAt(f, seed) };
+};
