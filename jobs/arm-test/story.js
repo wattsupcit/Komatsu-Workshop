@@ -12,13 +12,14 @@ export const LIGHTS = {
     skyTop: '#7a74b8', skyHor: '#ffc27e', sat: 1.15, gain: '#fff0e0', waterDeep: '#3d5a86', waterShal: '#d99a6e', glint: '#ffe2a8', vig: 0.28, shadowExt: 12 },
 };
 export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
-export const camAt = () => ({ pos: [X0 + 2.25, 1.4, 7.0], look: [X0 + 2.25, 1.15, 1.0], fov: 44, roll: 0, flash: 0 });
+export const camAt = () => ({ pos: [X0 + 2.25, 2.4, 9.0], look: [X0 + 2.25, 2.3, 1.0], fov: 44, roll: 0, flash: 0 });
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const dofAt = (f) => ({ focus: dist(camAt(f).pos, [X0 + 3.5, 1.4, 0.5]), cinf: 0 });
 export const worldAt = (f) => ({ place: 'out', ceil: 0 });
-const KEYS = [[0, 'hang', 'hang'], [12, 'hang', 'reach'], [34, 'reach', 'hang'], [52, 'point', 'point'], [70, 'reach', 'reach']];
+const KEYS = [[0, 'hang', 'hang'], [15, 'hang', 'stretch'], [38, 'stretch', 'hang'], [60, 'stretch', 'stretch']];
+// card 0 (top) = old 600-wide card, card 1 (bottom) = fixed 1000-wide card
 export const actorsAt = (f, T) => {
   const o = { ...alive(f, 3), ...gesture(f, KEYS), seed: 41, expr: 'smile', facing: 1 };
-  return [{ key: 'arm' + f, draw: (p) => T.romanFront(p, 'hoodie', o), x: X0 + 2.25, y: DECK, z: 1.0, order: 4 }];
+  return [2.6, DECK].map((y, i) => ({ key: i + 'arm' + f, draw: (p) => T.romanFront(p, 'hoodie', o), x: X0 + 2.25, y, z: 1.0, order: 4, blob: false }));
 };
 export const fxAt = () => [];
