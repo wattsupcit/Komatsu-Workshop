@@ -75,7 +75,7 @@ export const LIGHTS = {
     skyTop: '#0e1b30', skyHor: '#274366', sunDisc: '#eef5ff', sunSize: 0.002,
     fog: '#203754', fogNear: 20, fogFar: 95,
     sat: 1.06, gain: '#f5f8ff', lift: '#060a14', vig: 0.24, rays: 0.15,
-    waterDeep: '#1b4766', waterShal: '#3c7fa3', glint: '#e0f4ff',
+    waterDeep: '#122b40', waterShal: '#244d66', glint: '#7daac9',
   },
   dawn_gold: {
     sky: '#ffd9a8', ground: '#6e5c42', hemi: 1.15,
@@ -110,22 +110,22 @@ export function worldAt(f) {
 export function camAt(f) {
   let c;
   if (f <= 175) {
-    // S01: Hook — Balete trunk & swirling smoke, tilting gently up to dark canopy
+    // S01: Hook — Balete trunk & swirling smoke, tilting gently up to glowing Kapre on high branch
     c = camFromKeys([
-      { f: 0,   pos: [0.6, 2.2, 7.6],  look: [0.3, 3.0, -2.5], fov: 44, roll: 0 },
-      { f: 175, pos: [1.6, 3.0, 9.2],  look: [0.9, 6.2, -2.4], fov: 45, roll: -1.5, ease: 'smooth' },
+      { f: 0,   pos: [0.8, 3.2, 11.4], look: [0.6, 4.2, -1.8], fov: 46, roll: 0 },
+      { f: 175, pos: [1.8, 5.2, 10.6], look: [1.5, 7.2, -1.2], fov: 45, roll: -1.5, ease: 'smooth' },
     ], f);
   } else if (f <= 324) {
-    // S02: Wide Barrio Reveal — villagers hurrying away from Balete
+    // S02: Wide Barrio Reveal — villagers hurrying away from Balete (100% clear of houses!)
     c = camFromKeys([
-      { f: 176, pos: [-11.5, 2.5, 11.2], look: [-11.5, 1.3, 0.2], fov: 46, roll: 0 },
-      { f: 324, pos: [-15.2, 2.7, 11.6], look: [-15.2, 1.3, 0.2], fov: 46, roll: 0, ease: 'smooth' },
+      { f: 176, pos: [-11.5, 2.5, 11.0], look: [-11.5, 1.3, 0.2], fov: 46, roll: 0 },
+      { f: 324, pos: [-15.2, 2.7, 11.2], look: [-15.2, 1.3, 0.2], fov: 46, roll: 0, ease: 'smooth' },
     ], f);
   } else if (f <= 484) {
-    // S03: Kapre Reveal high on main Balete branch
+    // S03: Kapre Reveal high on main Balete branch (unobstructed!)
     c = camFromKeys([
-      { f: 325, pos: [2.8, 6.2, 8.6],  look: [2.2, 7.9, -2.3], fov: 44, roll: -1.5 },
-      { f: 484, pos: [2.4, 7.2, 6.8],  look: [2.2, 8.1, -2.3], fov: 42, roll: 2.0, ease: 'smooth' },
+      { f: 325, pos: [2.6, 7.8, 7.8],  look: [2.4, 8.2, -1.1], fov: 44, roll: -1.5 },
+      { f: 484, pos: [2.4, 8.2, 6.4],  look: [2.4, 8.3, -1.1], fov: 42, roll: 2.0, ease: 'smooth' },
     ], f);
   } else if (f <= 660) {
     // S04: Mang Cardo strutting cockily from fiesta toward Balete
@@ -142,8 +142,8 @@ export function camAt(f) {
   } else if (f <= 820) {
     // S06: Close-up insert on giant glowing red cigar ember
     c = camFromKeys([
-      { f: 717, pos: [2.6, 8.3, 4.2],  look: [2.5, 8.4, -2.1], fov: 40, roll: -1 },
-      { f: 820, pos: [2.5, 8.4, 3.1],  look: [2.5, 8.45, -2.1], fov: 38, roll: 2, ease: 'smooth' },
+      { f: 717, pos: [2.6, 8.5, 3.8],  look: [2.6, 8.6, -0.7], fov: 40, roll: -1 },
+      { f: 820, pos: [2.6, 8.6, 2.9],  look: [2.6, 8.65, -0.7], fov: 38, roll: 2, ease: 'smooth' },
     ], f);
   } else if (f <= 945) {
     // S07: Low-angle MCU — Cardo shouts "Hoy, baba ka diyan!"
@@ -186,34 +186,34 @@ export function camAt(f) {
   } else if (f <= 1540) {
     // S10: Golden dawn — Cardo slumped barefoot under Balete
     c = camFromKeys([
-      { f: 1319, pos: [0.4, 2.2, 8.4],  look: [0.0, 1.0, 0.3], fov: 44, roll: 0 },
-      { f: 1470, pos: [0.2, 1.35, 6.8], look: [0.0, 0.75, 0.3], fov: 44, roll: 0, ease: 'smooth' },
-      { f: 1540, pos: [0.0, 1.15, 6.0], look: [0.0, 0.65, 0.3], fov: 42, roll: 0, ease: 'smooth' },
+      { f: 1319, pos: [0.4, 2.0, 8.0],  look: [0.0, 0.85, 0.3], fov: 44, roll: 0 },
+      { f: 1470, pos: [0.2, 1.35, 6.8], look: [0.0, 0.72, 0.3], fov: 44, roll: 0, ease: 'smooth' },
+      { f: 1540, pos: [0.0, 1.15, 6.2], look: [0.0, 0.65, 0.3], fov: 42, roll: 0, ease: 'smooth' },
     ], f);
     c.flash = Math.max(0, 1 - ramp(f, 1319, 1325));
   } else if (f <= 1720) {
     // S11: Continuous tilt-up from Cardo looking up -> pair of blue tsinelas hanging neatly on top branch!
     c = camFromKeys([
       { f: 1541, pos: [0.4, 1.45, 7.2],  look: [0.0, 1.1, 0.3],    fov: 44, roll: 0 },
-      { f: 1620, pos: [1.8, 5.4, 7.8],   look: [1.6, 6.0, -2.2],   fov: 43, roll: 0, ease: 'smooth' },
-      { f: 1685, pos: [2.2, 8.8, 5.2],   look: [2.2, 8.95, -2.2],  fov: 40, roll: 0, ease: 'smooth' },
-      { f: 1720, pos: [2.2, 8.85, 4.7],  look: [2.2, 8.95, -2.2],  fov: 39, roll: 0, ease: 'smooth' },
+      { f: 1620, pos: [1.8, 5.4, 7.6],   look: [1.8, 5.8, -1.0],   fov: 43, roll: 0, ease: 'smooth' },
+      { f: 1685, pos: [2.4, 8.6, 5.0],   look: [2.4, 8.6, -1.0],   fov: 40, roll: 0, ease: 'smooth' },
+      { f: 1720, pos: [2.4, 8.65, 4.5],  look: [2.4, 8.6, -1.0],   fov: 39, roll: 0, ease: 'smooth' },
     ], f);
   } else {
     // S12: Comedic wide pull-back — tiny barefoot Cardo jumping futilely at the giant Balete base!
     c = camFromKeys([
-      { f: 1721, pos: [0.8, 3.8, 15.5], look: [0.4, 4.6, -1.6], fov: 48, roll: 0 },
-      { f: 1903, pos: [1.4, 4.8, 19.2], look: [0.6, 5.2, -1.6], fov: 50, roll: 0, ease: 'smooth' },
+      { f: 1721, pos: [0.8, 4.2, 16.5], look: [0.6, 4.8, -1.2], fov: 48, roll: 0 },
+      { f: 1903, pos: [1.4, 5.0, 19.6], look: [0.8, 5.2, -1.2], fov: 50, roll: 0, ease: 'smooth' },
     ], f);
   }
   return c;
 }
 
 export function dofAt(f) {
-  if (f >= 717 && f <= 820) return { focus: 5.5, cinf: 9 };
+  if (f >= 717 && f <= 820) return { focus: 4.0, cinf: 8 };
   if (f >= 661 && f <= 716) return { focus: 6.2, cinf: 7 };
   if (f >= 821 && f <= 945) return { focus: 5.8, cinf: 7 };
-  if (f >= 1650 && f <= 1720) return { focus: 7.2, cinf: 8 };
+  if (f >= 1650 && f <= 1720) return { focus: 5.8, cinf: 7 };
   return { focus: 8, cinf: 0 };
 }
 
@@ -227,8 +227,8 @@ export function actorsAt(f, T) {
     const puff = 0.5 + 0.5 * Math.sin(f * 0.08);
     out.push({
       key: `kapre_s1_${q(puff, 1)}`,
-      x: 2.2, y: 6.45, z: -2.3, s: 1.5, blob: false,
-      draw: (p) => T.drawKapre(p, { puff, eyesGlow: 0.7 }),
+      x: 2.4, y: 6.75, z: -1.1, s: 1.5, blob: false,
+      draw: (p) => T.drawKapre(p, { puff, eyesGlow: 0.9 }),
     });
   }
 
@@ -259,7 +259,7 @@ export function actorsAt(f, T) {
     const puff = 0.5 + 0.5 * Math.sin(f * 0.12);
     out.push({
       key: `kapre_s3_${q(puff, 1)}`,
-      x: 2.2, y: 6.4, z: -2.3, s: 1.55, blob: false,
+      x: 2.4, y: 6.7, z: -1.1, s: 1.55, blob: false,
       draw: (p) => T.drawKapre(p, { puff, eyesGlow: 1.0 }),
     });
   }
@@ -290,12 +290,12 @@ export function actorsAt(f, T) {
     const glow = 0.5 + 0.5 * Math.sin(f * 0.22);
     out.push({
       key: `kapre_bg_s6_${q(glow, 1)}`,
-      x: 1.7, y: 6.9, z: -3.2, s: 1.55, blob: false, tint: '#9aa8bd',
+      x: 1.8, y: 7.0, z: -1.8, s: 1.5, blob: false, tint: '#9aa8bd',
       draw: (p) => T.drawKapre(p, { puff: glow, eyesGlow: 1.0 }),
     });
     out.push({
       key: `cigar_s6_${q(glow, 1)}`,
-      x: 2.55, y: 7.35, z: -2.0, s: 1.05, blob: false, order: 4,
+      x: 2.6, y: 7.55, z: -0.7, s: 1.05, blob: false, order: 4,
       draw: (p) => T.fxGiantCigar(p, glow),
     });
   }
@@ -364,7 +364,7 @@ export function actorsAt(f, T) {
     const sw = f * 0.09;
     out.push({
       key: `tsinelas_${q(sw, 1)}`,
-      x: 2.2, y: 7.7, z: -2.2, s: 0.85, blob: false, order: 4,
+      x: 2.4, y: 7.55, z: -1.0, s: 0.88, blob: false, order: 4,
       draw: (p) => T.fxTsinelasBranch(p, sw),
     });
   }
@@ -381,7 +381,7 @@ export function actorsAt(f, T) {
     const sw = f * 0.09;
     out.push({
       key: `tsinelas_s12_${q(sw, 1)}`,
-      x: 2.2, y: 7.8, z: -2.2, s: 0.95, blob: false, order: 4,
+      x: 2.4, y: 7.6, z: -1.0, s: 0.95, blob: false, order: 4,
       draw: (p) => T.fxTsinelasBranch(p, sw),
     });
   }
@@ -399,7 +399,7 @@ export function fxAt(f, T) {
       const u = (t * 0.25 + i * 0.33) % 1;
       out.push({
         key: `sm_s1_${i}_${q(u, 1)}`,
-        x: 0.6 + Math.sin(u * 4 + i) * 0.8, y: 2.0 + u * 5.2, z: -1.2 + i * 0.2,
+        x: 0.6 + Math.sin(u * 4 + i) * 0.8, y: 2.0 + u * 5.2, z: -1.0 + i * 0.2,
         s: 1.1 + u * 0.6, alpha: Math.sin(u * Math.PI) * 0.65, blob: false, shadow: false, order: 5,
         draw: (p) => T.fxTobaccoSmoke(p, t + i, 0.72),
       });
@@ -420,7 +420,7 @@ export function fxAt(f, T) {
   if (f >= 890 && f <= 940) {
     out.push({
       key: `sh_s7_${q(t, 1)}`,
-      x: 0.0, y: 1.85, z: 0.6, s: 0.95, blob: false, shadow: false, order: 5,
+      x: 0.0, y: 1.35, z: 0.6, s: 0.95, blob: false, shadow: false, order: 5,
       draw: (p) => T.fxShoutBurst(p, t),
     });
   }
