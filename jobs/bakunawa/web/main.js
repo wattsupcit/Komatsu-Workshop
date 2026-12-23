@@ -161,7 +161,7 @@ banca(-7, 0.2, 0.35, M.boat); banca(7.6, -0.4, -0.5, M.boat2);
 // rocks, islands
 { const r = P.rng(5);
   for (let i = 0; i < 46; i++) { const s = i % 2 ? 1 : -1, x = s * (5.5 + r() * 26), z = -1.5 + r() * (i < 16 ? 2 : 60); add(new THREE.DodecahedronGeometry(0.2 + r() * 0.45, 0), M.rock, x, DECK - 0.05, Math.max(z, -1), world).rotation.set(r() * 3, r() * 3, 0); }
-  for (let i = 0; i < 40; i++) { const x = (r() - .5) * 60, z = 3 + r() * 60; if (Math.abs(x) < 5 && z < 24) { r(); continue; } add(sph(0.4 + r() * 0.5, 8, 6), M.leaf, x, DECK, z, world).scale.y = 0.6; }
+  for (let i = 0; i < 40; i++) { const x = (r() - .5) * 60, z = 3 + r() * 60; if ((Math.abs(x) < 7 && z < 60) || (z > 22 && z < 48)) { r(); continue; } add(sph(0.4 + r() * 0.5, 8, 6), M.leaf, x, DECK, z, world).scale.y = 0.6; }
   for (const [x, z, rr, h] of [[-90, -320, 90, 34], [-30, -420, 70, 22], [120, -340, 100, 46], [220, -400, 130, 30]]) add(new THREE.ConeGeometry(rr, h, 9), M.isle, x, h / 2 - 2, z, world, { cast: false }); }
 // bonfire
 const fire = new THREE.Group(); fire.position.set(-3.4, DECK, 5.4); world.add(fire);
@@ -176,14 +176,14 @@ const starPos = []; { const r = P.rng(8); for (let i = 0; i < 900; i++) { const 
 const starG = new THREE.BufferGeometry(); starG.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
 const stars = new THREE.Points(starG, new THREE.PointsMaterial({ color: '#fff8e0', size: 3.2, sizeAttenuation: false, fog: false, transparent: true })); scene.add(stars);
 const clouds = [];
-{ const r = P.rng(90), cc = paint(512, 256, (g) => { g.fillStyle = 'rgba(190,200,235,.5)'; for (const [x, y, s] of [[140, 160, 60], [220, 130, 85], [320, 145, 75], [390, 170, 50], [250, 175, 90]]) { g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } });
+{ const r = P.rng(90), cc = paint(512, 256, (g) => { for (const [x, y, s] of [[140, 160, 60], [220, 130, 85], [320, 145, 75], [390, 170, 50], [250, 175, 80]]) { const q = g.createRadialGradient(x, y, 0, x, y, s); q.addColorStop(0, 'rgba(190,200,235,.45)'); q.addColorStop(1, 'rgba(190,200,235,0)'); g.fillStyle = q; g.fillRect(x - s, y - s, s * 2, s * 2); } });
   for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5), new THREE.MeshBasicMaterial({ map: P.tex(cc), transparent: true, opacity: 0.55, fog: false, depthWrite: false }));
     const a = -Math.PI / 2 + (r() - .5) * 3, d = 600 + r() * 150; m.position.set(Math.cos(a) * d, 30 + r() * 190, Math.sin(a) * d); m.scale.setScalar(130 + r() * 120); m.userData.ndSkip = true; m.userData.bill = true; scene.add(m); clouds.push(m); } }
 // moons
 const moonTex = P.tex(craterT);
 const moons = Array.from({ length: 7 }, () => { const g = new THREE.Group(); scene.add(g);
-  const ball = new THREE.Mesh(sph(1, 36, 24), new THREE.MeshBasicMaterial({ map: moonTex, fog: false })); g.add(ball);
-  const halo = glow(g, 4.6, 0.5);
+  const ball = new THREE.Mesh(sph(1, 36, 24), new THREE.MeshBasicMaterial({ map: moonTex, color: '#f2dfa4', fog: false })); g.add(ball);
+  const halo = glow(g, 3.8, 0.22);
   const shade = new THREE.Mesh(new THREE.CircleGeometry(1.02, 48), flat('#2a1330')); shade.userData.ndSkip = true; shade.userData.bill = true; g.add(shade); shade.visible = false;
   return { g, ball, halo, shade }; });
 // ---------- the Bakunawa ----------
@@ -240,8 +240,8 @@ const kelp = [], bubbles = [];
 { const r = P.rng(21);
   const bed = add(new THREE.PlaneGeometry(400, 400), toon({ color: '#3d5f78' }), 0, 0, 0, under, { cast: false }); bed.rotation.x = -Math.PI / 2;
   const coral = ['#d96a8a', '#e8934f', '#9a6fd0', '#e3c95a'].map((c) => toon({ color: c }));
-  for (let i = 0; i < 60; i++) { const x = (r() - .5) * 46, z = -34 + r() * 44; if (Math.abs(x) < 3 && z > -6) continue; add(new THREE.DodecahedronGeometry(0.5 + r() * 2, 0), M.rock, x, 0.2, z, under).rotation.set(r() * 3, r() * 3, 0); }
-  for (let i = 0; i < 26; i++) { const x = (i % 2 ? 1 : -1) * (4 + r() * 14), z = -22 + r() * 30, m = coral[i % 4];
+  for (let i = 0; i < 60; i++) { const x = (r() - .5) * 46, z = -34 + r() * 44; if (Math.abs(x) < 9 && z > -20) continue; add(new THREE.DodecahedronGeometry(0.5 + r() * 2, 0), M.rock, x, 0.2, z, under).rotation.set(r() * 3, r() * 3, 0); }
+  for (let i = 0; i < 26; i++) { const x = (i % 2 ? 1 : -1) * (7.5 + r() * 12), z = -24 + r() * 18, m = coral[i % 4];
     for (let k = 0; k < 5; k++) { const h = 0.8 + r() * 1.6, b = add(cyl(0.09, 0.2, h, 6), m, x + (k - 2) * 0.3, h / 2 + 0.4, z + r() * 0.4, under); b.rotation.z = (2 - k) * 0.2; add(sph(0.17, 8, 6), m, b.position.x - Math.sin(b.rotation.z) * h / 2, b.position.y + Math.cos(b.rotation.z) * h / 2, b.position.z, under); } }
   for (let i = 0; i < 16; i++) { const x = (i % 2 ? 1 : -1) * (5 + r() * 16), z = -30 + r() * 28, parts = []; for (let k = 0; k < 11; k++) parts.push(E(sph(1, 8, 6), k % 2 ? M.leaf : M.leaf2, x, 0.6 + k * 0.85, z, 0.42, 0.62, 0.12, under)); kelp.push({ parts, x, ph: r() * 7 }); }
   const bm = new THREE.MeshBasicMaterial({ color: '#cdeeff', transparent: true, opacity: 0.55 });
@@ -273,7 +273,7 @@ function worldState(W, f) {
   for (const c of clouds) c.visible = !u;
   fronds.forEach((t, i) => { t.rotation.z = Math.sin(f * 0.05 + i) * 0.05; t.rotation.x = Math.cos(f * 0.04 + i * 2) * 0.04; });
   moons.forEach((m, i) => { const s = (W.moons || [])[i]; m.g.visible = !!s; if (!s) return; m.g.position.set(s[0], s[1], s[2]); m.g.scale.setScalar(s[3]); m.ball.rotation.y = -1.2 + i; m.halo.position.z = -0.2;
-    const ec = W.eclipse && i === 0 ? W.eclipse : 0; m.shade.visible = ec > 0; m.halo.material.opacity = 0.5 * (1 - ec * 0.75);
+    const ec = W.eclipse && i === 0 ? W.eclipse : 0; m.shade.visible = ec > 0; m.halo.material.opacity = 0.22 * (1 - ec * 0.75);
     if (ec > 0) { m.shade.position.set((1 - ec) * 2.1, (1 - ec) * 0.7, 1.05); } });
   setDragon(W.dragon, f);
   for (const k of kelp) k.parts.forEach((p, i) => { p.position.x = k.x + Math.sin(f * 0.06 + k.ph + i * 0.45) * i * 0.09; });

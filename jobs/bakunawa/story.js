@@ -26,16 +26,18 @@ const keys = (f, K) => { // [[frame, [values]], ...] smooth glide with a slow cr
 const framed = (c, w, h, az = 0, el = 0, fov = 40) => {
   const tv = Math.tan(fov * Math.PI / 360), th = tv * 0.5625, d = Math.max(w / 2 / (0.78 * th), h / 2 / (0.66 * tv));
   const a = az * Math.PI / 180, e = el * Math.PI / 180, off = 0.1 * tv * d;
-  return { pos: [c[0] + d * Math.sin(a) * Math.cos(e), c[1] + d * Math.sin(e) - off, c[2] + d * Math.cos(a) * Math.cos(e)], look: [c[0], c[1] - off, c[2]], fov, dist: d };
+  const pos = [c[0] + d * Math.sin(a) * Math.cos(e), c[1] + d * Math.sin(e) - off, c[2] + d * Math.cos(a) * Math.cos(e)];
+  if (c[1] > 0) pos[1] = Math.max(pos[1], 1.75); // never below the beach
+  return { pos, look: [c[0], c[1] - off, c[2]], fov, dist: d };
 };
 // frame key: [cx, cy, cz, w, h, az, el, fov]
 const fk = (f, K) => { const v = keys(f, K); return framed([v[0], v[1], v[2]], v[3], v[4], v[5], v[6], v[7]); };
-const SEA = { pos: [0, 4, 34], look: [0, 20, -30], fov: 46 };
+const SEA = { pos: [0, 4, 34], look: [0, 13, -30], fov: 46 };
 
 const FLASH = [105, 210, 504, 759, 1208, 1638, 1802];
 const HITS = [1368, 1390, 1418];
 const CAM = {
-  hook: (f) => ({ pos: keys(f, [[0, [0, 4, 46]], [104, [0, 4, 40]]]), look: [0, 13.5, -30], fov: 42 }),
+  hook: (f) => ({ pos: keys(f, [[0, [0, 4, 46]], [104, [0, 4, 40]]]), look: [0, 12.5, -30], fov: 42 }),
   one: (f) => fk(f, [[105, [3.5, 24, -80, 30, 46, 0, -8, 46]], [164, [5, 31, -80, 22, 34, 0, -11, 44]]]),
   where: (f) => fk(f, [[165, [0, 2.3, 10, 1.7, 2.7, 0, -7, 40]], [209, [0, 2.3, 10, 1.5, 2.5, 0, -9, 40]]]),
   bright: (f) => fk(f, [[210, [0, 1.75, 11, 2, 2.2, 6, -9, 40]], [288, [0, 1.75, 11, 1.7, 1.9, -4, -7, 40]]]),
@@ -46,13 +48,13 @@ const CAM = {
   reveal: (f) => fk(f, [[602, [0, -61.5, -10, 7, 6, 14, 2, 42]], [650, [0, -63, -11, 11, 12, -6, 6, 42]], [700, [0, -63, -11, 10.5, 11, 0, 4, 42]], [758, [0, -61.6, -10, 6, 6, 0, -4, 42]]]),
   rise: () => SEA, more: () => SEA, belly: (f) => ({ ...SEA, pos: keys(f, [[944, [0, 4, 34]], [1040, [0, 4, 40]]]) }),
   snore: (f) => fk(f, [[1041, [0.3, 1.8, 9, 2.6, 2, 0, 12, 40]], [1128, [0.1, 1.75, 9, 2.1, 1.7, 0, 12, 40]]]),
-  last: (f) => fk(f, [[1129, [2, 36, -75, 24, 30, 0, -14, 40]], [1207, [6, 39, -76, 18, 22, 0, -14, 40]]]),
+  last: (f) => fk(f, [[1129, [0, 30, -76, 26, 36, 0, -12, 42]], [1207, [3, 32, -76, 23, 33, 0, -12, 42]]]),
   wake: (f) => fk(f, [[1208, [0, 2.2, 10, 3.9, 2.9, 0, -4, 42]], [1263, [0, 2.3, 10, 4.2, 3.1, 0, -6, 42]]]),
   kaldero: (f) => fk(f, [[1264, [0, 2.2, 10, 1.7, 2.6, 8, -5, 40]], [1319, [0, 2.3, 10, 1.5, 2.4, 0, -7, 40]]]),
   kawali: (f) => fk(f, [[1320, [0, 2.2, 10, 1.6, 2.5, -12, -5, 40]], [1344, [0, 2.3, 10, 1.5, 2.4, -6, -6, 40]]]),
   takip: (f) => fk(f, [[1345, [0, 2.0, 10, 1.6, 2.4, 10, -4, 40]], [1364, [0, 2.0, 10, 1.45, 2.2, 5, -5, 40]]]),
   blag: (f) => fk(f, [[1365, [0, 2.1, 10, 4, 3, 0, -5, 42]], [1441, [0, 2.1, 10, 3.6, 2.8, 0, -7, 42]]]),
-  dizzy: (f) => fk(f, [[1442, [1, 37, -72, 20, 22, 0, -13, 40]], [1530, [1, 37, -72, 17, 19, 0, -13, 40]]]),
+  dizzy: (f) => fk(f, [[1442, [1, 30, -72, 23, 34, 0, -12, 42]], [1530, [1, 31, -72, 21, 31, 0, -12, 42]]]),
   spit: () => SEA,
   lola: (f) => fk(f, [[1638, [0, 1.9, 9, 3.6, 2.6, -8, -2, 42]], [1730, [0, 1.9, 9, 3, 2.3, 4, -4, 42]]]),
   return: (f) => fk(f, [[1731, [4, 36, -80, 24, 30, 0, -12, 42]], [1801, [5, 37, -80, 19, 24, 0, -12, 42]]]),
@@ -80,6 +82,8 @@ const aliveCount = (f) => (shotAt(f).a >= 759 ? 7 - Object.values(GULP).filter((
 // ---------- the Bakunawa's choreography ----------
 const mouthOf = (d) => [d.head[0], d.head[1] - 0.5 * d.s, d.head[2] + 2.7 * d.s];
 const sky = (head, tail, extra = {}) => ({ head, s: 2.2, pitch: 0.05, tail: tail || [[head[0] + 6, head[1] - 9, head[2] - 4], [head[0] - 4, head[1] - 18, head[2] - 3], [head[0] + 5, head[1] - 27, head[2] - 2], [head[0] + 1, -3, head[2] - 3]], belly: 0, ...extra });
+// airborne coil: the whole body stays in view
+const float = (h) => [[h[0] + 5, h[1] - 7, h[2] - 3], [h[0] - 4, h[1] - 12, h[2] - 2], [h[0] + 3, h[1] - 17, h[2] - 1], [h[0] - 3, h[1] - 19, h[2]]];
 const dragonAt = (f) => {
   const id = shotAt(f).id;
   if (id === 'eyes' || id === 'reveal') {
@@ -106,11 +110,11 @@ const dragonAt = (f) => {
   }
   if (id === 'last') {
     const h = keys(f, [[1129, [-8, 33, -76]], [1165, [0, 38, -78]], [1195, [5, 40, -83]], [1207, [6, 40, -83]]]);
-    return sky(h, null, { mouth: keys(f, [[1129, [0.3]], [1165, [1]], [1195, [1]], [1207, [0.7]]])[0], belly: 6, look: 1 });
+    return sky(h, float(h), { mouth: keys(f, [[1129, [0.3]], [1165, [1]], [1195, [1]], [1207, [0.7]]])[0], belly: 6, look: 1 });
   }
   if (id === 'dizzy') {
     const h = [1 + Math.sin(f * 0.23) * 1.6, 36 + Math.cos(f * 0.31) * 0.9, -73];
-    return sky(h, null, { mouth: 0.75, belly: 6, dizzy: true, roll: Math.sin(f * 0.19) * 0.28 });
+    return sky(h, float(h), { mouth: 0.75, belly: 6, dizzy: true, roll: Math.sin(f * 0.19) * 0.28 });
   }
   if (id === 'spit') {
     const h = keys(f, [[1531, [0, 34, -74]], [1540, [-2, 31, -76]], [1550, [1, 35, -72]], [1578, [-6, 32, -73]], [1622, [-7, -20, -73]]]);
@@ -177,8 +181,7 @@ export const actorsAt = (f) => {
   const tint = ['one', 'where'].includes(id) || f >= 759 ? '#cdd0f6' : undefined;
   const P = (...a) => { const r = who(f, ...a); r.tint = r.tint || tint; out.push(r); };
   const beat = Math.floor(f / 9) % 2;
-  if (id === 'hook') { P('lola', -1.9, 7, { ex: 'happy', armL: 'down', armR: 'point' }); P('pipo', 0, 7.6, { ex: 'sing', armL: 'cheer', armR: 'cheer' }); P('neneng', 1.8, 7, { ex: 'happy', armL: 'chin', armR: 'up' }); }
-  else if (id === 'one') { P('pipo', -1.6, -2.6 + 9, { ex: 'shock', armL: 'cover', armR: 'cover' }, { s: 1 }); }
+  if (id === 'hook') { P('lola', -2.1, 8, { ex: 'happy', armL: 'down', armR: 'point' }, { s: 1.4 }); P('pipo', 0, 8.8, { ex: 'sing', armL: 'cheer', armR: 'cheer' }, { s: 1.4 }); P('neneng', 2, 8, { ex: 'happy', armL: 'chin', armR: 'up' }, { s: 1.4 }); }
   else if (id === 'where') P('pipo', 0, 10, { ex: f < 185 ? 'shock' : 'calm', armL: 'down', armR: 'chin', look: f < 188 ? -1 : 1, tilt: 0.09 });
   else if (id === 'bright') { const crow = (f > 228 && f < 250) || (f > 262 && f < 284); out.push({ key: 'rooster' + crow, draw: (p) => C.rooster(p.g, crow), x: 0, y: DECK + hop(f, 228, 0.16) + hop(f, 262, 0.16), z: 11, s: 1.5, roll: crow ? -0.08 : 0 }); }
   else if (id === 'dance') {
