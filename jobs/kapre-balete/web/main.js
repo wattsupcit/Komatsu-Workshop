@@ -164,39 +164,39 @@ for (let i = 0; i < 7; i++) {
   rt.rotation.z = -Math.cos(a) * 1.05;
   rt.rotation.x = Math.sin(a) * 0.85;
 }
-// Prominent HIGH MAIN BRANCH extending right at y=7.1 (Kapre's perch + tsinelas branch!)
-const mainBranch = add(new THREE.CylinderGeometry(0.32, 0.62, 6.2, 9), M.bark, 2.4, 7.1, 0.5, baleteG);
-mainBranch.rotation.z = -1.42;
+// Prominent HIGH MAIN BRANCH extending forward-right at y=6.8 (Kapre's perch + tsinelas branch, 100% clear of canopy!)
+const mainBranch = add(new THREE.CylinderGeometry(0.32, 0.58, 6.2, 9), M.bark, 2.3, 6.8, 1.35, baleteG);
+mainBranch.rotation.z = -1.46; mainBranch.rotation.y = -0.25;
 // Left counter-branch at y=7.4
 const leftBranch = add(new THREE.CylinderGeometry(0.28, 0.55, 5.4, 9), M.bark, -2.3, 7.4, 0.1, baleteG);
 leftBranch.rotation.z = 1.38;
-// Upper crown branch for the very highest tsinelas reveal (y=9.6, x=2.0)
-const topBranch = add(new THREE.CylinderGeometry(0.18, 0.34, 4.4, 8), M.bark, 1.85, 9.65, 0.55, baleteG);
-topBranch.rotation.z = -1.48;
+// Upper crown branch for the highest tsinelas reveal (y=8.9, x=2.2, z=+1.6 local -> world z=-1.2)
+const topBranch = add(new THREE.CylinderGeometry(0.18, 0.34, 4.4, 8), M.bark, 2.0, 8.95, 1.45, baleteG);
+topBranch.rotation.z = -1.48; topBranch.rotation.y = -0.22;
 
 // Hanging aerial roots / vines (only on outer flanks so they never block characters!)
 for (const [vx, vy, vz, h] of [
-  [-4.1, 4.6, 0.4, 5.2], [-3.2, 5.2, -0.6, 4.4], [4.5, 4.4, 0.2, 5.4],
-  [3.6, 5.1, -0.8, 4.2], [-2.5, 4.8, -1.6, 5.0], [2.4, 4.8, -1.7, 4.8]
+  [-4.1, 4.6, -0.4, 5.2], [-3.2, 5.2, -0.8, 4.4], [4.9, 4.4, -0.5, 5.4],
+  [4.0, 5.1, -1.2, 4.2], [-2.5, 4.8, -1.6, 5.0], [2.4, 4.8, -1.9, 4.8]
 ]) {
   add(new THREE.CylinderGeometry(0.055, 0.04, h, 6), M.bark, vx, vy, vz, baleteG);
 }
 
-// Massive layered tropical Balete canopy
+// Massive layered tropical Balete canopy (raised high & set back so branches + Kapre + tsinelas sit cleanly in front!)
 const canopySpecs = [
-  [0, 10.6, -0.4, 5.4, 3.3, 4.6, M.leafDark],
-  [-3.8, 9.2, 0.1, 3.6, 2.5, 3.2, M.leafMid],
-  [4.0, 9.0, -0.2, 3.7, 2.4, 3.3, M.leafMid],
-  [-1.6, 12.1, 0.3, 3.8, 2.6, 3.4, M.leafLit],
-  [2.1, 11.9, -0.6, 3.5, 2.5, 3.2, M.leafLit],
-  [0.2, 9.4, -2.5, 4.2, 2.8, 3.2, M.leafDark],
+  [0, 12.6, -1.4, 5.6, 3.0, 4.0, M.leafDark],
+  [-4.2, 11.2, -1.2, 3.6, 2.3, 3.0, M.leafMid],
+  [4.4, 11.4, -1.6, 3.6, 2.3, 2.8, M.leafMid],
+  [-1.6, 14.0, -1.0, 3.8, 2.5, 3.2, M.leafLit],
+  [2.1, 13.8, -1.4, 3.6, 2.4, 3.0, M.leafLit],
+  [0.2, 10.6, -3.2, 4.4, 2.6, 2.8, M.leafDark],
 ];
 for (const [cx, cy, cz, sx, sy, sz, mat] of canopySpecs) {
   const sp = add(new THREE.SphereGeometry(1, 14, 10), mat, cx, cy, cz, baleteG);
   sp.scale.set(sx, sy, sz);
 }
 
-// ---------- BARRIO BAHAY KUBO HOUSES & FIESTA BANDERITAS (x = -26..-10) ----------
+// ---------- BARRIO BAHAY KUBO HOUSES & FIESTA BANDERITAS (all behind road z < -5 so camera is NEVER blocked!) ----------
 const kuboWindows = [];
 const bahayKubo = (x, z, w, d, h, rot = 0) => {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; world.add(g);
@@ -217,18 +217,20 @@ const bahayKubo = (x, z, w, d, h, rot = 0) => {
   add(box(0.85, 1.65, 0.12), M.door, 0, 1.3 + 0.82, d / 2 + 0.04, g, { cast: false });
   return g;
 };
-bahayKubo(-12.5, -6.2, 4.2, 3.6, 2.6, 0.15);
-bahayKubo(-18.5, -5.8, 4.6, 3.8, 2.8, -0.1);
-bahayKubo(-24.0, -7.2, 4.4, 3.6, 2.6, 0.2);
-bahayKubo(-15.5, 6.6, 4.2, 3.6, 2.6, Math.PI - 0.15);
-bahayKubo(-22.5, 6.8, 4.5, 3.8, 2.7, Math.PI + 0.1);
+bahayKubo(-9.5, -6.4, 4.2, 3.6, 2.6, 0.12);
+bahayKubo(-15.5, -5.8, 4.6, 3.8, 2.8, -0.08);
+bahayKubo(-22.0, -6.6, 4.4, 3.6, 2.6, 0.16);
+bahayKubo(-28.5, -6.2, 4.5, 3.8, 2.7, -0.1);
 
-// Colorful fiesta banderitas strung across the barrio road (x = -19..-11)
-for (const bx of [-12.5, -18.5]) {
-  for (const bz of [-3.2, 3.6]) add(new THREE.CylinderGeometry(0.06, 0.07, 5.2, 6), M.bamboo, bx, 2.6, bz, world);
+// Colorful fiesta banderitas strung along the barrio backdrop (z = -3.6, high overhead so poles never block faces!)
+for (const bx of [-12.5, -18.5, -24.5]) {
+  add(new THREE.CylinderGeometry(0.06, 0.07, 5.8, 6), M.bamboo, bx, 2.9, -3.4, world);
+}
+for (let seg = 0; seg < 2; seg++) {
+  const x0 = -12.5 - seg * 6.0, x1 = x0 - 6.0;
   for (let i = 0; i < 9; i++) {
-    const u = i / 8, z = -3.0 + u * 6.4, sag = Math.sin(u * Math.PI) * 0.65;
-    const fl = add(new THREE.ConeGeometry(0.24, 0.42, 3), M.flags[i % M.flags.length], bx, 4.8 - sag, z, world, { cast: false });
+    const u = i / 8, x = x0 + (x1 - x0) * u, sag = Math.sin(u * Math.PI) * 0.55;
+    const fl = add(new THREE.ConeGeometry(0.24, 0.42, 3), M.flags[i % M.flags.length], x, 5.4 - sag, -3.4, world, { cast: false });
     fl.rotation.x = Math.PI;
   }
 }

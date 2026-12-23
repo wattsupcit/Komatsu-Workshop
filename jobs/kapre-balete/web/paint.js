@@ -18,11 +18,11 @@ export function radial(rgb, a = 0.6) {
 
 export function baleteBark(seed = 101) {
   const [c, g] = cv(512, 512), r = rng(seed);
-  g.fillStyle = '#47362b'; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = '#634d3e'; g.fillRect(0, 0, 512, 512);
   // gnarled vertical ridges & crevices
   for (let i = 0; i < 65; i++) {
     const x = r() * 512;
-    g.strokeStyle = i % 3 ? hsl(24 + r() * 8, 25, 16 + r() * 10, 0.75) : hsl(26, 22, 34 + r() * 8, 0.55);
+    g.strokeStyle = i % 3 ? hsl(24 + r() * 8, 25, 22 + r() * 10, 0.75) : hsl(28, 26, 42 + r() * 10, 0.6);
     g.lineWidth = 3 + r() * 8;
     g.beginPath(); g.moveTo(x, 0);
     g.bezierCurveTo(x + (r() - 0.5) * 32, 170, x + (r() - 0.5) * 32, 340, x + (r() - 0.5) * 18, 512);

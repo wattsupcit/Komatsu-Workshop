@@ -123,20 +123,19 @@ export function drawCardo(p, opts = {}) {
   const isSlump = pose === 'slump';
   const isRun = pose === 'run';
   const isJump = pose === 'jump';
-  const yOff = isSlump ? 200 : isJump ? -55 : bob * 600;
+  const yOff = isSlump ? 0 : isJump ? -55 : bob * 600;
 
   // --- legs & feet ---
   if (isSlump) {
-    // Sitting slumped on ground with legs stretched forward so bare feet are super clear!
+    // Sitting slumped on ground with legs stretched outward so bare feet are 100% clear!
     for (const s of [-1, 1]) {
-      const lx = 300 + s * 52;
-      p.line([[300 + s * 32, 790], [lx + s * 28, 880], [lx + s * 46, 940]], shorts, 38);
-      p.line([[lx + s * 32, 892], [lx + s * 56, 952]], skin, 28);
-      // Barefoot with visible toes
-      const fx = lx + s * 64, fy = 955;
-      p.ell(fx, fy, 30, 18, skin, 8);
-      for (let t = -1; t <= 1; t++) p.dot(fx + s * 22 + t * 4, fy - 8 + t * 5, 5.5, skin);
-      for (let t = -1; t <= 1; t++) p.ell(fx + s * 22 + t * 4, fy - 8 + t * 5, 6, 6, skin, 4);
+      const lx = 300 + s * 68;
+      p.line([[300 + s * 34, 835], [lx + s * 22, 890], [lx + s * 56, 922]], shorts, 38);
+      p.line([[lx + s * 30, 898], [lx + s * 74, 932]], skin, 28);
+      // Barefoot with clearly visible toes!
+      const fx = lx + s * 96, fy = 935;
+      p.ell(fx, fy, 34, 20, skin, 8);
+      for (let t = -1; t <= 1; t++) p.ell(fx + s * 28 + t * 3, fy - 12 + t * 9, 7, 7, skin, 4);
     }
   } else {
     const swing = isRun ? Math.sin(phase * Math.PI * 2) * 82 : (pose === 'walk' || pose === 'strut') ? Math.sin(phase * Math.PI * 2) * 44 : 0;
@@ -166,7 +165,7 @@ export function drawCardo(p, opts = {}) {
   }
 
   // --- torso (fiesta checkered red polo) ---
-  const ty = (isSlump ? 560 : 510) + yOff;
+  const ty = (isSlump ? 640 : 510) + yOff;
   const torsoPts = [
     [225, ty + 16], [375, ty + 16], [392, ty + 215], [208, ty + 215]
   ];
@@ -224,7 +223,7 @@ export function drawCardo(p, opts = {}) {
   }
 
   // --- head ---
-  const hy = (isSlump ? 425 : 375) + yOff;
+  const hy = (isSlump ? 505 : 375) + yOff;
   p.rot = [headTilt * Math.PI / 180, 300, hy + 70];
   drawBeanHead(p, 300, hy, 108, 120, skin, light);
   // Ears
