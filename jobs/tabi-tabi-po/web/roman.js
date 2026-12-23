@@ -451,11 +451,11 @@ export const fxFoot = (p, s = 0, itch = 0) => {
 export const fxIcePack = (p) => { p.ell(300, 500, 130, 95, "#5bb6e8", 12); p.poly([[262, 415], [338, 415], [326, 370], [274, 370]], "#e8eef2", 10); for (const [x, y] of [[250, 500], [320, 470], [350, 535], [290, 545]]) p.poly([[x - 22, y - 18], [x + 18, y - 24], [x + 24, y + 16], [x - 16, y + 22]], "#dff4ff", 6); };
 export const fxPhone = (p, likes) => {
   p.poly([[130, 130], [470, 130], [486, 150], [486, 870], [470, 890], [130, 890], [114, 870], [114, 150]], "#23222b", 14);
-  p.poly([[140, 180], [460, 180], [460, 840], [140, 840]], "#fbfbfd", 0);
-  p.ell(190, 245, 34, 34, "#21a8a0", 6); p.poly([[240, 222], [380, 222], [380, 244], [240, 244]], "#4a4a55", 0); p.poly([[240, 258], [330, 258], [330, 274], [240, 274]], "#b9b9c4", 0);
-  const g = p.g; g.save(); g.fillStyle = "#23222b"; g.textAlign = "center"; g.font = "900 40px Arial Black, Arial"; g.fillText("pray for me", 300, 370); g.restore();
-  p.poly([[160, 400], [440, 400], [440, 660], [160, 660]], "#bfe3f2", 6); fxFootMini(p, 300, 640);
-  p.ell(200, 730, 30, 30, "#3b82d9", 5); g.save(); g.fillStyle = "#23222b"; g.font = "700 46px Arial"; g.fillText(String(likes) + " like", 320, 746); g.restore();
+  p.poly([[140, 180], [460, 180], [460, 840], [140, 840]], "#242738", 0);
+  p.ell(190, 245, 34, 34, "#21a8a0", 6); p.poly([[240, 222], [380, 222], [380, 244], [240, 244]], "#8d90a8", 0); p.poly([[240, 258], [330, 258], [330, 274], [240, 274]], "#b9b9c4", 0);
+  const g = p.g; g.save(); g.fillStyle = "#c9b27a"; g.textAlign = "center"; g.font = "900 40px Arial Black, Arial"; g.fillText("pray for me", 300, 370); g.restore();
+  p.poly([[160, 400], [440, 400], [440, 660], [160, 660]], "#3f6f8a", 6); fxFootMini(p, 300, 640);
+  p.ell(200, 730, 30, 30, "#3b82d9", 5); g.save(); g.fillStyle = "#b9bccd"; g.font = "700 46px Arial"; g.fillText(String(likes) + " like", 320, 746); g.restore();
 };
 const fxFootMini = (p, x, y) => { p.ell(x, y - 80, 62, 90, "#e58f6c", 8); [[-48, -178, 22], [-14, -192, 17], [18, -190, 15], [44, -176, 13]].forEach(([dx, dy, r]) => p.ell(x + dx, y + dy, r, r, "#e58f6c", 6)); };
 /** basin of water seen from above at a slant; k = wax shaping 0..1, drip 0..1 */

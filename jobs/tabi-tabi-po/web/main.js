@@ -164,7 +164,7 @@ add(box(2.2, 0.24, 1.05), C('#5f86c9'), 0, 0.48, 0.25, bed);
 for (let i = 0; i < 6; i++) add(box(0.1, 0.012, 1.06), C('#f4e7c4'), -0.95 + i * 0.38, 0.607, 0.25, bed);
 add(box(0.55, 0.16, 0.7), C('#fdf6e6'), -0.78, 0.68, 0.05, bed);
 add(tbox(0.14, 1.0, 1.15, 1), M.wood, -1.2, 0.5, 0.25, bed);
-const langka = new THREE.Group(); langka.position.set(40 + 0.45, 0.86, 0.4); world.add(langka);
+const langka = new THREE.Group(); langka.position.set(40 + 0.38, 0.86, 0.4); world.add(langka);
 const lk = add(ball(0.2), C('#a7b53c'), 0, 0, 0, langka); lk.scale.set(0.92, 1.3, 0.92);
 for (let i = 0; i < 70; i++) { const y = 1 - (i + 0.5) / 35, r = Math.sqrt(1 - y * y), a = i * 2.4; add(new THREE.ConeGeometry(0.022, 0.04, 5), C('#8d9c2e'), Math.cos(a) * r * 0.19, y * 0.265, Math.sin(a) * r * 0.19, langka, { cast: false }).lookAt(langka.position.x + Math.cos(a) * r, langka.position.y + y, langka.position.z + Math.sin(a) * r); }
 add(cyl(0.025, 0.03, 0.1), M.trunk, 0, 0.29, 0, langka);
@@ -305,7 +305,7 @@ function worldState(S, f) {
   barrio.visible = S.set === 'barrio'; room.visible = S.set === 'room'; mall.visible = S.set === 'mall';
   langka.visible = S.set === 'room' && !!S.langka;
   roof.position.set(0, 0.34, 0); roof.rotation.set(0, Math.PI / 4, 0); house.rotation.z = 0;
-  if (S.roof > 0) { const t = S.roof; roof.position.set(0.04 * Math.min(1, t), 0.34 + Math.sin(Math.min(1, t) * Math.PI) * 0.5 - 0.26 * Math.min(1, t), 0.46 * Math.min(1, t)); roof.rotation.z = Math.min(1, t) * 2.2; house.rotation.z = S.tilt || 0; }
+  if (S.roof > 0) { const t = S.roof; roof.position.set(0.04 * Math.min(1, t), 0.34 + Math.sin(Math.min(1, t) * Math.PI) * 0.5 - 0.26 * Math.min(1, t), 0.46 * Math.min(1, t)); roof.rotation.z = Math.min(1, t) * 2.2; house.rotation.z = S.tilt || 0; if (S.roofBack) roof.position.set(0.56, 0.08, -0.12); }
   house.visible = true; table.visible = !!S.table; bed.visible = !S.nobed; win.visible = !(S.dark);
   paneM.color.set(S.sky || '#1f2d5c'); moonM.color.set(S.day ? '#ffe680' : '#fff3c0');
 }
