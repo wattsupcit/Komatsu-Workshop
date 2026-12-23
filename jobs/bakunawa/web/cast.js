@@ -19,7 +19,7 @@ export const CAST = {
 
 const ARMS = { // [elbowDx, elbowY, handDx, handY] relative to each shoulder, dx positive = outward
   down: [38, 665, 44, 752], up: [105, 470, 112, 345], cheer: [105, 520, 165, 405], hip: [105, 650, 18, 725],
-  hold: [62, 690, -48, 668], cover: [130, 560, 88, 372], high: [70, 440, 40, 262], point: [100, 575, 190, 520], chin: [50, 660, -55, 530],
+  hold: [62, 690, -48, 668], cover: [130, 560, 88, 372], high: [128, 430, 52, 258], point: [100, 575, 190, 520], chin: [50, 660, -55, 530],
 };
 
 function face(g, c, ex, blink, look) {

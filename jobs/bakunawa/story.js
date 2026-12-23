@@ -53,11 +53,11 @@ const CAM = {
   kaldero: (f) => fk(f, [[1264, [0, 2.2, 10, 1.7, 2.6, 8, -5, 40]], [1319, [0, 2.3, 10, 1.5, 2.4, 0, -7, 40]]]),
   kawali: (f) => fk(f, [[1320, [0, 2.2, 10, 1.6, 2.5, -12, -5, 40]], [1344, [0, 2.3, 10, 1.5, 2.4, -6, -6, 40]]]),
   takip: (f) => fk(f, [[1345, [0, 2.0, 10, 1.6, 2.4, 10, -4, 40]], [1364, [0, 2.0, 10, 1.45, 2.2, 5, -5, 40]]]),
-  blag: (f) => fk(f, [[1365, [0, 2.1, 10, 4, 3, 0, -5, 42]], [1441, [0, 2.1, 10, 3.6, 2.8, 0, -7, 42]]]),
+  blag: (f) => fk(f, [[1365, [0, 2.1, 10, 4.3, 3, 0, -5, 42]], [1441, [0, 2.1, 10, 4, 2.8, 0, -7, 42]]]),
   dizzy: (f) => fk(f, [[1442, [1, 30, -72, 23, 34, 0, -12, 42]], [1530, [1, 31, -72, 21, 31, 0, -12, 42]]]),
   spit: () => SEA,
   lola: (f) => fk(f, [[1638, [0, 1.9, 9, 3.6, 2.6, -8, -2, 42]], [1730, [0, 1.9, 9, 3, 2.3, 4, -4, 42]]]),
-  return: (f) => fk(f, [[1731, [4, 36, -80, 24, 30, 0, -12, 42]], [1801, [5, 37, -80, 19, 24, 0, -12, 42]]]),
+  return: (f) => fk(f, [[1731, [3, 33, -84, 26, 38, 0, -12, 42]], [1801, [3, 34, -84, 23, 35, 0, -12, 42]]]),
   today: (f) => fk(f, [[1802, [300, 2.5, 10, 2.5, 3.4, 0, -10, 42]], [1918, [300, 2.4, 10, 2.1, 3, 0, -12, 42]]]),
   nanay: (f) => fk(f, [[1919, [300, 2.15, 10, 2.8, 2.6, 0, -3, 40]], [1980, [300, 2.15, 10, 2.5, 2.4, 0, -4, 40]]]),
 };
@@ -121,8 +121,8 @@ const dragonAt = (f) => {
     return f > 1624 ? null : sky(h, null, { mouth: keys(f, [[1531, [0.2]], [1544, [1]], [1566, [0.8]], [1582, [0.1]]])[0], belly: 6, pitch: keys(f, [[1578, [0]], [1600, [0.9]]])[0] });
   }
   if (id === 'return') {
-    const h = keys(f, [[1731, [-2, 8, -92]], [1762, [-1, 27, -90]], [1801, [1, 31, -88]]]);
-    return sky(h, null, { mouth: ramp(f, 1775, 1798) * 0.7, belly: 6, look: 1, s: 2 });
+    const h = keys(f, [[1731, [-2, 12, -92]], [1762, [-1, 32, -90]], [1801, [1, 35, -88]]]);
+    return sky(h, float(h), { mouth: ramp(f, 1775, 1798) * 0.7, belly: 6, look: 1, s: 2 });
   }
   return null;
 };
@@ -130,7 +130,7 @@ const dragonAt = (f) => {
 export const worldAt = (f) => {
   const S = shotAt(f), id = S.id, d = dragonAt(f);
   if (id === 'eyes' || id === 'reveal') return { set: 'under', moons: [], dragon: d };
-  if (id === 'today' || id === 'nanay') return { set: 'today', moons: [[303.5, 33, -55, 4.6]], eclipse: 0.12 + 0.8 * ramp(f, 1815, 1875), dragon: null };
+  if (id === 'today' || id === 'nanay') return { set: 'today', moons: [id === 'today' ? [303.2, 23, -55, 3.5] : [303, 20.5, -55, 3]], eclipse: 0.12 + 0.8 * ramp(f, 1815, 1875), dragon: null };
   const moons = MP.map((m, i) => {
     if (['one', 'where'].includes(id) || S.a >= 1129) return i ? null : m.slice();
     if (S.a < 759 || !GULP[i]) return m.slice();
@@ -202,10 +202,10 @@ export const actorsAt = (f) => {
   else if (id === 'takip') P('lola', 0, 10, { ex: 'determined', item: 'takip', armL: 'hold', armR: 'hold' }, { y: DECK + hop(f, 1347, 0.25) });
   else if (id === 'blag') {
     const bang = Math.floor((f - 1368) / 5) % 2 === 0, arm = bang ? 'chin' : 'cheer';
-    P('dalisay', -1.05, 10.2, { ex: 'determined', item: 'kaldero', armL: 'hold', armR: arm, itemR: 'sandok' }, { y: DECK + (bang ? 0.08 : 0) });
-    P('isko', 1.05, 10.1, { ex: 'sing', item: 'kawali', armL: 'hold', armR: arm, itemR: 'sandok' }, { y: DECK + (bang ? 0 : 0.1) });
-    P('lola', 0, 9.3, { ex: 'determined', item: 'takip', armL: 'hold', armR: arm, itemR: 'sandok' });
-    P('pipo', 0.05, 11.3, { ex: 'sing', item: 'kaldero', armL: bang ? 'high' : 'hold', armR: bang ? 'high' : 'hold' }, { y: DECK + (bang ? 0.12 : 0) });
+    P('dalisay', -1.35, 10, { ex: 'determined', item: 'kaldero', armL: 'hold', armR: arm, itemR: 'sandok' }, { y: DECK + (bang ? 0.08 : 0) });
+    P('isko', 1.35, 10, { ex: 'sing', item: 'kawali', armL: 'hold', armR: arm, itemR: 'sandok' }, { y: DECK + (bang ? 0 : 0.1) });
+    P('lola', -0.45, 10.3, { ex: 'determined', item: 'takip', armL: 'hold', armR: arm, itemR: 'sandok' });
+    P('pipo', 0.48, 10.5, { ex: 'sing', item: 'kaldero', armL: bang ? 'high' : 'hold', armR: bang ? 'high' : 'hold' }, { y: DECK + (bang ? 0.12 : 0) });
     HITS.forEach((t, i) => { if (f >= t && f < t + 12) out.push(card('b' + i + ((f - t) >> 1), (g) => C.burst(g, i === 1 ? '#ff8a3c' : '#ffd84a', 11, (f - t) * 0.04), [-0.95, 0.95, 0][i], [3.2, 3.15, 3.5][i], 9.5, 0.45 + Math.min(1, (f - t) / 4) * 0.2)); });
   } else if (id === 'lola') {
     P('lola', 0.55, 9, { ex: f % 16 < 8 ? 'sing' : 'calm', armL: f < 1690 ? 'point' : 'up', armR: f < 1690 ? 'down' : 'up', look: -1 });

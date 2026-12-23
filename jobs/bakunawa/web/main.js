@@ -250,17 +250,17 @@ const kelp = [], bubbles = [];
 }
 // ---------- a house today (far off to the side) ----------
 const today = new THREE.Group(); today.position.set(300, DECK, 0); world.add(today);
-add(tbox(11, 5, 4, 2), M.wall, 0, 2.5, 2, today);
+add(tbox(11, 3.4, 4, 2), M.wall, 0, 1.7, 2, today);
 add(tbox(11.2, 0.5, 4.2, 2), M.trim, 0, 0.25, 2, today);
-{ const rf = add(tbox(12.4, 0.2, 3.4, 2), M.tin, 0, 5.5, 3, today); rf.rotation.x = 0.36; add(tbox(12.4, 0.2, 3.4, 2), M.tin, 0, 5.5, 0.6, today).rotation.x = -0.36; }
-add(box(1.5, 2.9, 0.1), M.door, -2.6, 1.45, 4.02, today); add(sph(0.08, 8, 8), M.warm, -2.05, 1.45, 4.12, today);
-add(box(2.3, 1.7, 0.08), M.warm, 1.5, 2.45, 4.02, today, { cast: false });
-for (const [w, h, x, y] of [[2.6, 0.16, 1.5, 3.36], [2.6, 0.16, 1.5, 1.54], [0.1, 1.7, 1.5, 2.45], [0.14, 1.8, 0.3, 2.45], [0.14, 1.8, 2.7, 2.45]]) add(box(w, h, 0.14), M.trim, x, y, 4.08, today);
-const wg = glow(today, 5, 0.22, '#ffb860'); wg.position.set(1.5, 2.4, 4.3);
+{ const rf = add(tbox(12.4, 0.2, 3.4, 2), M.tin, 0, 3.8, 3, today); rf.rotation.x = 0.3; add(tbox(12.4, 0.2, 3.4, 2), M.tin, 0, 3.8, 0.6, today).rotation.x = -0.3; }
+add(box(1.5, 2.6, 0.1), M.door, -2.6, 1.3, 4.02, today); add(sph(0.08, 8, 8), M.warm, -2.05, 1.45, 4.12, today);
+add(box(2.3, 1.5, 0.08), M.warm, 1.5, 1.95, 4.02, today, { cast: false });
+for (const [w, h, x, y] of [[2.6, 0.16, 1.5, 2.76], [2.6, 0.16, 1.5, 1.14], [0.1, 1.5, 1.5, 1.95], [0.14, 1.6, 0.3, 1.95], [0.14, 1.6, 2.7, 1.95]]) add(box(w, h, 0.14), M.trim, x, y, 4.08, today);
+const wg = glow(today, 5, 0.22, '#ffb860'); wg.position.set(1.5, 1.95, 4.3);
 for (const [x, z, s] of [[-3.9, 5, 1], [3.6, 4.6, 1.2], [4.4, 5.6, 0.8]]) { add(cyl(0.34 * s, 0.24 * s, 0.6 * s, 10), M.clay, x, 0.3 * s, z, today); for (let k = 0; k < 5; k++) E(sph(1, 8, 6), k % 2 ? M.leaf : M.leaf2, x + Math.cos(k * 1.26) * 0.25 * s, 0.85 * s + (k % 2) * 0.25, z + Math.sin(k * 1.26) * 0.2, 0.22 * s, 0.4 * s, 0.14 * s, today); }
-for (const x of [-7.5, -4.6]) add(cyl(0.07, 0.09, 3.4), M.dwood, x, 1.7, 5.5, today);
-add(box(2.9, 0.04, 0.04), M.dwood, -6.05, 3.3, 5.5, today);
-M.cloth.slice(0, 3).forEach((m, i) => add(new THREE.PlaneGeometry(0.7, 1), m, -6.9 + i * 0.85, 2.78, 5.5, today));
+for (const x of [-7.5, -4.6]) add(cyl(0.07, 0.09, 2.9), M.dwood, x, 1.45, 5.5, today);
+add(box(2.9, 0.04, 0.04), M.dwood, -6.05, 2.8, 5.5, today);
+M.cloth.slice(0, 3).forEach((m, i) => add(new THREE.PlaneGeometry(0.7, 1), m, -6.9 + i * 0.85, 2.28, 5.5, today));
 
 function worldState(W, f) {
   const u = W.set === 'under';
