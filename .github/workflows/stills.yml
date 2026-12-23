@@ -1,4 +1,5 @@
 name: stills
+run-name: stills ${{ inputs.job }}
 on:
   workflow_dispatch:
     inputs:
