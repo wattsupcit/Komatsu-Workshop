@@ -112,7 +112,9 @@ const moonTex = P.tex(craterT);
 const moons = Array.from({ length: 7 }, () => { const g = new THREE.Group(); scene.add(g);
   const ball = new THREE.Mesh(sph(1, 36, 24), new THREE.MeshBasicMaterial({ map: moonTex, color: '#f2dfa4', fog: false })); g.add(ball);
   const halo = glow(g, 3.8, 0.22);
-  const shade = new THREE.Mesh(new THREE.CircleGeometry(1.02, 48), flat('#2a1330')); shade.userData.ndSkip = true; shade.userData.bill = true; g.add(shade); shade.visible = false;
+  const shade = new THREE.Mesh(new THREE.CircleGeometry(1.02, 48), new THREE.ShaderMaterial({ uniforms: { off: { value: new THREE.Vector2(3, 0) } }, transparent: true,
+    vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `uniform vec2 off; varying vec2 vP; void main(){ if (distance(vP, off) > 1.05) discard; gl_FragColor = vec4(.09,.025,.05,.94); }` })); shade.userData.ndSkip = true; shade.userData.bill = true; g.add(shade); shade.visible = false;
   return { g, ball, halo, shade }; });
 // ---------- the Bakunawa ----------
 const S = { skin: toon({ color: '#2f9c8e' }), skin2: toon({ color: '#237a78' }), belly: toon({ color: '#f0c25a' }), fin: toon({ color: '#d9433f', side: THREE.DoubleSide }), mouth: toon({ color: '#7a1c38' }), tongue: toon({ color: '#e0667a' }), tooth: toon({ color: '#fff6de' }), horn: toon({ color: '#efe0b0' }), eye: flat('#ffe45a'), pupil: flat('#1c0a20'), white: flat('#ffffff') };
@@ -202,7 +204,7 @@ function worldState(W, f) {
   fronds.forEach((t, i) => { t.rotation.z = Math.sin(f * 0.05 + i) * 0.05; t.rotation.x = Math.cos(f * 0.04 + i * 2) * 0.04; });
   moons.forEach((m, i) => { const s = (W.moons || [])[i]; m.g.visible = !!s; if (!s) return; m.g.position.set(s[0], s[1], s[2]); m.g.scale.setScalar(s[3]); m.ball.rotation.y = -1.2 + i; m.halo.position.z = -0.2;
     const ec = W.eclipse && i === 0 ? W.eclipse : 0; m.shade.visible = ec > 0; m.halo.material.opacity = 0.22 * (1 - ec * 0.75);
-    if (ec > 0) { m.shade.position.set((1 - ec) * 2.1, (1 - ec) * 0.7, 1.05); } });
+    if (ec > 0) { m.shade.position.set(0, 0, 1.05); m.shade.material.uniforms.off.value.set((1 - ec) * 2.1, (1 - ec) * 0.7); } });
   setDragon(W.dragon, f);
   for (const k of kelp) k.parts.forEach((p, i) => { p.position.x = k.x + Math.sin(f * 0.06 + k.ph + i * 0.45) * i * 0.09; });
   for (const b of bubbles) b.b.position.set(b.x + Math.sin(f * 0.1 + b.y) * 0.2, (b.y + f / 30 * b.v) % 30, b.z);
