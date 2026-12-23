@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.gif" width="100%" alt="Cyd x Paldoo">
+</p>
+
 # Komatsu-Workshop
 Render workshop for Cartoon-Ultra-Promax shorts. Notes, briefs and checkpoints live in the Supabase project "Komatsu Forge" (the office); this repo does the rendering (GitHub Actions).
 
