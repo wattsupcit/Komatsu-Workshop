@@ -1,0 +1,328 @@
+{
+ "duration": 63.4775,
+ "frames30": 1904,
+ "source": "silence-align (cost 7.28)",
+ "segments": [
+  [
+   0.175147,
+   2.62497
+  ],
+  [
+   2.88229,
+   3.68644
+  ],
+  [
+   4.21739,
+   5.51211
+  ],
+  [
+   6.22703,
+   6.85989
+  ],
+  [
+   7.26982,
+   10.3184
+  ],
+  [
+   10.9967,
+   11.2215
+  ],
+  [
+   11.3572,
+   12.3684
+  ],
+  [
+   12.9075,
+   15.8595
+  ],
+  [
+   16.3662,
+   18.0414
+  ],
+  [
+   18.398,
+   19.3488
+  ],
+  [
+   19.647,
+   21.7534
+  ],
+  [
+   22.2705,
+   23.6543
+  ],
+  [
+   24.0391,
+   24.9252
+  ],
+  [
+   25.2823,
+   26.9532
+  ],
+  [
+   27.5362,
+   28.4389
+  ],
+  [
+   28.6951,
+   29.4423
+  ],
+  [
+   29.8261,
+   30.1241
+  ],
+  [
+   30.4141,
+   31.119
+  ],
+  [
+   31.7437,
+   32.7543
+  ],
+  [
+   33.2446,
+   34.9037
+  ],
+  [
+   35.5799,
+   37.0159
+  ],
+  [
+   37.3724,
+   38.6869
+  ],
+  [
+   38.9981,
+   39.8319
+  ],
+  [
+   40.0643,
+   40.151
+  ],
+  [
+   40.2881,
+   41.0795
+  ],
+  [
+   41.4684,
+   41.5513
+  ],
+  [
+   41.7264,
+   43.5432
+  ],
+  [
+   44.1647,
+   44.4249
+  ],
+  [
+   45.0602,
+   46.1075
+  ],
+  [
+   46.4302,
+   48.4789
+  ],
+  [
+   49.0336,
+   49.6522
+  ],
+  [
+   49.9419,
+   50.9583
+  ],
+  [
+   51.5431,
+   52.3144
+  ],
+  [
+   52.6385,
+   52.9053
+  ],
+  [
+   53.0972,
+   55.0429
+  ],
+  [
+   55.3749,
+   56.7588
+  ],
+  [
+   57.1083,
+   57.2799
+  ],
+  [
+   57.5211,
+   57.6879
+  ],
+  [
+   57.8342,
+   58.1622
+  ],
+  [
+   58.2915,
+   60.0004
+  ],
+  [
+   60.299,
+   61.0406
+  ],
+  [
+   61.5027,
+   63.1608
+  ]
+ ],
+ "gaps": [],
+ "phrases": [
+  {
+   "text": "Pag may naamoy kang usok ng tabako sa gabi pero walang siga,",
+   "s": 0.175,
+   "e": 3.686
+  },
+  {
+   "text": "huwag kang titingala sa balete.",
+   "s": 4.217,
+   "e": 5.512
+  },
+  {
+   "text": "Sa baryo,",
+   "s": 6.227,
+   "e": 6.86
+  },
+  {
+   "text": "lahat ay umiiwas sa matandang balete pagkagat ng dilim.",
+   "s": 7.27,
+   "e": 10.318
+  },
+  {
+   "text": "May kapre raw doon\u2014higanteng may tabakong kasinglaki ng troso.",
+   "s": 10.997,
+   "e": 15.86
+  },
+  {
+   "text": "Si Mang Cardo lang ang matapang.",
+   "s": 16.366,
+   "e": 18.041
+  },
+  {
+   "text": "Galing sa pista,",
+   "s": 18.398,
+   "e": 19.349
+  },
+  {
+   "text": "diretso siyang naglakad sa ilalim ng puno.",
+   "s": 19.647,
+   "e": 21.753
+  },
+  {
+   "text": "Biglang kumapal ang usok.",
+   "s": 22.27,
+   "e": 23.654
+  },
+  {
+   "text": "Sa taas ng sanga,",
+   "s": 24.039,
+   "e": 24.925
+  },
+  {
+   "text": "may pumupulang baga sa dilim.",
+   "s": 25.282,
+   "e": 26.953
+  },
+  {
+   "text": "Imbes na tumakbo,",
+   "s": 27.536,
+   "e": 28.439
+  },
+  {
+   "text": "sumigaw pa siya:",
+   "s": 28.695,
+   "e": 29.442
+  },
+  {
+   "text": "\"Hoy,",
+   "s": 29.826,
+   "e": 30.124
+  },
+  {
+   "text": "baba ka diyan!\"",
+   "s": 30.414,
+   "e": 31.119
+  },
+  {
+   "text": "Niyanig ang puno,",
+   "s": 31.744,
+   "e": 32.754
+  },
+  {
+   "text": "at naglaho ang daan pauwi.",
+   "s": 33.245,
+   "e": 34.904
+  },
+  {
+   "text": "Takbo nang takbo si Cardo\u2014dumaan sa parehong bato,",
+   "s": 35.58,
+   "e": 38.687
+  },
+  {
+   "text": "parehong sapa,",
+   "s": 38.998,
+   "e": 39.832
+  },
+  {
+   "text": "at parehong aso,",
+   "s": 40.064,
+   "e": 41.08
+  },
+  {
+   "text": "paikot-ikot hanggang umaga.",
+   "s": 41.468,
+   "e": 43.543
+  },
+  {
+   "text": "Pagsikat ng araw,",
+   "s": 44.165,
+   "e": 46.108
+  },
+  {
+   "text": "nakahandusay siya sa ilalim ng balete.",
+   "s": 46.43,
+   "e": 48.479
+  },
+  {
+   "text": "Ligtas,",
+   "s": 49.034,
+   "e": 49.652
+  },
+  {
+   "text": "pero nakayapak.",
+   "s": 49.942,
+   "e": 50.958
+  },
+  {
+   "text": "Pagtingala niya,",
+   "s": 51.543,
+   "e": 52.905
+  },
+  {
+   "text": "nasa pinakamataas na sanga ang tsinelas niya\u2014nakasabit nang maayos.",
+   "s": 53.097,
+   "e": 57.28
+  },
+  {
+   "text": "Kaya pag naamoy mo ang tabako sa dilim,",
+   "s": 57.521,
+   "e": 60.0
+  },
+  {
+   "text": "bilisan mo na.",
+   "s": 60.299,
+   "e": 61.041
+  },
+  {
+   "text": "Ang hirap kayang umakyat ng balete.",
+   "s": 61.503,
+   "e": 63.161
+  }
+ ]
+}
