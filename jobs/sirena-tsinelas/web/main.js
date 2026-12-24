@@ -240,7 +240,7 @@ const farIsl2 = add(new THREE.SphereGeometry(34, 20, 10, 0, Math.PI * 2, 0, Math
 farIsl2.scale.set(1.6, 0.48, 0.85);
 
 // floating mismatched tsinelas cluster (behind Sirena in Shot 7)
-const trashG = new THREE.Group(); trashG.position.set(-2.2, 0.08, -1.6); world.add(trashG);
+const trashG = new THREE.Group(); trashG.position.set(-2.15, 0.08, 1.65); world.add(trashG);
 const trashSpecs = [
   [-0.75, 0.35, '#e84a7f', '#ffe066', 0.4],
   [-0.30, -0.45, '#2b6fb8', '#f2c230', 1.7],
