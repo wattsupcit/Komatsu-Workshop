@@ -156,7 +156,7 @@ const hills = (g, c) => { for (let i = 0; i < 9; i++) { const h = add(new THREE.
   const tri = new THREE.Shape(); tri.moveTo(-0.17, 0); tri.lineTo(0.17, 0); tri.lineTo(0, -0.34); tri.closePath(); const tg = new THREE.ShapeGeometry(tri);
   for (const [y, z] of [[3.5, -3.6], [4.3, -5.8], [5.2, -8]]) { add(box(14, 0.025, 0.025), col('#4a3a30'), 0, y, z, g); for (let i = 0; i < 34; i++) add(tg, toon({ color: fc[(i + Math.round(y)) % 5], side: THREE.DoubleSide }), -6.8 + i * 0.41, y - 0.02, z, g, { cast: false }); }
   for (const x of [-4.2, 4.2]) add(new THREE.CylinderGeometry(0.08, 0.08, 5.4, 8), col('#5a4a3a'), x, 2.7, -5.8, g);
-  add(tbox(3.4, 4.6, 2, 2), col('#efe0c4'), 0, 2.3, -15, g); add(tbox(1.3, 7, 1.3, 2), col('#e6d3b0'), 2.4, 3.5, -15, g);
+  add(tbox(3.4, 4.6, 2, 2), col('#c9b496'), 0, 2.3, -15, g); add(tbox(1.3, 7, 1.3, 2), col('#bfa888'), 2.4, 3.5, -15, g);
   const cr = add(new THREE.ConeGeometry(1.1, 1.2, 4), col('#a84a36'), 2.4, 7.6, -15, g); cr.rotation.y = Math.PI / 4;
   const rf = add(new THREE.ConeGeometry(2.7, 1.5, 4), col('#a84a36'), 0, 5.3, -15, g); rf.rotation.y = Math.PI / 4;
   add(box(0.9, 1.8, 0.1), col('#5a3a24'), 0, 0.9, -13.95, g);
@@ -184,7 +184,7 @@ class Card {
     const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH); g.setTransform(2, 0, 0, 2, PAD * 2, 0);
     const p = new T.Pen(g); fn(p);
     g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.globalCompositeOperation = 'source-atop';
-    const a = g.createLinearGradient(PAD * 2 + 300, 0, PAD * 2 + 960, 0); a.addColorStop(0, 'rgba(255,190,100,.45)'); a.addColorStop(0.5, 'rgba(255,205,140,0)'); a.addColorStop(1, 'rgba(35,15,90,.62)');
+    const a = g.createLinearGradient(PAD * 2 + 300, 0, PAD * 2 + 960, 0); a.addColorStop(0, 'rgba(255,200,130,.18)'); a.addColorStop(0.5, 'rgba(255,205,140,0)'); a.addColorStop(1, 'rgba(35,15,90,.34)');
     g.fillStyle = a; g.fillRect(0, 0, CW, CH);
     const b = g.createLinearGradient(0, CH * 0.55, 0, CH); b.addColorStop(0, 'rgba(40,20,60,0)'); b.addColorStop(1, 'rgba(30,10,60,.5)');
     g.fillStyle = b; g.fillRect(0, 0, CW, CH); g.restore(); this.t.needsUpdate = true;
@@ -234,13 +234,13 @@ const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `va
     vec3 bl = vec3(0.);
     for (int i=0;i<32;i++){ float fi=float(i); float r=sqrt((fi+.5)/32.)*38.; float a=fi*2.39996;
       bl += max(texture2D(src, vUv+vec2(cos(a),sin(a))*r*1.8/res).rgb - .4, 0.); }
-    c += bl/32.*2.0;
+    c += bl/32.*0.6;
     if (rays > 0.) { vec2 st=(sunUv-vUv)/40.; vec2 u=vUv; float acc=0., w=1.;
       for (int i=0;i<40;i++){ u+=st; acc += (texture2D(nd,u).a <= 0. ? 1. : 0.)*w; w*=.95; }
       c += rayCol*acc/18.*rays*smoothstep(1.3,0.,length((sunUv-vUv)*vec2(.56,1.))); }
     float l = dot(c, vec3(.299,.587,.114));
-    c *= mix(vec3(.68,.8,1.4), vec3(1.22,1.0,.74), smoothstep(.02,.5,l));
-    c = clamp(c,0.,1.); c = mix(c, c*c*(3.-2.*c), .5);
+    c *= mix(vec3(.82,.88,1.22), vec3(1.07,1.0,.93), smoothstep(.02,.5,l));
+    c = clamp(c,0.,1.); c = mix(c, c*c*(3.-2.*c), .28);
     c *= 1. - .55*smoothstep(.28,.75,length((vUv-.5)*vec2(1.,.9)));
     return c;
   }
