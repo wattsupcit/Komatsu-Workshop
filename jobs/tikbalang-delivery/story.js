@@ -47,10 +47,10 @@ export const LIGHTS = {
     sat: 1.10, gain: '#fff5e4', lift: '#080608', vig: 0.20, shadowExt: 18,
   },
   porchGold: {
-    az: -60, el: 26, sky: '#b8a89a', ground: '#5c4a38', hemi: 1.3,
-    sun: '#ffd480', sunI: 2.4, fog: '#4a3e38', fogNear: 28, fogFar: 130,
-    skyTop: '#182848', skyHor: '#5a4a42', sunDisc: '#fff0c2', sunSize: 0.0028,
-    sat: 1.14, gain: '#fff5e4', lift: '#090705', vig: 0.18, shadowExt: 24,
+    az: -60, el: 26, sky: '#a89a8e', ground: '#4e3f32', hemi: 0.95,
+    sun: '#ffd480', sunI: 1.45, fog: '#423834', fogNear: 28, fogFar: 130,
+    skyTop: '#182848', skyHor: '#52443e', sunDisc: '#fff0c2', sunSize: 0.0028,
+    sat: 1.10, gain: '#fff4df', lift: '#080605', vig: 0.18, shadowExt: 24,
   },
 };
 
@@ -74,10 +74,10 @@ export const lightFor = (S, f) => {
 // ---------- cameras (9:16 safe framing: middle 80% width, clear of top 10% & bottom 20%) ----------
 const CAMS = {
   hook: [
-    { f: 0,   pos: [0.35, 1.42, 4.55], look: [0.25, 1.32, 0.15], fov: 38 },
-    { f: 36,  pos: [0.30, 1.44, 4.85], look: [0.20, 1.35, 0.10], fov: 39 },
-    { f: 118, pos: [0.20, 1.72, 7.60], look: [-0.05, 1.85, -1.2], fov: 44 },
-    { f: 160, pos: [0.10, 1.80, 8.10], look: [-0.05, 1.92, -1.4], fov: 44 },
+    { f: 0,   pos: [0.25, 1.28, 5.55], look: [0.15, 1.12, 0.15], fov: 39 },
+    { f: 36,  pos: [0.22, 1.32, 5.85], look: [0.12, 1.16, 0.10], fov: 40 },
+    { f: 118, pos: [0.15, 1.65, 7.90], look: [-0.05, 1.72, -1.2], fov: 44 },
+    { f: 160, pos: [0.10, 1.72, 8.35], look: [-0.05, 1.78, -1.4], fov: 44 },
   ],
   province: [
     { f: 161, pos: [-9.2, 1.85, 8.2], look: [-8.2, 1.45, -1.0], fov: 44 },
@@ -85,47 +85,47 @@ const CAMS = {
     { f: 267, pos: [-2.4, 1.65, 7.4], look: [-2.6, 1.38, -0.8], fov: 42 },
   ],
   milktea: [
-    { f: 268, pos: [-1.05, 1.38, 5.45], look: [-1.00, 1.25, 0.2], fov: 40 },
-    { f: 370, pos: [-0.92, 1.38, 4.35], look: [-0.95, 1.28, 0.2], fov: 37 },
+    { f: 268, pos: [-0.95, 1.26, 6.35], look: [-0.92, 1.10, 0.2], fov: 40 },
+    { f: 370, pos: [-0.88, 1.26, 5.35], look: [-0.88, 1.12, 0.2], fov: 38 },
   ],
   phone: [
-    { f: 371, pos: [-0.85, 1.46, 4.45], look: [-0.82, 1.36, 0.25], fov: 38 },
-    { f: 420, pos: [-0.80, 1.44, 4.05], look: [-0.80, 1.35, 0.25], fov: 37 },
-    { f: 463, pos: [-0.78, 1.44, 3.88], look: [-0.78, 1.35, 0.25], fov: 36 },
+    { f: 371, pos: [-0.80, 1.32, 5.45], look: [-0.78, 1.14, 0.25], fov: 38 },
+    { f: 420, pos: [-0.76, 1.30, 5.05], look: [-0.76, 1.14, 0.25], fov: 37 },
+    { f: 463, pos: [-0.74, 1.30, 4.88], look: [-0.74, 1.14, 0.25], fov: 36 },
   ],
   loop_landmarks: [
-    { f: 464, pos: [-6.2, 1.55, 6.6], look: [-5.5, 1.32, -0.8], fov: 42 },
-    { f: 552, pos: [-3.5, 1.42, 5.9], look: [-3.5, 1.12, -0.8], fov: 41 },
-    { f: 646, pos: [0.35, 1.68, 7.1], look: [0.05, 1.68, -1.2], fov: 43 },
+    { f: 464, pos: [-7.7, 1.50, 7.4], look: [-7.0, 1.18, -0.4], fov: 42 },
+    { f: 552, pos: [-3.9, 1.40, 6.7], look: [-3.8, 1.12, -0.5], fov: 42 },
+    { f: 646, pos: [0.35, 1.65, 7.4], look: [0.15, 1.48, -1.0], fov: 43 },
   ],
   gas_dog: [
     // Sub-beat A (647-778): MCU Jun + gas gauge
-    { f: 647, pos: [0.28, 1.42, 4.55], look: [0.28, 1.32, 0.2], fov: 38 },
-    { f: 778, pos: [0.32, 1.40, 4.05], look: [0.30, 1.32, 0.2], fov: 37 },
+    { f: 647, pos: [0.28, 1.28, 5.50], look: [0.28, 1.12, 0.2], fov: 38 },
+    { f: 778, pos: [0.30, 1.26, 5.00], look: [0.30, 1.12, 0.2], fov: 37 },
     // Sub-beat B (779-864): Crisp 1-frame cut to comedic zoom on unimpressed dog
-    { f: 779, pos: [-3.8, 0.90, 2.35], look: [-3.8, 0.72, -1.55], fov: 36 },
-    { f: 864, pos: [-3.8, 0.86, 1.68], look: [-3.8, 0.72, -1.55], fov: 34 },
+    { f: 779, pos: [-3.8, 0.75, 2.35], look: [-3.8, 0.55, -1.55], fov: 36 },
+    { f: 864, pos: [-3.8, 0.72, 1.72], look: [-3.8, 0.55, -1.55], fov: 34 },
   ],
   cold_eyes: [
-    { f: 865,  pos: [0.20, 1.38, 5.20], look: [0.20, 1.25, 0.2],   fov: 40, roll: 0 },
-    { f: 970,  pos: [0.15, 1.58, 5.55], look: [0.10, 1.75, -0.6],  fov: 41, roll: 0 },
-    { f: 1022, pos: [0.00, 3.65, 3.35], look: [0.00, 4.65, -2.05], fov: 38, roll: -1.0 },
-    { f: 1146, pos: [0.00, 4.05, 2.35], look: [0.00, 4.65, -2.05], fov: 35, roll: -2.5 },
+    { f: 865,  pos: [0.20, 1.30, 5.65], look: [0.20, 1.15, 0.2],   fov: 40, roll: 0 },
+    { f: 970,  pos: [0.15, 1.58, 5.85], look: [0.10, 1.75, -0.6],  fov: 41, roll: 0 },
+    { f: 1022, pos: [0.00, 4.05, 3.80], look: [0.00, 5.00, -1.50], fov: 38, roll: -1.0 },
+    { f: 1146, pos: [0.00, 4.45, 2.85], look: [0.00, 5.00, -1.50], fov: 35, roll: -2.5 },
   ],
   lore_jammer: [
-    { f: 1147, pos: [0.05, 1.25, 8.35], look: [0.10, 1.52, -0.45], fov: 42, roll: 1.5 },
-    { f: 1295, pos: [0.15, 1.20, 7.55], look: [0.18, 1.58, -0.40], fov: 40, roll: 3.0 },
-    { f: 1397, pos: [0.22, 1.18, 7.05], look: [0.22, 1.62, -0.35], fov: 39, roll: 3.5 },
+    { f: 1147, pos: [0.05, 1.28, 9.35], look: [0.10, 1.48, -0.45], fov: 42, roll: 1.5 },
+    { f: 1295, pos: [0.10, 1.24, 8.55], look: [0.12, 1.52, -0.40], fov: 40, roll: 3.0 },
+    { f: 1397, pos: [0.15, 1.22, 8.15], look: [0.15, 1.55, -0.35], fov: 39, roll: 3.5 },
   ],
   elder_rule: [
-    { f: 1398, pos: [-5.10, 1.34, 5.45], look: [-4.72, 1.20, 0.0], fov: 40 },
-    { f: 1485, pos: [-4.78, 1.35, 5.15], look: [-4.68, 1.22, 0.0], fov: 39 },
-    { f: 1575, pos: [-4.45, 1.36, 4.88], look: [-4.62, 1.24, 0.0], fov: 38 },
+    { f: 1398, pos: [-4.85, 1.28, 6.85], look: [-4.68, 1.12, 0.0], fov: 40 },
+    { f: 1485, pos: [-4.65, 1.28, 6.55], look: [-4.62, 1.14, 0.0], fov: 39 },
+    { f: 1575, pos: [-4.45, 1.28, 6.30], look: [-4.58, 1.15, 0.0], fov: 38 },
   ],
   shirt_flip: [
-    { f: 1576, pos: [0.20, 1.42, 4.50], look: [0.20, 1.32, 0.2], fov: 38, roll: 2.0 },
-    { f: 1630, pos: [0.20, 1.40, 4.18], look: [0.20, 1.32, 0.2], fov: 37, roll: 4.0 },
-    { f: 1697, pos: [0.20, 1.38, 3.92], look: [0.20, 1.30, 0.2], fov: 36, roll: 4.5 },
+    { f: 1576, pos: [0.20, 1.28, 5.45], look: [0.20, 1.12, 0.2], fov: 38, roll: 2.0 },
+    { f: 1630, pos: [0.20, 1.26, 5.10], look: [0.20, 1.12, 0.2], fov: 37, roll: 4.0 },
+    { f: 1697, pos: [0.20, 1.25, 4.85], look: [0.20, 1.12, 0.2], fov: 36, roll: 4.5 },
   ],
   gate_reveal: [
     { f: 1698, pos: [17.75, 1.58, 7.80], look: [17.85, 1.38, -1.6], fov: 44, roll: 0 },
@@ -174,11 +174,11 @@ export const dofAt = (f) => {
     case 'gas_dog':
       return f < 779
         ? { focus: dist(C.pos, [0.3, 1.35, 0.25]), cinf: 9 }
-        : { focus: dist(C.pos, [-3.8, 0.72, -1.55]), cinf: 10 };
+        : { focus: dist(C.pos, [-3.8, 0.55, -1.55]), cinf: 10 };
     case 'cold_eyes':
       return f < 990
         ? { focus: dist(C.pos, [0.2, 1.3, 0.3]), cinf: 8 }
-        : { focus: dist(C.pos, [0.0, 4.65, -2.05]), cinf: 9 };
+        : { focus: dist(C.pos, [0.0, 5.0, -1.5]), cinf: 9 };
     case 'lore_jammer': return { focus: dist(C.pos, [0.45, 1.6, -0.3]), cinf: 6 };
     case 'elder_rule': return { focus: dist(C.pos, [-4.8, 1.3, 0.0]), cinf: 7 };
     case 'shirt_flip': return { focus: dist(C.pos, [0.2, 1.35, 0.2]), cinf: 9 };
@@ -314,7 +314,7 @@ export const actorsAt = (f, T) => {
         const b1 = f >= 1003 && f <= 1011 ? Math.sin(((f - 1003) / 8) * Math.PI) : 0;
         const b2 = f >= 1085 && f <= 1093 ? Math.sin(((f - 1085) / 8) * Math.PI) : 0;
         const blink = q(Math.max(b1, b2), 2);
-        out.push(CC(`prop:eyes:${blink}`, (p) => T.prop(p, 'glowEyes', { blink }), [0.0, 4.65, -2.05], 0.76, { tint: '#ffffff', alpha, order: 4 }));
+        out.push(CC(`prop:eyes:${blink}`, (p) => T.prop(p, 'glowEyes', { blink }), [0.0, 5.0, -1.5], 0.95, { tint: '#ffffff', alpha, order: 5 }));
       }
       break;
     }
@@ -322,13 +322,13 @@ export const actorsAt = (f, T) => {
     case 'lore_jammer': {
       const mode = f < 1298 ? 'scary' : 'jammer';
       out.push(tikbalang(T, f, mode, [0.42, DECK, -0.30], { s: 1.38, tint: '#f6f2ff', facing: -1 }));
-      // Tiny bewildered Jun in the background left
+      // Tiny bewildered Jun tucked closer to center inside 80% safe box
       const g = gesture(f, [[1147, 'cheek', 'up'], [1298, 'up', 'up']]);
-      out.push(junCard(T, f, 'jun', [-0.88, DECK, -1.45], 'e_scared', g, { s: 0.88, tint: '#dfe8ff', tilt: -4 }));
+      out.push(junCard(T, f, 'jun', [-0.42, DECK, -1.35], 'e_scared', g, { s: 0.88, tint: '#dfe8ff', tilt: -4 }));
       if (f >= 1298) {
         const pop = M.back(ramp(f, 1298, 1314));
         const pulse = 1 + 0.04 * Math.sin(f * 0.45);
-        out.push(CC('prop:jammer', (p) => T.prop(p, 'gpsJammer'), [-0.42, 1.78, 0.32], 0.64 * pop * pulse, { tint: '#ffffff', order: 4 }));
+        out.push(CC('prop:jammer', (p) => T.prop(p, 'gpsJammer'), [-0.25, 1.85, 0.32], 0.62 * pop * pulse, { tint: '#ffffff', order: 4 }));
       }
       break;
     }
@@ -346,7 +346,7 @@ export const actorsAt = (f, T) => {
       out.push(CHAR(k, (p) => T.romanFront(p, 'loloFolklore', o), [-4.95, DECK, 0.0], 1.0, { tint }));
       if (f >= 1478) {
         const pop = M.back(ramp(f, 1478, 1496));
-        out.push(CC('prop:shirtFlip', (p) => T.prop(p, 'shirtFlip'), [-4.12, 1.48, 0.42], 0.56 * pop, { tint: '#fff9ed', order: 3 }));
+        out.push(CC('prop:shirtFlip', (p) => T.prop(p, 'shirtFlip'), [-4.45, 1.48, 0.42], 0.50 * pop, { tint: '#fff9ed', order: 3 }));
       }
       break;
     }
@@ -362,8 +362,8 @@ export const actorsAt = (f, T) => {
     case 'gate_reveal': {
       const emo = f < 1950 ? 'e_scared' : 'e_surprised';
       const g = gesture(f, [[1698, 'hang', 'hang'], [1845, 'cheek', 'cheek'], [1950, 'reach', 'hip']]);
-      out.push(junCard(T, f, 'junFlipped', [17.25, DECK, -0.35], emo, g, { tint, tilt: f < 1950 ? -3 : 2 }));
-      out.push(CC('prop:scooter:gate', (p) => T.prop(p, 'scooter'), [16.15, 0.70, 0.55], 0.85, { tint, order: 1 }));
+      out.push(junCard(T, f, 'junFlipped', [17.25, DECK, -0.35], emo, g, { tint: '#fff4df', tilt: f < 1950 ? -3 : 2 }));
+      out.push(CC('prop:scooter:gate', (p) => T.prop(p, 'scooter'), [16.15, 0.70, 0.55], 0.85, { tint: '#fff4df', order: 1 }));
       // Towering Tikbalang steps out of the porch light through the opening bamboo gate
       if (f >= 1842) {
         const stepU = M.smooth(ramp(f, 1848, 1945));
@@ -371,7 +371,7 @@ export const actorsAt = (f, T) => {
         const tx = lerp(18.25, 18.45, stepU);
         const stepBob = stepU < 1 ? Math.abs(Math.sin(stepU * Math.PI * 3)) * 0.05 : 0;
         const mode = f < 1950 ? 'scary' : 'polite';
-        out.push(tikbalang(T, f, mode, [tx, DECK, tz], { s: 1.38, tint: '#fff3dc', facing: -1, extraBob: stepBob }));
+        out.push(tikbalang(T, f, mode, [tx, DECK, tz], { s: 1.38, tint: '#fff4df', facing: -1, extraBob: stepBob }));
       }
       // Exact change held out at f 1950
       if (f >= 1950) {
@@ -384,13 +384,13 @@ export const actorsAt = (f, T) => {
     case 'payoff': {
       const emo = f < 2145 ? 'e_shy' : 'e_happy';
       const g = gesture(f, [[2065, 'hip', 'cheek'], [2145, 'wave', 'up']]);
-      out.push(junCard(T, f, 'junFlipped', [17.25, DECK, -0.42], emo, g, { tint, tilt: 3 }));
+      out.push(junCard(T, f, 'junFlipped', [17.25, DECK, -0.42], emo, g, { tint: '#fff4df', tilt: 3 }));
       const sipBob = Math.sin(f * 0.24) * 0.02;
-      out.push(tikbalang(T, f, 'happy', [18.48, DECK, -0.68], { s: 1.38, tint: '#fff5e2', facing: -1, extraBob: sipBob }));
+      out.push(tikbalang(T, f, 'happy', [18.48, DECK, -0.68], { s: 1.38, tint: '#fff4df', facing: -1, extraBob: sipBob }));
       // Milk tea with extra pearls right by Tikbalang's happy hand + peso coins with Jun
       out.push(CC(`prop:milktea:pay:${q(sipBob, 2)}`, (p) => T.prop(p, 'milkTea'), [18.02, 2.02 + sipBob, -0.15], 0.44, { tint: '#fffaf0', order: 4 }));
       out.push(CC('prop:coins:pay', (p) => T.prop(p, 'pesoCoins'), [17.52, 1.28, -0.05], 0.38, { tint: '#fffaf0', order: 4 }));
-      out.push(CC('prop:scooter:pay', (p) => T.prop(p, 'scooter'), [16.15, 0.70, 0.55], 0.85, { tint, order: 1 }));
+      out.push(CC('prop:scooter:pay', (p) => T.prop(p, 'scooter'), [16.15, 0.70, 0.55], 0.85, { tint: '#fff4df', order: 1 }));
       break;
     }
   }
@@ -412,13 +412,13 @@ export const fxAt = (f, T) => {
     }
   }
 
-  // Sleepy Zzz floating over the Aspin dog in shot 5
+  // Sleepy Zzz hovering directly over the Aspin dog in shot 5
   if (S.id === 'loop_landmarks') {
     for (let i = 0; i < 2; i++) {
       const t = ((f - 464) * 0.022 + i * 0.5) % 1;
-      const zx = -3.65 + Math.sin(t * 4) * 0.12;
-      const zy = 0.88 + t * 0.75;
-      out.push(CC(`fx:z:${q(t, 1)}`, (p) => T.fxZ(p, t), [zx, zy, -1.35], 0.30, { alpha: 1 - t * 0.8, order: 4 }));
+      const zx = -3.72 + Math.sin(t * 4) * 0.08;
+      const zy = 0.55 + t * 0.25;
+      out.push(CC(`fx:z:${q(t, 1)}`, (p) => T.fxZ(p, t), [zx, zy, -1.50], 0.26, { alpha: 1 - t * 0.8, order: 4 }));
     }
   }
 
