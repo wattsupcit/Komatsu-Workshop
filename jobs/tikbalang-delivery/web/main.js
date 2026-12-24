@@ -24,7 +24,7 @@ const M = {
   stone: texM(P.stone(4), 1, 1),
   grass: texM(P.grass(6), 44, 44, '#7aa064'), dirt: texM(P.dirt(7), 8, 32, '#8b7b66'),
   asphalt: texM(P.stone(4), 28, 2, '#6d707a'),
-  plaster: texM(P.plaster(8), 1, 1, '#e6d6b0'), plaster2: texM(P.plaster(18, 28), 1, 1, '#dfd0b4'),
+  plaster: texM(P.plaster(8), 1, 1, '#a68b66'), plaster2: texM(P.plaster(18, 28), 1, 1, '#9e8462'),
   roof: texM(P.roof(9), 2, 2, '#9e4c32'), roofDark: texM(P.roof(9), 2, 2, '#7d3d2c'),
   trunk: toon({ color: '#4d3524' }), palmTrunk: toon({ color: '#6b4d34' }),
   mangoA: toon({ color: '#2d5e32' }), mangoB: toon({ color: '#3d7840' }), mangoC: toon({ color: '#4f8f45' }),
@@ -35,9 +35,9 @@ const M = {
   hill: toon({ color: '#2c4d3e' }), hillFar: toon({ color: '#355b4a' }), mount: toon({ color: '#243c4c' }),
   iron: toon({ color: '#4a4e54' }), wood: toon({ color: '#7a5434' }), door: toon({ color: '#5a3a24' }),
   shutter: toon({ color: '#634128' }), window: toon({ color: '#2b2430' }),
-  winGlow: new THREE.MeshBasicMaterial({ color: '#ffd278' }),
-  bulbGlow: new THREE.MeshBasicMaterial({ color: '#ffe48a', fog: false }),
-  porchBulb: new THREE.MeshBasicMaterial({ color: '#ffe084', fog: false }),
+  winGlow: new THREE.MeshBasicMaterial({ color: '#e6b864' }),
+  bulbGlow: new THREE.MeshBasicMaterial({ color: '#ffd978', fog: false }),
+  porchBulb: new THREE.MeshBasicMaterial({ color: '#ffcf70', fog: false }),
   roadLine: new THREE.MeshBasicMaterial({ color: '#dcd2b4' }),
   buntRed: toon({ color: '#c83032' }), buntYel: toon({ color: '#e8c41f' }),
   buntTeal: toon({ color: '#3f9aa6' }), buntCream: toon({ color: '#fbf6e8' }), buntGreen: toon({ color: '#4f9a45' }),
@@ -188,7 +188,7 @@ const lampGroup = new THREE.Group(); lampGroup.position.set(-5.5, 0, -2.4); lamp
     0, 4.38, 0.88, lampGroup, { cast: false });
   halo.userData.ndSkip = true;
 }
-const lampLight = new THREE.PointLight('#ffcf70', 14, 16, 1.5);
+const lampLight = new THREE.PointLight('#ffcf70', 4.5, 16, 1.5);
 lampLight.position.set(-6.1, 4.35, -1.55); scene.add(lampLight);
 // Small weathered milestone marker beside the lamp post
 add(tbox(0.24, 0.62, 0.16, 1), M.stone, -4.3, 0.31, -2.55, world);
@@ -240,12 +240,12 @@ const porchHouse = new THREE.Group(); porchHouse.position.set(18, 0, -4.2); worl
   add(new THREE.CylinderGeometry(0.02, 0.02, 0.32, 6), M.iron, 0, 3.28, 2.1, porchHouse);
   const pBulb = add(new THREE.SphereGeometry(0.13, 10, 8), M.porchBulb, 0, 3.08, 2.1, porchHouse, { cast: false });
   pBulb.userData.ndSkip = true;
-  const pHalo = add(new THREE.SphereGeometry(0.7, 12, 10),
-    new THREE.MeshBasicMaterial({ color: '#ffcf70', transparent: true, opacity: 0.24, fog: false, depthWrite: false }),
+  const pHalo = add(new THREE.SphereGeometry(0.65, 12, 10),
+    new THREE.MeshBasicMaterial({ color: '#ffcf70', transparent: true, opacity: 0.16, fog: false, depthWrite: false }),
     0, 3.08, 2.1, porchHouse, { cast: false });
   pHalo.userData.ndSkip = true;
 }
-const porchLight = new THREE.PointLight('#ffca68', 18, 20, 1.4);
+const porchLight = new THREE.PointLight('#ffca68', 2.8, 20, 1.4);
 porchLight.position.set(18, 3.1, -1.8); scene.add(porchLight);
 
 // Colorful fiesta bunting flags strung across the porch
@@ -493,12 +493,12 @@ function placeSun(L, focus) {
 }
 
 function worldState(S, f) {
-  // Swinging bamboo gate (0 = closed, 1 = swung open -1.25 rad)
-  gatePivot.rotation.y = -(S.gateOpen || 0) * 1.25;
+  // Swinging bamboo gate INWARD away from road/Jun (0 = closed, 1 = swung open +1.25 rad)
+  gatePivot.rotation.y = (S.gateOpen || 0) * 1.25;
   // Subtle warm flicker on crooked lamp post
-  lampLight.intensity = (S.lampDim ? 8 : 14) + Math.sin(f * 0.23) * 0.65 + Math.sin(f * 0.61) * 0.35;
-  // Warm porch light intensity boost during porch reveal / payoff
-  porchLight.intensity = S.porchGlow ? 24 : 16;
+  lampLight.intensity = (S.lampDim ? 2.6 : 4.5) + Math.sin(f * 0.23) * 0.22 + Math.sin(f * 0.61) * 0.12;
+  // Cozy warm porch light intensity without bloom blowout
+  porchLight.intensity = S.porchGlow ? 2.8 : 2.0;
   // Gentle night breeze on fiesta bunting
   bunting.position.y = Math.sin(f * 0.08) * 0.02;
   // Stars fade slightly in dense fog
