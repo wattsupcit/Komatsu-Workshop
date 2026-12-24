@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.gif" width="100%" alt="Cyd x Paldoo">
+  <img src="assets/banner.gif" width="100%" alt="Cyd x Claude">
 </p>
 
 # Komatsu-Workshop
