@@ -216,13 +216,14 @@ export const romanFront = (p, key, opts = {}) => {
     const ft = walking ? footAt(side) : null, hx = cx + side * 16 * u;
     const fx = cx + side * (ft ? 22 - 8 * amt : 22) * u + (ft ? dir * ft.x * 60 * amt : 0), fy = sole - 4 * u - (ft ? ft.lift * 30 * amt : up);
     const knee = ft ? dir * (6 + 24 * ft.lift) * amt : side * 2 * u;
-    const legPts = curve([hx, hipY], [(hx + fx) / 2 + knee, (hipY + fy) / 2], [fx, fy]);
+    const st = opts.seat && { ...opts.seat, foot: side < 0 && opts.seat.foot2 ? opts.seat.foot2 : opts.seat.foot }, so = side < 0 ? -14 : 0;
+    const legPts = st ? curve([hx, hipY], [st.knee[0] + so, st.knee[1]], [st.foot[0] + so, st.foot[1]]) : curve([hx, hipY], [(hx + fx) / 2 + knee, (hipY + fy) / 2], [fx, fy]);
     if (modern) p.stroke(legPts, 9.2 * u + 3, INK);
     p.stroke(legPts, modern ? 9.2 * u : 5.8 * u, legCol);
     const sandal = modern ? (O.shoes ?? "#1c1a1a") : O.helmet ? LEATHER : "#5a3b2a", sw = modern ? 10.5 * u : 7.5 * u, sl = modern ? 15 : 13;
-    const toe = walking && amt > 0.3 ? dir : side;
-    p.stroke([[fx - toe * 3 * u, fy], [fx + toe * sl * u, fy + 0.5 * u]], sw + 3, INK);
-    p.stroke([[fx - toe * 3 * u, fy], [fx + toe * sl * u, fy + 0.5 * u]], sw, sandal);
+    const toe = st ? 1 : walking && amt > 0.3 ? dir : side, ex0 = st ? st.foot[0] + so : fx, ey0 = st ? st.foot[1] : fy;
+    p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw + 3, INK);
+    p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw, sandal);
     if (O.helmet) for (let k = 1; k <= 3; k++) p.stroke([[fx - 4 * u, fy - k * 0.07 * HH], [fx + 4 * u, fy - k * 0.07 * HH - 2 * u]], 2 * u, LEATHER);
   }
   // ---- upper body ----
@@ -233,6 +234,8 @@ export const romanFront = (p, key, opts = {}) => {
   const S = (side) => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
   const arm = (side, pose) => {
     const s = S(side), X = (k) => tcx + side * (T.a * 1.1 + k * u);
+    if (opts.seat) return { pts: [s, [(s[0] + opts.seat.hand[0]) / 2, (s[1] + opts.seat.hand[1]) / 2 + 40], opts.seat.hand], front: true };
+    if (opts.handR && side > 0) return { pts: [s, [X(24), s[1] + 0.42 * HH], opts.handR], front: true };
     switch (pose) {
       case "spear": return { pts: [s, [X(6), s[1] + 0.42 * HH], [X(10), s[1] + 0.2 * HH]], front: false };
       case "point": return { pts: [s, [X(28), s[1] - 0.02 * HH], [X(62), s[1] - 0.1 * HH]], front: false, finger: true };
@@ -271,6 +274,11 @@ export const romanFront = (p, key, opts = {}) => {
       p.dot(hx, hy, 5.5 * u);
     }
     if (a.finger) { const dx = a.pts[2][0] - a.pts[1][0], dy = a.pts[2][1] - a.pts[1][1], l = Math.hypot(dx, dy); p.stroke([[hx, hy], [hx + dx / l * 14 * u, hy + dy / l * 14 * u]], 2.6 * u); }
+    if (opts.hold && a === arms[1]) opts.hold(p, hx, hy);
+    if (opts.item && a === arms[1]) { // item = { draw(p), grip: [x, y] on the item's own card, s: scale }
+      const { draw, grip = [300, 560], s = 0.32 } = opts.item, g = p.g, rot = p.rot;
+      g.save(); g.translate(hx - grip[0] * s, hy - grip[1] * s); g.scale(s, s); p.rot = null; draw(p); g.restore(); p.rot = rot;
+    }
     if (a.thumb) p.stroke([[hx, hy], [hx + Math.sign(hx - cx) * 6 * u, hy - 12 * u]], 2.6 * u);
   };
   // spear behind
@@ -425,3 +433,41 @@ export const fxDrip = (p) => p.ell(300, 500, 40, 64, "#9fd4ff", 10);
 export const fxWood = (p, seed) => { p.poly([[200, 420], [400, 400], [420, 560], [230, 600]], "#5b3d22", 14); p.stroke([[240, 450], [380, 440]], 6, "#3a2614"); p.ell(330, 520, 26, 18, "#4d7a32", 0); };
 
 export const headCenter = (seed = 3) => { const H = headBlob(seed, 118, 0), HH = 2 * H.b; return 975 - 1.38 * HH - 1.08 * HH - H.b; };
+
+// ---------- vehicles (card coords, ground at y = 975, facing right). Restyle per story with color. ----------
+const wheel = (p, x, y, r, spin) => {
+  p.ell(x, y, r, r, "#23252e", 12); p.ell(x, y, r * 0.62, r * 0.62, "#cfd6de", 7);
+  for (let i = 0; i < 3; i++) { const a = spin + i * 2.094; p.stroke([[x, y], [x + r * 0.56 * Math.cos(a), y + r * 0.56 * Math.sin(a)]], 6, "#5a6270"); }
+};
+export const VEHICLES = {
+  scooter: { draw: (p, c, spin) => {
+      wheel(p, 185, 921, 54, spin); wheel(p, 425, 921, 54, spin);
+      p.poly([[156, 836], [285, 836], [312, 886], [372, 886], [404, 782], [448, 782], [462, 894], [378, 922], [278, 922], [148, 904]], c, 12);
+      p.poly([[206, 804], [312, 804], [322, 838], [198, 838]], "#f6ecd4", 11);
+      p.stroke([[414, 786], [396, 718], [356, 714]], 16); p.ell(446, 782, 22, 24, "#ffe066", 9);
+    }, seat: () => ({ hip: [255, 808], knee: [352, 814], foot: [350, 898], hand: [366, 716] }) },
+  bike: { draw: (p, c, spin) => {
+      wheel(p, 140, 892, 80, spin); wheel(p, 450, 892, 80, spin);
+      for (const [a, b] of [[[140, 892], [300, 890]], [[140, 892], [245, 790]], [[300, 890], [245, 778]], [[300, 890], [405, 790]], [[245, 790], [405, 790]], [[450, 892], [395, 725]]]) { p.stroke([a, b], 17); p.stroke([a, b], 9, c); }
+      p.stroke([[218, 768], [278, 768]], 20); p.stroke([[395, 725], [425, 716]], 16);
+    }, seat: (spin) => ({ hip: [250, 765], knee: [345, 805], foot: [300 + 34 * Math.cos(spin), 890 + 34 * Math.sin(spin)], foot2: [300 - 34 * Math.cos(spin), 890 - 34 * Math.sin(spin)], hand: [400, 722] }) },
+  tricycle: { draw: (p, c, spin) => {
+      wheel(p, 90, 915, 60, spin); wheel(p, 370, 915, 60, spin);
+      p.poly([[100, 835], [240, 830], [300, 880], [355, 800], [392, 800], [392, 920], [150, 918]], "#3b3f4a", 12);
+      p.poly([[150, 808], [290, 808], [296, 838], [146, 838]], "#1f1a1a", 10);
+      p.stroke([[370, 915], [356, 732], [330, 722]], 16);
+      p.poly([[440, 700], [720, 700], [770, 800], [770, 915], [420, 915], [420, 800]], c, 12);
+      p.poly([[462, 722], [590, 722], [590, 815], [446, 815]], "#bfe6f5", 9); p.poly([[612, 722], [705, 722], [742, 815], [612, 815]], "#bfe6f5", 9);
+      p.poly([[405, 668], [745, 668], [760, 702], [395, 702]], "#f2c230", 11);
+      wheel(p, 650, 925, 50, spin);
+    }, seat: () => ({ hip: [225, 808], knee: [318, 818], foot: [315, 905], hand: [340, 724] }) },
+};
+/** any outfit on any vehicle: rideCard(p, "bike", outfit, romanFrontOpts, { spin, color }) */
+export const rideCard = (p, name, outfit, opts = {}, { spin = 0, color = "#1f9b7a" } = {}) => {
+  const V = VEHICLES[name], g = p.g, k = 0.6, seat = V.seat(spin), tx = seat.hip[0] - k * 300, ty = seat.hip[1] - k * 640;
+  const L = ([x, y]) => [(x - tx) / k, (y - ty) / k];
+  p.rot = null; V.draw(p, color, spin);
+  g.save(); g.translate(tx, ty); g.scale(k, k);
+  romanFront(p, outfit, { facing: 1, look: 1, tilt: 7, ...opts, seat: { knee: L(seat.knee), foot: L(seat.foot), foot2: seat.foot2 && L(seat.foot2), hand: L(seat.hand) } });
+  g.restore(); p.rot = null;
+};
