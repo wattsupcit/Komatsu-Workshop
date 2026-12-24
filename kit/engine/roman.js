@@ -24,7 +24,8 @@ const backHair = (p, O, H, cx, hc, light, ow, u, facing, stage) => {
   const st = O.style, col = O.hair, a = H.a, b = H.b, f = facing || 1, ink = "#241a26";
   if (stage === "late" && O.bald) { for (const sd of [-1, 1]) p.ell(cx + sd * 1.0 * a, hc + 0.02 * b, 0.17 * a, 0.28 * b, O.bald, 3 * u); return; }
   if (!col) return;
-  if ((st === "long") !== (stage === "early")) return;
+  if ((st === "long" || st === "bob") !== (stage === "early")) return;
+  if (st === "bob") { const P = [...ellPts(cx, hc - 0.05 * b, 1.24 * a, 1.2 * b, 180, 360, 0, 28), [cx + 1.3 * a, hc + 0.78 * b], [cx + 0.85 * a, hc + 1.0 * b], [cx, hc + 0.7 * b], [cx - 0.85 * a, hc + 1.0 * b], [cx - 1.3 * a, hc + 0.78 * b]]; p.poly(P, col, ow); return; }
   if (st === "long") {
     const arc = ellPts(cx, hc + 0.35 * b, 1.18 * a, 1.55 * b, 0, 180, 0, 28);   // soft rounded fall of hair (lower half-ellipse, right to left)
     const back = [...arc, [cx - 1.1 * a, hc - 0.3 * b], [cx + 1.1 * a, hc - 0.3 * b]];
@@ -55,6 +56,9 @@ export const OUTFITS = {
   civC: { tunic: "#5d8a3a", skin: "#c99067", hair: "#1e1714", stout: true },
   workA: { tunic: "#8a5d3b", skin: "#f5c9a0", cap: "#c2733a", apron: "#d8c9a6" },
   workB: { tunic: "#3f6a6f", skin: "#ecd0b6", cap: "#5b4a8a", moustache: "#4a3020" },
+  // gender bases (owner approved 2026-12-24): copy one, then change hair, clothes and colours per story
+  femaleBase: { tunic: "#e0527f", dress: "#e0527f", skin: "#e2b58a", hair: "#3a2418", style: "bob", build: 0.82, modern: true, pants: "#e2b58a", shoes: "#8a2f4a" },
+  maleBase: { tunic: "#2f6fb0", skin: "#e2b58a", hair: "#1d1716", build: 1.14, modern: true, pants: "#34404d", shoes: "#1a1717" },
   // modern-era cast: modern:true = no Roman skirt block, real trousers (pants) and shoes
   barber: { tunic: "#f3f1ea", skin: "#e2b58a", hair: "#2a2523", apron: "#2f7a86", moustache: "#2a2523", modern: true, pants: "#2d3846", shoes: "#1a1717" },
   cust: { tunic: "#c8742e", skin: "#d9a77c", hair: "#1d1a1a", stout: true, modern: true, pants: "#3b4660", shoes: "#2e2118" },
@@ -167,6 +171,8 @@ const faceMod = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache, s
   if (expr === "nervous") p.ell(cx + 40 * u * f, cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
 };
 const FACES = {
+  femaleBase: { eyeS: 1.15, lashes: true, brow: "thin", blush: true, nose: "button" },
+  maleBase: { eyeS: 1, brow: "thick", nose: "dot" },
   hoodie: { eyeS: 1.12, brow: "thick", nose: "dot" },
   longF: { eyeS: 1.15, lashes: true, brow: "thin", blush: true, nose: "button" },
   bunLady: { eyeS: 1.05, lashes: true, brow: "thin", glasses: "round", nose: "button" },
@@ -229,7 +235,7 @@ export const romanFront = (p, key, opts = {}) => {
   // ---- upper body ----
   const lean = tilt + (walking ? dir * 3 * amt : 0);
   p.rot = lean || sway ? [rad(lean), cx, hipY, sway * 7 * u, 0] : null;
-  const T = { a: (0.4 * W) / 1.06 * (O.stout ? 1.12 : 1), b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.6, egg: O.stout ? 0.17 : 0.12, asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
+  const T = { a: (0.4 * W) / 1.06 * (O.stout ? 1.12 : 1) * (O.build ?? 1), b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.6, egg: O.stout ? 0.17 : 0.12, asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = cx + 3 * u * facing, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
   const S = (side) => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
   const arm = (side, pose) => {
@@ -289,13 +295,8 @@ export const romanFront = (p, key, opts = {}) => {
     p.poly(tip, old ? "#8b7c6a" : "#c9cfd6", 2 * u);
     if (web) cobweb(p, s1[0] - 2 * u, s1[1] + 60 * u, 70 * u, u);
   }
-  for (const a of arms) if (!a.front) drawArm(a);
+  for (const a of arms) if (!a.front && !dress) drawArm(a);
   // torso
-  if (dress) {
-    const D = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0, rot: 0, noise: 0.006, seed: seed + 9 };
-    const dp = blobPts(cx, sole - 0.35 * HH - D.b, D);
-    p.gradFill(dp, O.dress, mul(O.dress, SH_CLOTH), light); p.inkRing(dp, ow, thick);
-  }
   // skirt / pteruges below the torso
   if (!dress && !modern) {
     const sk = [[tcx - 0.92 * T.a, torsoBot - 0.2 * HH], [tcx + 0.92 * T.a, torsoBot - 0.2 * HH], [tcx + 1.0 * T.a, torsoBot + 0.3 * HH], [tcx - 1.0 * T.a, torsoBot + 0.3 * HH]];
@@ -322,6 +323,11 @@ export const romanFront = (p, key, opts = {}) => {
     }
   });
   p.inkRing(tp, ow, thick);
+  if (dress) {
+    const D = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0, rot: 0, noise: 0.006, seed: seed + 9 };
+    const dp = blobPts(cx, sole - 0.35 * HH - D.b, D);
+    p.gradFill(dp, O.dress, mul(O.dress, SH_CLOTH), light); p.inkRing(dp, ow, thick);
+  }
   if (O.cape && modern) { // barber cape wrapped over the shoulders and lap, like a real salon cape
     const cp = [[tcx - 0.3 * T.a, chin - 0.02 * HH], [tcx + 0.3 * T.a, chin - 0.02 * HH], [tcx + 1.02 * T.a, chin + 0.2 * HH], [tcx + 1.3 * T.a, torsoBot + 0.5 * HH], [tcx, torsoBot + 0.58 * HH], [tcx - 1.3 * T.a, torsoBot + 0.5 * HH], [tcx - 1.02 * T.a, chin + 0.2 * HH]];
     p.gradFill(cp, O.cape, mul(O.cape, [0.6, 0.6, 0.7]), light); p.inkRing(cp, ow * 0.8, thick);
@@ -334,7 +340,7 @@ export const romanFront = (p, key, opts = {}) => {
     p.poly(sp, old ? "#9a9384" : "#c5ccd3", 1.8 * u);
   }
   if (O.moss) {/* reserved */}
-  for (const a of arms) if (a.front) drawArm(a);
+  for (const a of arms) if (a.front || dress) drawArm(a);
   // shield in front, held by the left hand
   if (O.shield && L === "shield") {
     const sx = tcx - 0.55 * T.a, sy = torsoBot + 0.05 * HH, sw = 0.36 * W, sh = 0.78 * HH;
