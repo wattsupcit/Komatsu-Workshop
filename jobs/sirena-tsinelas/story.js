@@ -59,7 +59,7 @@ export const lightFor = (S, f) => {
 
 // ---------- anchor positions ----------
 const BOY = [0.6, DECK, 0];
-const SIRENA_X = -1.1, SIRENA_Z = 0.35;
+const SIRENA_X = -1.45, SIRENA_Z = 1.45;
 const waveY = (f, rock = 1) => 0.035 * rock * Math.sin(f * 0.09);
 
 // ---------- cameras (strict 9:16 middle-80% width, clear of top 10% & bottom 20%) ----------
@@ -72,9 +72,9 @@ const CAMS = {
   ],
   // Shot 2 (109-168): Snappy easeOut pan/push beside bangka on angry Sirena, +3.5 deg roll
   reklamo: [
-    { f: 109, pos: [-1.45, 1.55, 6.2], look: [-1.10, 1.05, 0.35], fov: 40, roll: 0.0 },
-    { f: 132, pos: [-1.15, 1.38, 5.2], look: [-1.10, 1.02, 0.35], fov: 37, roll: 3.5, ease: 'easeOut' },
-    { f: 168, pos: [-1.10, 1.35, 5.0], look: [-1.10, 1.02, 0.35], fov: 36, roll: 3.5, ease: 'smooth' },
+    { f: 109, pos: [-1.45, 1.50, 6.9], look: [-1.45, 1.15, 1.45], fov: 40, roll: 0.0 },
+    { f: 132, pos: [-1.45, 1.42, 6.1], look: [-1.45, 1.12, 1.45], fov: 38, roll: 3.5, ease: 'easeOut' },
+    { f: 168, pos: [-1.45, 1.38, 5.9], look: [-1.45, 1.12, 1.45], fov: 37, roll: 3.5, ease: 'smooth' },
   ],
   // Shot 3 (169-289): Wide moonlit cove establishing glide (islet + moon + bangka) -> closer to hull
   night_sea: [
@@ -96,24 +96,24 @@ const CAMS = {
   ],
   // Shot 6 (520-663): Splash kick at 520 -> frame Sirena rising beside bangka -> push-in on pink tsinelas at 590
   reveal: [
-    { f: 520, pos: [-0.35, 2.05, 8.8], look: [-0.25, 1.18, 0.15], fov: 45, roll: 0.0 },
-    { f: 575, pos: [-0.55, 1.92, 8.2], look: [-0.45, 1.18, 0.20], fov: 43, roll: -1.0, ease: 'smooth' },
-    { f: 605, pos: [-1.10, 1.68, 5.3], look: [-1.10, 1.24, 0.35], fov: 37, roll: 1.2, ease: 'easeOut' },
-    { f: 663, pos: [-1.10, 1.65, 5.0], look: [-1.10, 1.24, 0.35], fov: 36, roll: 1.5, ease: 'smooth' },
+    { f: 520, pos: [-0.45, 2.05, 9.6], look: [-0.42, 1.15, 0.70], fov: 45, roll: 0.0 },
+    { f: 575, pos: [-0.60, 1.92, 9.0], look: [-0.50, 1.15, 0.75], fov: 44, roll: -1.0, ease: 'smooth' },
+    { f: 605, pos: [-1.45, 1.55, 6.2], look: [-1.45, 1.20, 1.45], fov: 38, roll: 1.2, ease: 'easeOut' },
+    { f: 663, pos: [-1.45, 1.52, 5.9], look: [-1.45, 1.20, 1.45], fov: 37, roll: 1.5, ease: 'smooth' },
   ],
   // Shot 7 (664-854): Two-shot across bangka (both inside middle 80%) -> shift to show floating slipper pile at 785
   rant: [
-    { f: 664, pos: [-1.55, 2.05, 8.6], look: [-0.30, 1.18, 0.10], fov: 45, roll: 0.0 },
-    { f: 775, pos: [-1.40, 2.02, 8.3], look: [-0.32, 1.18, 0.10], fov: 44.5, roll: 1.0, ease: 'smooth' },
-    { f: 805, pos: [-0.85, 2.38, 7.9], look: [-1.15, 0.88, -0.38], fov: 44, roll: -1.2, ease: 'easeOut' },
-    { f: 854, pos: [-0.75, 2.35, 7.6], look: [-1.18, 0.86, -0.42], fov: 43, roll: -1.5, ease: 'smooth' },
+    { f: 664, pos: [-0.55, 2.05, 9.8], look: [-0.42, 1.15, 0.70], fov: 45, roll: 0.0 },
+    { f: 775, pos: [-0.55, 2.02, 9.5], look: [-0.42, 1.15, 0.70], fov: 44.5, roll: 1.0, ease: 'smooth' },
+    { f: 805, pos: [-1.70, 2.35, 6.6], look: [-1.75, 0.95, 1.55], fov: 42, roll: -1.2, ease: 'easeOut' },
+    { f: 854, pos: [-1.70, 2.30, 6.4], look: [-1.75, 0.92, 1.55], fov: 41, roll: -1.5, ease: 'smooth' },
   ],
   // Shot 8 (855-977): Sting kick at 855! Wide-medium for tsinelas rain -> punch-in on Mang Boy at 925, kick at 940
   payoff: [
-    { f: 855, pos: [-0.20, 2.32, 9.4], look: [-0.20, 1.28, 0.10], fov: 45, roll: 0.0 },
-    { f: 915, pos: [-0.10, 2.25, 9.0], look: [-0.15, 1.28, 0.10], fov: 44.5, roll: 1.5, ease: 'smooth' },
-    { f: 938, pos: [0.60, 1.88, 5.5],  look: [0.60, 1.52, 0.0],   fov: 38.5, roll: -1.2, ease: 'easeOut' },
-    { f: 977, pos: [0.60, 1.85, 5.3],  look: [0.60, 1.52, 0.0],   fov: 37.5, roll: -1.8, ease: 'smooth' },
+    { f: 855, pos: [-0.40, 2.35, 10.4], look: [-0.42, 1.25, 0.70], fov: 45, roll: 0.0 },
+    { f: 915, pos: [-0.35, 2.28, 10.0], look: [-0.40, 1.25, 0.70], fov: 44.5, roll: 1.5, ease: 'smooth' },
+    { f: 938, pos: [0.60, 1.88, 5.5],   look: [0.60, 1.52, 0.0],   fov: 38.5, roll: -1.2, ease: 'easeOut' },
+    { f: 977, pos: [0.60, 1.85, 5.3],   look: [0.60, 1.52, 0.0],   fov: 37.5, roll: -1.8, ease: 'smooth' },
   ],
 };
 
@@ -141,16 +141,16 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const dofAt = (f) => {
   const S = shotAt(f), C = camAt(f);
   const boyEye = [BOY[0], DECK + 1.55, BOY[2]];
-  const sirEye = [SIRENA_X, 1.2, SIRENA_Z];
+  const sirEye = [SIRENA_X, 1.45, SIRENA_Z];
   switch (S.id) {
     case 'hook':      return { focus: dist(C.pos, boyEye), cinf: 7 };
     case 'reklamo':   return { focus: dist(C.pos, sirEye), cinf: 8 };
     case 'night_sea': return { focus: dist(C.pos, boyEye), cinf: lerp(2, 6, M.smooth(ramp(f, 169, 289))) };
     case 'legend':    return { focus: dist(C.pos, boyEye), cinf: 9 };
     case 'sagwan':    return { focus: dist(C.pos, boyEye), cinf: 10 };
-    case 'reveal':    return { focus: dist(C.pos, f < 585 ? [-0.25, 1.2, 0.2] : sirEye), cinf: f < 585 ? 4 : 9 };
-    case 'rant':      return { focus: dist(C.pos, f < 785 ? [-0.35, 1.2, 0.15] : [-1.2, 0.9, -0.4]), cinf: 4 };
-    case 'payoff':    return { focus: dist(C.pos, f < 925 ? [-0.2, 1.3, 0.1] : boyEye), cinf: f < 925 ? 3 : 8 };
+    case 'reveal':    return { focus: dist(C.pos, f < 585 ? [-0.42, 1.15, 0.70] : sirEye), cinf: f < 585 ? 4 : 9 };
+    case 'rant':      return { focus: dist(C.pos, f < 785 ? [-0.42, 1.15, 0.70] : [-1.75, 0.92, 1.55]), cinf: 4 };
+    case 'payoff':    return { focus: dist(C.pos, f < 925 ? [-0.42, 1.25, 0.70] : boyEye), cinf: f < 925 ? 3 : 8 };
   }
   return { focus: 8, cinf: 0 };
 };
@@ -216,7 +216,7 @@ export const actorsAt = (f, T) => {
   const S = shotAt(f), out = [];
   const W_ = worldAt(f);
   const by = DECK + waveY(f, W_.rock);
-  const syBase = -0.35 + 0.04 * Math.sin(f * 0.12);
+  const syBase = 0.05 + 0.04 * Math.sin(f * 0.12);
 
   switch (S.id) {
     case 'hook': {
@@ -291,7 +291,7 @@ export const actorsAt = (f, T) => {
 
     case 'reveal': {
       const riseT = M.back(ramp(f, 520, 550));
-      const sy = lerp(-1.8, -0.35, riseT) + 0.03 * Math.sin(f * 0.14);
+      const sy = lerp(-1.55, 0.05, riseT) + 0.03 * Math.sin(f * 0.14);
       const sa = sirAlive(f);
       const sg = gesture(f, [[520, 'up', 'up'], [554, 'hip', 'hip']], 12);
       out.push(R(T, 'sirena', {
@@ -406,7 +406,7 @@ export const fxAt = (f, T) => {
     const cols = ['#7ef7f0', '#ffe38a', '#ff9ec4'];
     for (let i = 0; i < 3; i++) {
       const t = ((f * 0.018 + i * 0.33) % 1);
-      const x = -0.35 + i * 0.32 + Math.sin(t * 6.28 + i) * 0.12;
+      const x = -0.15 + i * 0.32 + Math.sin(t * 6.28 + i) * 0.12;
       const y = 0.55 + t * 1.95;
       const z = 0.45 - i * 0.18;
       out.push(FX('note_' + i, (p) => T.fxMusicNote(p, cols[i]), [x, y, z], 0.28, { alpha: Math.sin(t * Math.PI) }));
@@ -415,18 +415,18 @@ export const fxAt = (f, T) => {
 
   if (S.id === 'reklamo') {
     const rT = q(((f - 109) % 24) / 24, 2);
-    out.push(FX('rant_rek_' + (Math.floor(f / 6) % 2), (p) => T.fxRant(p), [SIRENA_X + 0.32, 1.52, SIRENA_Z + 0.12], 0.42, { roll: q(0.18 * Math.sin(f * 0.6), 2) }));
-    out.push(FX('rip_rek_' + rT, (p) => T.fxRipple(p, rT, '#6ff2e8'), [SIRENA_X, 0.05, SIRENA_Z + 0.1], 0.85));
+    out.push(FX('rant_rek_' + (Math.floor(f / 6) % 2), (p) => T.fxRant(p), [SIRENA_X + 0.25, 1.75, SIRENA_Z + 0.12], 0.42, { roll: q(0.18 * Math.sin(f * 0.6), 2) }));
+    out.push(FX('rip_rek_' + rT, (p) => T.fxRipple(p, rT, '#6ff2e8'), [SIRENA_X, -0.85, SIRENA_Z + 0.1], 0.85, { order: 1 }));
     if (f < 126) {
       const st = q((f - 109) / 17, 2);
-      out.push(FX('spl_rek_' + st, (p) => T.fxSeaSplash(p, st), [SIRENA_X, 0.02, SIRENA_Z + 0.15], 0.95));
+      out.push(FX('spl_rek_' + st, (p) => T.fxSeaSplash(p, st), [SIRENA_X, -0.75, SIRENA_Z - 0.15], 0.95, { order: 1 }));
     }
   }
 
   if (S.id === 'night_sea') {
     for (let i = 0; i < 2; i++) {
       const rt = q(((f - 169) * 0.022 + i * 0.5) % 1, 2);
-      out.push(FX('rip_ns_' + rt, (p) => T.fxRipple(p, rt, '#48f0e8'), [-0.95 + i * 0.55, 0.04, 0.65 - i * 0.3], 1.15));
+      out.push(FX('rip_ns_' + rt, (p) => T.fxRipple(p, rt, '#48f0e8'), [-0.95 + i * 0.55, -0.95, 0.65 - i * 0.3], 1.15, { order: 1 }));
     }
     for (let i = 0; i < 3; i++) {
       const t = ((f - 169) * 0.016 + i * 0.33) % 1;
@@ -439,7 +439,7 @@ export const fxAt = (f, T) => {
   if (S.id === 'legend') {
     for (let i = 0; i < 2; i++) {
       const rt = q(((f - 290) * 0.028 + i * 0.5) % 1, 2);
-      out.push(FX('rip_leg_' + rt, (p) => T.fxRipple(p, rt, '#35e8d8'), [0.15 - i * 0.4, 0.04, 0.85], 1.1));
+      out.push(FX('rip_leg_' + rt, (p) => T.fxRipple(p, rt, '#35e8d8'), [0.15 - i * 0.4, -0.95, 0.85], 1.1, { order: 1 }));
     }
     const nt = ((f - 290) * 0.022) % 1;
     out.push(FX('note_leg', (p) => T.fxMusicNote(p, '#5af2e6'), [-0.25 + Math.sin(nt * 6.28) * 0.15, 0.6 + nt * 1.6, 0.4], 0.26, { alpha: Math.sin(nt * Math.PI) * 0.85 }));
@@ -447,31 +447,31 @@ export const fxAt = (f, T) => {
 
   if (S.id === 'sagwan') {
     const rt = q(((f - 448) * 0.035) % 1, 2);
-    out.push(FX('rip_sag_' + rt, (p) => T.fxRipple(p, rt, '#52f0e6'), [-0.15, 0.05, 0.8], 1.0));
+    out.push(FX('rip_sag_' + rt, (p) => T.fxRipple(p, rt, '#52f0e6'), [-0.15, -0.85, 0.8], 1.0, { order: 1 }));
   }
 
   if (S.id === 'reveal') {
     if (f >= 520 && f < 556) {
       const st = q((f - 520) / 36, 2);
-      out.push(FX('spl_rev_' + st, (p) => T.fxSeaSplash(p, st), [SIRENA_X, 0.02, SIRENA_Z + 0.15], 1.45));
+      out.push(FX('spl_rev_' + st, (p) => T.fxSeaSplash(p, st), [SIRENA_X, -0.95, SIRENA_Z - 0.15], 1.45, { order: 1 }));
     }
     if (f >= 520 && f < 595) {
       const rt = q(((f - 520) * 0.028) % 1, 2);
-      out.push(FX('rip_rev_' + rt, (p) => T.fxRipple(p, rt, '#7ef7f0'), [SIRENA_X, 0.04, SIRENA_Z + 0.1], 1.25));
+      out.push(FX('rip_rev_' + rt, (p) => T.fxRipple(p, rt, '#7ef7f0'), [SIRENA_X, -1.10, SIRENA_Z + 0.1], 1.25, { order: 1 }));
     }
     if (f >= 592 && f < 652) {
       const spT = q(((f - 592) % 28) / 28, 2);
-      out.push(FX('spk_hat_' + spT, (p) => T.fxSparkle(p, spT), [SIRENA_X + 0.05, 1.88, SIRENA_Z + 0.16], 0.52));
+      out.push(FX('spk_hat_' + spT, (p) => T.fxSparkle(p, spT), [SIRENA_X + 0.05, 2.20, SIRENA_Z + 0.16], 0.52));
     }
   }
 
   if (S.id === 'rant') {
     const pulse = (f >= 670 && f < 720) || (f >= 740 && f < 782) || (f >= 792 && f < 848);
     if (pulse) {
-      out.push(FX('rant_sh7_' + (Math.floor(f / 5) % 2), (p) => T.fxRant(p), [SIRENA_X + 0.36, 1.56, SIRENA_Z + 0.15], 0.44, { roll: q(0.2 * Math.sin(f * 0.55), 2) }));
+      out.push(FX('rant_sh7_' + (Math.floor(f / 5) % 2), (p) => T.fxRant(p), [SIRENA_X + 0.30, 1.80, SIRENA_Z + 0.15], 0.44, { roll: q(0.2 * Math.sin(f * 0.55), 2) }));
     }
     const rt = q(((f - 664) * 0.022) % 1, 2);
-    out.push(FX('rip_rant_' + rt, (p) => T.fxRipple(p, rt, '#6ff2e8'), [SIRENA_X, 0.04, SIRENA_Z + 0.1], 1.0));
+    out.push(FX('rip_rant_' + rt, (p) => T.fxRipple(p, rt, '#6ff2e8'), [SIRENA_X, -0.95, SIRENA_Z + 0.1], 1.0, { order: 1 }));
   }
 
   if (S.id === 'payoff') {
