@@ -42,18 +42,19 @@ export const camAt = (f) => {
   return { pos: [x, y + .25 + dy, 1 + d], look: [x, y + dy, 1], fov: 38, roll, flash };
 };
 export const dofAt = (f) => { const s = shotAt(f), C = camAt(f); return { focus: C.pos[2] - 1, cinf: ['sandok', 'mata', 'gulat', 'natupad'].includes(s.id) ? 7 : 4 }; };
-export const worldAt = (f) => { const s = shotAt(f); return { place: s.place, dusk: !!s.dusk, morning: !!s.morning }; };
+export const worldAt = (f) => { const s = shotAt(f); return { place: s.place, dusk: !!s.dusk, morning: !!s.morning, stove: STOVE[s.id] }; };
+const STOVE = { sick: [.06, .78], sandok: [.55, .4], gulat: [-.12, .6] };
 
 // ---------- drawing helpers ----------
 const ctx = (p) => p.g || p.c || p.ctx;
 const text = (p, t, size, fill) => { const g = ctx(p); g.save(); g.font = `bold ${size}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * .2; g.strokeStyle = INK; g.fillStyle = fill; g.strokeText(t, 300, 500); g.fillText(t, 300, 500); g.restore(); };
 const eyeDraw = (p, shut) => {
-  if (shut) { p.ell(300, 500, 105, 105, '#f6e2a0', 16); p.arc(300, 490, 68, 40, 20, 160, 18); return; }
+  if (shut) { p.ell(300, 500, 105, 24, '#ffffff', 18); return; }
   p.ell(300, 500, 105, 105, '#ffffff', 18); p.ell(300, 505, 52, 52, '#4a2c18', 0); p.ell(300, 505, 28, 28, INK, 0); p.ell(280, 484, 16, 16, '#ffffff', 0);
   for (const [a, b] of [[-55, 0], [0, 0], [55, 0]]) p.stroke([[300 + a, 405 + Math.abs(a) * .35 + b], [300 + a * 1.35, 362 + Math.abs(a) * .4]], 14);
 };
 const starDraw = (p) => { const pts = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 30 : 110; pts.push([300 + Math.cos(a) * r, 500 + Math.sin(a) * r]); } p.poly(pts, '#ffe25a', 12); };
-const ladle = (p) => { p.stroke([[300, 250], [305, 640]], 46, INK); p.stroke([[300, 250], [305, 640]], 26, '#b98a4e'); p.ell(300, 245, 26, 26, '#b98a4e', 9); p.ell(308, 735, 120, 105, '#7a4a28', 14); p.ell(308, 712, 104, 58, '#4a2a16', 8); };
+const ladle = (p) => { p.stroke([[300, 250], [305, 640]], 46, INK); p.stroke([[300, 250], [305, 640]], 26, '#f0c27a'); p.ell(300, 245, 26, 26, '#f0c27a', 9); p.ell(308, 735, 120, 105, '#d89a55', 14); p.ell(308, 712, 104, 58, '#8a5a30', 8); };
 const arrow = (p) => { p.poly([[255, 330], [345, 330], [345, 520], [410, 520], [300, 660], [190, 520], [255, 520]], '#e0473f', 16); };
 const puff = (p) => { p.ell(300, 500, 90, 80, '#ffffff', 8); };
 const flame = (p) => { p.poly([[220, 620], [250, 470], [285, 540], [305, 370], [345, 520], [375, 460], [390, 620]], '#ff8a2a', 12); p.poly([[265, 620], [300, 500], [345, 620]], '#ffd84a', 0); };
@@ -68,7 +69,7 @@ export const actorsAt = (f, T) => {
   };
   const live = (seed, o) => { const a = alive(f, seed); return { bob: a.bob, sway: a.sway * .5, blink: a.blink, ...o, headTilt: (o.headTilt || 0) + a.headTilt * .6, look: o.look ?? a.look }; };
   // a floating prop card centred on (x, y)
-  const card = (key, draw, x, y, z, sc, ex = {}) => out.push({ key, draw, x, y: y - 1.069 * sc, z, s: sc, order: 5, blob: false, shadow: false, ...ex, box: ex.half === null ? null : [(ex.half?.[0] ?? .2) * sc, (1.069 - (ex.half?.[1] ?? .21)) * sc, (1.069 + (ex.half?.[1] ?? .21)) * sc] });
+  const card = (key, draw, x, y, z, sc, ex = {}) => out.push({ key, draw, x: x + Math.sin(ex.roll || 0) * 1.069 * sc, y: y - Math.cos(ex.roll || 0) * 1.069 * sc, z, s: sc, order: 5, blob: false, shadow: false, ...ex, box: ex.half === null ? null : [(ex.half?.[0] ?? .2) * sc, (1.069 - (ex.half?.[1] ?? .21)) * sc, (1.069 + (ex.half?.[1] ?? .21)) * sc] });
   const eyes = (list, z = .8) => list.forEach(([t0, x, y, sc], i) => {
     if (f < t0) return;
     const pop = M.back(ramp(f, t0, t0 + 9)), shut = (f + i * 17) % 47 < 3;
@@ -77,8 +78,8 @@ export const actorsAt = (f, T) => {
   const questions = (t0, x, y) => [[0, -.24, 0, .5], [8, .2, .08, .62], [16, -.02, .2, .42]].forEach(([d, dx, dy, sc], i) => {
     if (f >= t0 + d) card('qm', (p) => text(p, '?', 300, '#ffd84a'), x + dx, y + dy + .02 * Math.sin(f * .13 + i), 1.05, sc * M.back(ramp(f, t0 + d, t0 + d + 8)), { half: [.16, .3] });
   });
-  const fire = () => { const fl = Math.floor(f / 3) % 3; card('flame' + fl, flame, .12 + (fl - 1) * .008, .15, 1.415, .2 + fl * .015, { tint: '#ffffff', half: null });
-    for (let i = 0; i < 4; i++) { const t = ((f + i * 14) % 56) / 56; card('puff', puff, .12 + .07 * Math.sin(t * 6 + i), .74 + t * .55, 1.2, .08 + t * .13, { alpha: .75 * (1 - t), half: null }); } };
+  const fire = () => { const [sx, sz] = STOVE[s.id]; const fl = Math.floor(f / 3) % 3; card('flame' + fl, flame, sx + (fl - 1) * .008, .13, sz + .2, .2 + fl * .015, { tint: '#ffffff', half: null });
+    for (let i = 0; i < 4; i++) { const t = ((f + i * 14) % 56) / 56; card('puff', puff, sx + .07 * Math.sin(t * 6 + i), .74 + t * .55, sz, .08 + t * .13, { alpha: .75 * (1 - t), half: null }); } };
   // Nanay sitting up on the papag (lower body hidden by the bed)
   const sickNanay = (name, o, x = -.45) => who('bed', name, o, x, .12, 1, { y: -.2, blob: false, box: [.42, .62, 1.56] });
 
@@ -111,9 +112,9 @@ export const actorsAt = (f, T) => {
     case 'sandok': {
       who('e', 'pinang', live(43, { expr: 'e_thinking', ...gesture(f, [[0, 'hang', 'cheek'], [350, 'cross', 'cheek']]), headTilt: -7, look: -1, facing: -.5 }), -.17, 1, .8);
       const wig = f >= 348 ? Math.sin((f - 348) * .5) * .12 * Math.max(0, 1 - (f - 348) / 30) : 0;
-      card('ladle', ladle, .44, .95, 1.1, .7, { roll: wig, half: [.14, .65] });
+      card('ladle', ladle, .40, .95, 1.1, .7, { roll: wig, half: [.14, .65] });
       if (f >= 348) { const k = M.back(ramp(f, 348, 358)); card('star', starDraw, .48, 1.3, 1.15, .28 * k); card('star', starDraw, .34, .56, 1.15, .2 * k); }
-      questions(336, -.08, 1.4);
+      questions(336, -.06, 1.35);
       break;
     }
     case 'inis': {
@@ -164,9 +165,9 @@ export const actorsAt = (f, T) => {
       break;
     }
     case 'tingin': {
-      who('n', 'dodong', live(47, { expr: f < 842 ? 'e_thinking' : 'e_shy', ...gesture(f, [[832, 'hip', 'hip'], [836, 'hip', 'temple']], 8), headTilt: f < 842 ? -6 : 8, look: 0, facing: 0 }), 0, 1, .9);
+      who('n', 'dodong', live(47, { expr: f < 842 ? 'e_thinking' : 'e_shy', ...gesture(f, [[832, 'hip', 'hip'], [836, 'hip', 'cheek']], 8), headTilt: f < 842 ? -6 : 8, look: 0, facing: 0 }), 0, 1, .9);
       const b = Math.abs(Math.sin((f - 832) * .25)) * .05;
-      if (f >= 836) card('arrow', arrow, .35, 1.55 + b, 1.05, .42 * M.back(ramp(f, 836, 844)), { roll: -.75, half: [.27, .37] });
+      if (f >= 836) card('arrow', arrow, .38, 1.55 + b, 1.05, .42 * M.back(ramp(f, 836, 844)), { roll: -.75, half: [.27, .37] });
       if (f >= 842) { card('star', starDraw, -.34, 1.5, 1.05, .24 * M.back(ramp(f, 842, 850))); card('star', starDraw, -.42, 1.18, 1.05, .16 * M.back(ramp(f, 846, 854))); }
       break;
     }
