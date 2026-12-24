@@ -11,7 +11,7 @@ export const SHOTS = [
   S('natupad', 108, 142, 'yard', 'day', [0, .7, 3.75], [0, .7, 3.5], { flash: true }),
   S('nasaan', 143, 229, 'yard', 'day', [0, .9, 4.8], [0, .9, 4.5]),
   S('sick', 230, 329, 'kitchen', 'indoor', [0, .9, 5.0], [0, .9, 4.7], { flash: true }),
-  S('sandok', 330, 388, 'kitchen', 'indoor', [.02, .72, 3.8], [.02, .72, 3.6]),
+  S('sandok', 330, 388, 'kitchen', 'indoor', [.02, .76, 4.15], [.02, .76, 4.0]),
   S('inis', 389, 470, 'kitchen', 'indoor', [-.42, .93, 4.4], [-.42, .93, 4.1]),
   S('sumpa', 471, 522, 'kitchen', 'indoor', [-.42, .93, 4.3], [-.42, .97, 3.8]),
   S('gulat', 523, 549, 'kitchen', 'indoor', [.38, .72, 3.7], [.38, .72, 3.55]),
@@ -65,17 +65,17 @@ export const actorsAt = (f, T) => {
   const who = (id, name, o, x, z = 1, sc = 1, ex = {}) => {
     const opts = { seed: { nanay: 41, nanaySick: 41, pinang: 43, dodong: 47 }[name], ...o };
     const r = JSON.stringify(opts, (k, v) => typeof v === 'number' ? Math.round(v * 500) / 500 : v);
-    out.push({ key: id + name + r, draw: (p) => T.romanFront(p, CAST[name], opts), x, y: 0, z, s: sc, order: 4, tint, box: [.42 * sc, 0, 1.76 * sc], ...ex });
+    out.push({ key: id + name + r, draw: (p) => T.romanFront(p, name === 'pinang' && opts.expr === 'e_surprised' ? { ...CAST.pinang, lid: 0 } : CAST[name], opts), x, y: 0, z, s: sc, order: 4, tint, box: [.42 * sc, 0, 1.76 * sc], ...ex });
   };
   const live = (seed, o) => { const a = alive(f, seed); return { bob: a.bob, sway: a.sway * .5, blink: a.blink, ...o, headTilt: (o.headTilt || 0) + a.headTilt * .6, look: o.look ?? a.look }; };
   // a floating prop card centred on (x, y)
   const card = (key, draw, x, y, z, sc, ex = {}) => out.push({ key, draw, x: x + Math.sin(ex.roll || 0) * 1.069 * sc, y: y - Math.cos(ex.roll || 0) * 1.069 * sc, z, s: sc, order: 5, blob: false, shadow: false, ...ex, box: ex.half === null ? null : [(ex.half?.[0] ?? .2) * sc, (1.069 - (ex.half?.[1] ?? .21)) * sc, (1.069 + (ex.half?.[1] ?? .21)) * sc] });
   const eyes = (list, z = .8) => list.forEach(([t0, x, y, sc], i) => {
     if (f < t0) return;
-    const pop = M.back(ramp(f, t0, t0 + 9)), shut = (f + i * 17) % 47 < 3;
+    const pop = M.back(ramp(f, t0, t0 + 9)), shut = f > 40 && (f + i * 17) % 47 < 3;
     card('eye' + shut, (p) => eyeDraw(p, shut), x, y + .025 * Math.sin(f * .11 + i * 2), z, sc * pop);
   });
-  const questions = (t0, x, y) => [[0, -.24, 0, .5], [8, .2, .08, .62], [16, -.02, .2, .42]].forEach(([d, dx, dy, sc], i) => {
+  const questions = (t0, x, y) => [[0, -.24, 0, .5], [8, .2, .08, .62], [16, -.02, .16, .42]].forEach(([d, dx, dy, sc], i) => {
     if (f >= t0 + d) card('qm', (p) => text(p, '?', 300, '#ffd84a'), x + dx, y + dy + .02 * Math.sin(f * .13 + i), 1.05, sc * M.back(ramp(f, t0 + d, t0 + d + 8)), { half: [.16, .3] });
   });
   const fire = () => { const [sx, sz] = STOVE[s.id]; const fl = Math.floor(f / 3) % 3; card('flame' + fl, flame, sx + (fl - 1) * .008, .13, sz + .2, .2 + fl * .015, { tint: '#ffffff', half: null });
@@ -114,7 +114,7 @@ export const actorsAt = (f, T) => {
       const wig = f >= 348 ? Math.sin((f - 348) * .5) * .12 * Math.max(0, 1 - (f - 348) / 30) : 0;
       card('ladle', ladle, .40, .95, 1.1, .7, { roll: wig, half: [.14, .65] });
       if (f >= 348) { const k = M.back(ramp(f, 348, 358)); card('star', starDraw, .48, 1.3, 1.15, .28 * k); card('star', starDraw, .34, .56, 1.15, .2 * k); }
-      questions(336, -.06, 1.35);
+      questions(336, -.14, 1.56);
       break;
     }
     case 'inis': {
