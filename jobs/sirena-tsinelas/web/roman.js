@@ -70,6 +70,8 @@ export const OUTFITS = {
   ponyGirl: { tunic: "#e9b840", skin: "#e2b58a", hair: "#5a3b2a", style: "pony", modern: true, pants: "#3a4a6a", shoes: "#f2f2f2" },
   baldMan: { tunic: "#4a7a5a", skin: "#d9a77c", bald: "#cfc9bd", stout: true, modern: true, pants: "#3b3a44", shoes: "#241c18" },
   suitMan: { tunic: "#2d3a55", skin: "#f5c9a0", hair: "#1d1a1a", modern: true, pants: "#232a3d", shoes: "#14110f" },
+  mangBoy: { tunic: "#f1e6cc", sleeve: "#c68a5c", skin: "#c68a5c", salakot: true, stripes: "#3f9aa6", moustache: "#2a221d", modern: true, pants: "#2b425c", shoes: "#3f9aa6", stout: true },
+  sirena: { tunic: "#2ea89c", sleeve: "#f0cfb0", skin: "#f0cfb0", hair: "#162c36", style: "long", modern: true, mermaid: true, tailCol: "#1d8f8a", finCol: "#e0527f", pants: "#1d8f8a", shoes: "#e0527f" },
 };
 
 /** galea: iron bowl, brass brow band, cheek guards, transverse red crest */
@@ -180,6 +182,8 @@ const FACES = {
   cust: { brow: "thick", nose: "round" }, custC: { brow: "thick", nose: "round" },
   modA: { eyeS: 1.05, nose: "dot" }, modC: { brow: "bushy", nose: "round", eyeS: 0.92 },
   vendor: { brow: "thick", nose: "hook" },
+  mangBoy: { brow: "thick", nose: "round", eyeS: 1.0 },
+  sirena: { eyeS: 1.18, lashes: true, brow: "thin", blush: true, nose: "button" },
 };
 for (const [k, v] of Object.entries(FACES)) if (OUTFITS[k]) Object.assign(OUTFITS[k], v);
 
@@ -209,22 +213,76 @@ export const romanFront = (p, key, opts = {}) => {
     p.gradFill(cp, O.cape, mul(O.cape, [0.6, 0.6, 0.7]), light); p.inkRing(cp, ow * 0.8, thick);
   }
   if (O.hair && !helmet) backHair(p, O, headBlob(seed, 118, facing), cx, hc, light, ow, u, facing, "early"); // long hair hangs behind the shoulders
-  // ---- legs ----
+  // ---- legs / mermaid tail ----
   const dress = !!O.dress;
-  for (const side of [-1, 1]) {
-    const up = Math.max(0, Math.sin(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0)))) * 30 * (step ? 1 : 0);
-    const ft = walking ? footAt(side) : null, hx = cx + side * 16 * u;
-    const fx = cx + side * (ft ? 22 - 8 * amt : 22) * u + (ft ? dir * ft.x * 60 * amt : 0), fy = sole - 4 * u - (ft ? ft.lift * 30 * amt : up);
-    const knee = ft ? dir * (6 + 24 * ft.lift) * amt : side * 2 * u;
-    const st = opts.seat && { ...opts.seat, foot: side < 0 && opts.seat.foot2 ? opts.seat.foot2 : opts.seat.foot }, so = side < 0 ? -14 : 0;
-    const legPts = st ? curve([hx, hipY], [st.knee[0] + so, st.knee[1]], [st.foot[0] + so, st.foot[1]]) : curve([hx, hipY], [(hx + fx) / 2 + knee, (hipY + fy) / 2], [fx, fy]);
-    if (modern) p.stroke(legPts, 9.2 * u + 3, INK);
-    p.stroke(legPts, modern ? 9.2 * u : 5.8 * u, legCol);
-    const sandal = modern ? (O.shoes ?? "#1c1a1a") : O.helmet ? LEATHER : "#5a3b2a", sw = modern ? 10.5 * u : 7.5 * u, sl = modern ? 15 : 13;
-    const toe = st ? 1 : walking && amt > 0.3 ? dir : side, ex0 = st ? st.foot[0] + so : fx, ey0 = st ? st.foot[1] : fy;
-    p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw + 3, INK);
-    p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw, sandal);
-    if (O.helmet) for (let k = 1; k <= 3; k++) p.stroke([[fx - 4 * u, fy - k * 0.07 * HH], [fx + 4 * u, fy - k * 0.07 * HH - 2 * u]], 2 * u, LEATHER);
+  if (O.mermaid) {
+    const tailCol = O.tailCol || "#1d8f8a", finCol = O.finCol || "#e0527f";
+    const sw = opts.tailWave || 0, y0 = hipY - 0.04 * HH, yEnd = sole - 24 * u;
+    const tx = (s) => cx + (10 * Math.sin(s * Math.PI) + 28 * s * s * sw) * u;
+    const hw = (s) => (33 * Math.pow(1 - s, 0.85) + 7.5 * s) * u;
+    // flared two-lobe caudal fin near sole
+    const fx = tx(1), fy = yEnd, fTilt = rad(sw * 14);
+    const finRaw = [
+      [fx - 8 * u, fy - 4 * u],
+      [fx - 26 * u, fy + 4 * u],
+      [fx - 46 * u, fy + 22 * u],
+      [fx - 38 * u, sole],
+      [fx - 14 * u, sole - 2 * u],
+      [fx, sole - 14 * u],
+      [fx + 14 * u, sole - 2 * u],
+      [fx + 38 * u, sole],
+      [fx + 46 * u, fy + 22 * u],
+      [fx + 26 * u, fy + 4 * u],
+      [fx + 8 * u, fy - 4 * u],
+    ];
+    const finPts = rotPts(finRaw, fTilt, fx, fy);
+    p.gradFill(finPts, finCol, mul(finCol, SH_CLOTH), light);
+    p.clip(finPts, () => {
+      for (const s of [-1, 1]) {
+        const ray1 = rotPts([[fx + s * 4 * u, fy], [fx + s * 32 * u, sole - 6 * u]], fTilt, fx, fy);
+        const ray2 = rotPts([[fx + s * 3 * u, fy + 2 * u], [fx + s * 18 * u, sole - 5 * u]], fTilt, fx, fy);
+        p.stroke(ray1, 2 * u, mul(finCol, [0.7, 0.65, 0.72]));
+        p.stroke(ray2, 1.6 * u, mix(finCol, "#ffffff", 0.35));
+      }
+    });
+    p.inkRing(finPts, ow * 0.85, thick);
+    // curved mermaid tail body
+    const leftPts = [], rightPts = [], steps = 16;
+    for (let i = 0; i <= steps; i++) {
+      const s = i / steps, y = y0 + (yEnd - y0) * s, x = tx(s), w = hw(s);
+      leftPts.push([x - w, y]);
+      rightPts.push([x + w, y]);
+    }
+    const tailPts = [...leftPts, ...rightPts.reverse()];
+    p.gradFill(tailPts, tailCol, mul(tailCol, SH_CLOTH), light);
+    p.clip(tailPts, () => {
+      const scaleCol = mul(tailCol, [0.68, 0.78, 0.82]), sheenCol = mix(tailCol, "#ffffff", 0.32);
+      for (let r = 1; r <= 7; r++) {
+        const s = r / 8.2, y = y0 + (yEnd - y0) * s, x = tx(s), w = hw(s);
+        const cols = Math.max(2, Math.round(w / (11 * u)));
+        for (let j = -cols; j <= cols; j++) {
+          const sx = x + (j + (r % 2 ? 0.5 : 0)) * 13 * u;
+          p.arc(sx, y, 6.5 * u, 4.5 * u, 15, 165, 1.7 * u, r % 2 ? scaleCol : sheenCol);
+        }
+      }
+    });
+    p.inkRing(tailPts, ow, thick);
+  } else {
+    for (const side of [-1, 1]) {
+      const up = Math.max(0, Math.sin(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0)))) * 30 * (step ? 1 : 0);
+      const ft = walking ? footAt(side) : null, hx = cx + side * 16 * u;
+      const fx = cx + side * (ft ? 22 - 8 * amt : 22) * u + (ft ? dir * ft.x * 60 * amt : 0), fy = sole - 4 * u - (ft ? ft.lift * 30 * amt : up);
+      const knee = ft ? dir * (6 + 24 * ft.lift) * amt : side * 2 * u;
+      const st = opts.seat && { ...opts.seat, foot: side < 0 && opts.seat.foot2 ? opts.seat.foot2 : opts.seat.foot }, so = side < 0 ? -14 : 0;
+      const legPts = st ? curve([hx, hipY], [st.knee[0] + so, st.knee[1]], [st.foot[0] + so, st.foot[1]]) : curve([hx, hipY], [(hx + fx) / 2 + knee, (hipY + fy) / 2], [fx, fy]);
+      if (modern) p.stroke(legPts, 9.2 * u + 3, INK);
+      p.stroke(legPts, modern ? 9.2 * u : 5.8 * u, legCol);
+      const sandal = modern ? (O.shoes ?? "#1c1a1a") : O.helmet ? LEATHER : "#5a3b2a", sw = modern ? 10.5 * u : 7.5 * u, sl = modern ? 15 : 13;
+      const toe = st ? 1 : walking && amt > 0.3 ? dir : side, ex0 = st ? st.foot[0] + so : fx, ey0 = st ? st.foot[1] : fy;
+      p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw + 3, INK);
+      p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw, sandal);
+      if (O.helmet) for (let k = 1; k <= 3; k++) p.stroke([[fx - 4 * u, fy - k * 0.07 * HH], [fx + 4 * u, fy - k * 0.07 * HH - 2 * u]], 2 * u, LEATHER);
+    }
   }
   // ---- upper body ----
   const lean = tilt + (walking ? dir * 3 * amt : 0);
@@ -315,6 +373,12 @@ export const romanFront = (p, key, opts = {}) => {
       for (let i = -2; i <= 2; i++) p.dot(tcx + i * 0.3 * T.a, torsoBot - 0.2 * HH, 2.4 * u, BRASS);
       if (old) for (let i = 0; i < 5; i++) p.ell(tcx + Math.sin(i * 1.7) * 0.7 * T.a, top + (bot - top) * ((i * 0.31) % 1), 6 * u, 3 * u, "#8a4b22", 0);
     } else {
+      if (O.stripes) {
+        for (const fy of [0.34, 0.56]) {
+          const sy = chin + fy * (torsoBot - chin);
+          p.stroke([[tcx - 1.4 * T.a, sy], [tcx + 1.4 * T.a, sy]], 0.095 * HH, O.stripes);
+        }
+      }
       p.band([[tcx - 1.4 * T.a, torsoBot - 0.24 * HH], [tcx + 1.4 * T.a, torsoBot - 0.24 * HH]], O.apron ? "#5a3b2a" : "#e2c27a", 0.05 * HH, 1.2 * u);
       if (O.toga) p.band([[tcx - 1.0 * T.a, chin - 0.1 * HH], [tcx + 1.1 * T.a, torsoBot - 0.1 * HH]], O.toga, 0.16 * HH, 1.6 * u);
       if (O.apron) p.poly([[tcx - 0.55 * T.a, torsoBot - 0.2 * HH], [tcx + 0.55 * T.a, torsoBot - 0.2 * HH], [tcx + 0.6 * T.a, torsoBot + 0.2 * HH], [tcx - 0.6 * T.a, torsoBot + 0.2 * HH]], O.apron, 1.6 * u);
@@ -368,6 +432,32 @@ export const romanFront = (p, key, opts = {}) => {
     p.band([[cx - H.a * 1.05, bandY], [cx + H.a * 1.05, bandY]], old ? "#a88a4a" : BRASS, 7 * u, 1.8 * u, "round");
     p.poly(rrect(cx - 4 * u, bandY - 0.55 * H.b, cx + 4 * u, bandY - 3 * u, 2 * u), old ? "#a88a4a" : BRASS, 1.5 * u);
     cheeks(p, H, cx, hc, light, ow, old, u);
+  } else if (O.salakot) {
+    const brimY = hc - 0.76 * H.b, peakY = hc - 1.66 * H.b, rx = 1.66 * H.a;
+    // subtle dark underside shadow rim (still well above brows)
+    p.ell(cx, brimY + 1.5 * u, rx * 0.96, 0.09 * H.b, "#7a5820", ow * 0.65);
+    // conical bamboo dome
+    const domeL = curve([cx - rx, brimY], [cx - 0.52 * rx, (brimY + peakY) * 0.5 + 4 * u], [cx, peakY], 10);
+    const domeR = curve([cx, peakY], [cx + 0.52 * rx, (brimY + peakY) * 0.5 + 4 * u], [cx + rx, brimY], 10);
+    const brimArc = curve([cx + rx, brimY], [cx, brimY + 0.09 * H.b], [cx - rx, brimY], 12);
+    const dome = [...domeL, ...domeR.slice(1), ...brimArc.slice(1, -1)];
+    p.gradFill(dome, "#d6ab56", "#a87e34", light);
+    p.clip(dome, () => {
+      // woven crisscross bamboo ribs & concentric weave bands
+      for (let i = -5; i <= 5; i++) {
+        p.stroke([[cx, peakY], [cx + i * 0.2 * rx, brimY + 0.1 * H.b]], 1.4 * u, "#a87e34");
+      }
+      for (const f of [0.3, 0.56, 0.8]) {
+        const wy = peakY + f * (brimY - peakY), wr = f * rx * 1.04;
+        p.stroke(curve([cx - wr, wy], [cx, wy + 0.07 * H.b * f], [cx + wr, wy], 12), 1.4 * u, "#b88c3c");
+      }
+      // darker woven rim band
+      p.stroke(curve([cx - rx, brimY - 1 * u], [cx, brimY + 0.075 * H.b], [cx + rx, brimY - 1 * u], 12), 6.5 * u, "#a87e34");
+    });
+    p.inkRing(dome, ow * 0.9, thick);
+    // tiny wooden top finial
+    p.ell(cx, peakY + 2 * u, 9.5 * u, 3.2 * u, "#8a5d3b", 2 * u);
+    p.ell(cx, peakY - 4.5 * u, 6 * u, 7 * u, "#6e4720", 2.4 * u);
   } else if (O.cap) hatOn(p, { hat: "cap", cap: O.cap, jacket: O.tunic }, hp, H, cx, hc, light, seed, facing, false);
   else if (O.hair) modernHair(p, O.hair, hp, H, cx, hc, light, seed, facing);
   else if (O.helmet && nohelmet) { // bald old head with white side tufts
@@ -387,6 +477,22 @@ export const romanFront = (p, key, opts = {}) => {
   }
   if (O.beard) { // re-draw the mouth over the beard for open mouths
     if (expr === "shock" || expr === "snore") p.ell(cx + 8 * u * facing, hc + 22 * u, 6 * u, 7 * u, "#5a1e28", 2 * u);
+  }
+  if (opts.hatTsinelas) {
+    // bright pink lost rubber tsinelas perched comically on head crown, tilted -8 deg
+    const tx = cx + 4 * u, ty = hc - H.b - 6 * u, ang = rad(-8);
+    const R = (pts) => rotPts(pts, ang, tx, ty);
+    const soleBot = R(rrect(tx - 64 * u, ty - 4 * u, tx + 64 * u, ty + 15 * u, 8 * u, 6));
+    const soleTop = R(rrect(tx - 66 * u, ty - 14 * u, tx + 66 * u, ty + 6 * u, 9 * u, 6));
+    p.poly(soleBot, "#c94b82", ow * 0.85);
+    p.poly(soleTop, "#f26ca7", ow * 0.9);
+    // white Y-strap arching over the pink sole
+    const strap1 = R(curve([tx - 38 * u, ty - 5 * u], [tx + 2 * u, ty - 40 * u], [tx + 36 * u, ty - 5 * u], 12));
+    const strap2 = R(curve([tx - 8 * u, ty + 1 * u], [tx + 12 * u, ty - 28 * u], [tx + 36 * u, ty - 5 * u], 10));
+    p.band(strap1, "#ffffff", 8.5 * u, 2.8 * u, "round");
+    p.band(strap2, "#ffffff", 7.5 * u, 2.5 * u, "round");
+    const [px, py] = rotAbout([tx + 36 * u, ty - 5 * u], ang, [tx, ty]);
+    p.ell(px, py, 5.5 * u, 4 * u, "#ffffff", 2.2 * u);
   }
   p.rot = null;
   if (arms.some((a) => a.swirl)) { // cuckoo swirl next to the temple
@@ -471,3 +577,115 @@ export const rideCard = (p, name, outfit, opts = {}, { spin = 0, color = "#1f9b7
   romanFront(p, outfit, { facing: 1, look: 1, tilt: 7, ...opts, seat: { knee: L(seat.knee), foot: L(seat.foot), foot2: seat.foot2 && L(seat.foot2), hand: L(seat.hand) } });
   g.restore(); p.rot = null;
 };
+
+// ---------- Sirena-Tsinelas 2D FX helpers (600x1000 card, centered around 300,500) ----------
+/** glowing musical eighth-note with ink outline (toonbase.js already exports fxNote) */
+export const fxMusicNote = (p, col = "#ffe066") => {
+  const g = p.g;
+  g.save(); g.globalAlpha = 0.28;
+  p.ell(300, 505, 130, 145, col, 0);
+  g.globalAlpha = 0.45;
+  p.ell(285, 535, 85, 90, "#fff8d6", 0);
+  g.restore();
+  // stem + sweeping flag
+  const flag = curve([316, 368], [392, 396], [406, 472], 14);
+  p.band([[316, 560], [316, 368]], col, 24, 9, "round");
+  p.band(flag, col, 26, 9, "round");
+  // tilted notehead
+  p.ell(268, 578, 62, 46, col, 14, 0, 360, -22);
+  p.ell(248, 564, 18, 11, "#ffffff", 0, 0, 360, -22);
+};
+
+/** comic angry jagged starburst / anger lines in #d6322c and #f2c230 */
+export const fxRant = (p) => {
+  const star = (n, rOut, rIn, rot = 0) => {
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a = rot + (i / (n * 2)) * Math.PI * 2;
+      const r = i % 2 === 0 ? rOut : rIn;
+      pts.push([300 + Math.cos(a) * r, 500 + Math.sin(a) * r]);
+    }
+    return pts;
+  };
+  p.poly(star(10, 195, 96, -0.15), "#d6322c", 14);
+  p.poly(star(8, 128, 60, 0.12), "#f2c230", 10);
+  // comic radial anger lines around the starburst
+  for (const [deg, r0, r1, col] of [[-145, 205, 255, "#d6322c"], [-35, 205, 260, "#f2c230"], [38, 205, 255, "#d6322c"], [142, 205, 255, "#f2c230"]]) {
+    const a = rad(deg);
+    p.band([[300 + Math.cos(a) * r0, 500 + Math.sin(a) * r0], [300 + Math.cos(a) * r1, 500 + Math.sin(a) * r1]], col, 14, 5, "round");
+  }
+};
+
+/** ocean water splash fan with white foam and aqua droplets, animated by t in 0..1 (toonbase.js already exports fxSplash) */
+export const fxSeaSplash = (p, t = 0.5) => {
+  const k = clamp(t, 0, 1), g = p.g;
+  g.save();
+  g.globalAlpha = clamp((1 - k) * 2.2, 0, 1);
+  const spread = 0.35 + 0.85 * k, lift = 95 + 170 * k;
+  // base foam crown
+  p.ell(300, 610 - 15 * k, 130 * spread, 42 + 16 * k, "#59d2e6", 10);
+  p.ell(300, 600 - 12 * k, 95 * spread, 30 + 12 * k, "#ffffff", 0);
+  // 5 arcing aqua + white splash plumes
+  for (const s of [-1, -0.5, 0, 0.5, 1]) {
+    const x0 = 300 + s * 42 * spread, y0 = 605;
+    const xm = 300 + s * 110 * spread, ym = 605 - lift * (1 - 0.18 * Math.abs(s));
+    const x1 = 300 + s * 195 * spread, y1 = 605 - lift * (0.55 - 0.15 * Math.abs(s)) + 55 * k * k;
+    const plume = curve([x0, y0], [xm, ym], [x1, y1], 12);
+    p.band(plume, "#63e6e2", 26 - 8 * k, 6, "round");
+    p.stroke(plume, 11 - 3 * k, "#ffffff");
+  }
+  // flying foam droplets
+  const drops = [
+    [-165, -135, 18], [-95, -210, 22], [0, -235, 24], [95, -205, 20], [168, -130, 18],
+    [-210, -55, 14], [212, -50, 15], [-48, -155, 13], [52, -160, 14],
+  ];
+  for (const [dx, dy, r] of drops) {
+    const px = 300 + dx * (0.45 + 0.75 * k), py = 590 + dy * (0.4 + 0.75 * k) + 60 * k * k;
+    p.ell(px, py, r * (1.1 - 0.35 * k), r * (1.25 - 0.35 * k), "#ffffff", 7);
+    p.dot(px - 2, py - 2, r * 0.45, "#9ff0f8");
+  }
+  g.restore();
+};
+
+/** expanding bioluminescent oval water ring */
+export const fxRipple = (p, t = 0.5, col = "#63e6e2") => {
+  const k = clamp(t, 0, 1), g = p.g;
+  const rx = 55 + 215 * k, ry = 20 + 76 * k;
+  const ring = ellPts(300, 500, rx, ry, 0, 360, 0, 48);
+  g.save();
+  g.globalAlpha = clamp((1 - k) * 0.45, 0, 0.45);
+  p.stroke(ring, 28 * (1 - 0.4 * k), col);
+  g.globalAlpha = clamp((1 - k) * 1.35, 0, 0.95);
+  p.stroke(ring, 10 * (1 - 0.35 * k), "#e8ffff");
+  if (k > 0.2) {
+    const k2 = (k - 0.2) / 0.8;
+    const inner = ellPts(300, 500, 35 + 150 * k2, 12 + 52 * k2, 0, 360, 0, 40);
+    g.globalAlpha = clamp((1 - k2) * 0.85, 0, 0.85);
+    p.stroke(inner, 7 * (1 - 0.3 * k2), col);
+  }
+  g.restore();
+};
+
+/** bright 4-point comic sparkle in #fff4b8 */
+export const fxSparkle = (p, t = 0.5) => {
+  const k = clamp(t, 0, 1), s = Math.sin(k * Math.PI);
+  if (s <= 0.02) return;
+  const g = p.g;
+  const star4 = (cx, cy, rOut, rIn) => [
+    [cx, cy - rOut], [cx + rIn, cy - rIn],
+    [cx + rOut, cy], [cx + rIn, cy + rIn],
+    [cx, cy + rOut], [cx - rIn, cy + rIn],
+    [cx - rOut, cy], [cx - rIn, cy - rIn],
+  ];
+  g.save();
+  g.globalAlpha = 0.35 * s;
+  p.ell(300, 500, 145 * s, 145 * s, "#fff4b8", 0);
+  g.globalAlpha = 1;
+  p.poly(star4(300, 500, 165 * s, 34 * s), "#fff4b8", 10);
+  p.poly(star4(300, 500, 78 * s, 16 * s), "#ffffff", 0);
+  // two tiny companion sparkles
+  p.poly(star4(185, 395, 42 * s, 10 * s), "#fff4b8", 6);
+  p.poly(star4(415, 600, 34 * s, 8 * s), "#fff4b8", 6);
+  g.restore();
+};
+
