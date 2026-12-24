@@ -145,9 +145,9 @@ const faceMod = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache, s
     eye(p, kind, x, ey, u * eS, side, look, skin);
     if (O.lashes) for (const k of [0, 1, 2]) p.stroke([[x + side * (6 + k * 3.2) * u, ey - 6.5 * u], [x + side * (9 + k * 4) * u, ey - (10.5 - k * 1.2) * u]], 1.9 * u);
     if (O.brow !== "none") {
-      const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
-      if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, bw * 0.8 * u);
-      else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], bw * u, bt * u, O.browCol);
+      const [dI, dO] = F.brow, by = ey - (O.cap ? 14 : brim ? 17 : 20) * u;
+      if (!O.cap && (kind === "shock" || kind === "shockHalf")) p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, bw * 0.8 * u);
+      else taper(p, [x - side * 8.5 * u, by + (O.cap ? Math.max(dI, -2) : dI) * u], [x + side * 8.5 * u, by + (O.cap ? Math.max(dO, -2) : dO) * u], bw * u, bt * u, O.browCol);
     }
   }
   if (O.glasses) {
@@ -387,7 +387,7 @@ export const romanFront = (p, key, opts = {}) => {
     p.band([[cx - H.a * 1.05, bandY], [cx + H.a * 1.05, bandY]], old ? "#a88a4a" : BRASS, 7 * u, 1.8 * u, "round");
     p.poly(rrect(cx - 4 * u, bandY - 0.55 * H.b, cx + 4 * u, bandY - 3 * u, 2 * u), old ? "#a88a4a" : BRASS, 1.5 * u);
     cheeks(p, H, cx, hc, light, ow, old, u);
-  } else if (O.cap) hatOn(p, { hat: "cap", cap: O.cap, jacket: O.tunic }, hp, H, cx, hc, light, seed, facing, false);
+  } else if (O.cap) hatOn(p, { hat: "cap", cap: O.cap, jacket: O.tunic }, hp, H, cx, hc - 0.09 * H, light, seed, facing, false);
   else if (O.hair) modernHair(p, O.hair, hp, H, cx, hc, light, seed, facing);
   else if (O.helmet && nohelmet) { // bald old head with white side tufts
     for (const s of [-1, 1]) p.ell(cx + s * 0.9 * H.a, hc - 0.1 * H.b, 0.22 * H.a, 0.3 * H.b, "#f4f1ea", 3 * u);
