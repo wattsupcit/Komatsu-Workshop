@@ -70,3 +70,24 @@ export const alive = (f, seed = 1) => {
   return { bob: 0.008 * Math.sin((f + seed * 11) * 0.13), sway, headTilt: sway * -2.5 + Math.sin(f * 0.03 + seed),
     look: lerp(look(n - 1 + 5), look(n), M.smooth(((f + seed * 17) % per) / 6)), blink: blinkAt(f, seed) };
 };
+
+// ---------- acting moves (owner approved 2026-12-24, from jobs/acting-test) ----------
+/** Notice something: eyes lead, head follows, body last. dir = 1 right, -1 left. Spread into romanFront opts. */
+export const notice = (f, f0, dir = 1) => {
+  const e = (a, b) => M.smooth(ramp(f, f0 + a, f0 + b));
+  return { facing: f >= f0 + 10 ? dir : 0, look: dir * e(0, 4), headTilt: dir * 7 * e(6, 16), tilt: dir * 3 * e(12, 26) };
+};
+/** Surprise: crouch, pop up, landing wobble. bob goes into opts (add to alive().bob);
+ *  air (0..1) lifts the whole card: y + 0.2 * air in the 3D world. Set expr 'e_surprised' from f0 + 4. */
+export const surprise = (f, f0) => {
+  const t = f - f0;
+  const crouch = t >= 0 && t < 7 ? Math.sin(ramp(t, 0, 7) * Math.PI / 2) : t >= 7 ? 1 - M.smooth(ramp(t, 7, 11)) : 0;
+  const air = t >= 7 && t < 23 ? Math.sin(ramp(t, 7, 23) * Math.PI) : 0;
+  const land = t >= 23 ? Math.exp(-(t - 23) / 5) * Math.sin((t - 23) * 0.9) : 0;
+  return { bob: -0.11 * crouch - 0.05 * land, air };
+};
+/** Laugh: shoulders bounce, head back. Use with expr 'laugh' and arms 'belly'; add bob, headTilt and tilt to the idle values. */
+export const laugh = (f, f0, seed = 0) => {
+  const on = M.smooth(ramp(f, f0, f0 + 10)), b = f >= f0 ? Math.abs(Math.sin((f + seed) * 0.6)) * M.smooth(ramp(f, f0, f0 + 8)) : 0;
+  return { bob: 0.05 * b, headTilt: -9 * on - 3 * b, tilt: -2 * b };
+};
