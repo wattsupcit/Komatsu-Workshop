@@ -64,6 +64,7 @@ export const actorsAt = (f, T) => {
   // a character: box = [half width, bottom, top] in metres, used by the framing check
   const who = (id, name, o, x, z = 1, sc = 1, ex = {}) => {
     const opts = { seed: { nanay: 41, nanaySick: 41, pinang: 43, dodong: 47 }[name], ...o };
+    if (opts.expr === 'e_surprised') opts.blink = 0; // a surprised face never blinks shut
     const r = JSON.stringify(opts, (k, v) => typeof v === 'number' ? Math.round(v * 500) / 500 : v);
     out.push({ key: id + name + r, draw: (p) => T.romanFront(p, name === 'pinang' && opts.expr === 'e_surprised' ? { ...CAST.pinang, lid: 0 } : CAST[name], opts), x, y: 0, z, s: sc, order: 4, tint, box: [.42 * sc, 0, 1.76 * sc], ...ex });
   };
