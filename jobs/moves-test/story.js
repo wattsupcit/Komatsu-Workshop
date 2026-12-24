@@ -1,1 +1,1 @@
-export const FPS = 30, TOTAL = 240; // 8 s: walk to and from camera, sit, pick up
+export const FPS = 30, TOTAL = 300; // 10 s: walk, sit, lie down
