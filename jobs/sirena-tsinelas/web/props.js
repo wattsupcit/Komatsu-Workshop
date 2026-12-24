@@ -120,6 +120,62 @@ export const PROPS = {
     p.ell(215, 545, 82, 58, "#23252e", 12); p.ell(385, 545, 82, 58, "#23252e", 12); p.stroke([[292, 528], [308, 528]], 14);
     p.stroke([[170, 520], [210, 506]], 8, "#8aa0b4"); p.stroke([[340, 520], [380, 506]], 8, "#8aa0b4");
   },
+  /** Filipino wooden boat paddle (handle top near 300,220; grip at 300,440; blade y=580..820) */
+  sagwan: (p) => {
+    // shaft
+    p.band([[300, 232], [300, 610]], "#8a5d3b", 22, 6, "round");
+    // top T-grip pommel near (300, 220)
+    p.poly(rrect(252, 206, 348, 240, 14, 6), "#8a5d3b", 10);
+    p.stroke([[268, 218], [332, 218]], 5, "#b07b48");
+    // subtle cord grip wrap around (300, 440)
+    for (const y of [426, 440, 454]) p.stroke([[287, y], [313, y]], 5, "#623f24");
+    // wide tapered wooden blade (y=580..820)
+    const blade = [
+      ...curve([286, 580], [234, 620], [224, 678], 8),
+      ...curve([224, 678], [226, 760], [248, 804], 8).slice(1),
+      ...curve([248, 804], [300, 828], [352, 804], 8).slice(1),
+      ...curve([352, 804], [374, 760], [376, 678], 8).slice(1),
+      ...curve([376, 678], [366, 620], [314, 580], 8).slice(1),
+    ];
+    p.poly(blade, "#b07b48", 12);
+    // wood grain lines & center ridge
+    p.stroke([[300, 594], [300, 804]], 8, "#8a5d3b");
+    p.stroke([[266, 636], [258, 774]], 5, "#946438");
+    p.stroke([[334, 636], [342, 774]], 5, "#c99660");
+    p.stroke([[282, 618], [278, 790]], 4, "#c99660");
+  },
+  /** Filipino rubber flip-flop (pink + white Y-strap) */
+  tsinelas: (p) => tsinelasCard(p, "#f26ca7", "#ffffff", 1),
+};
+/** bold, ink-outlined Filipino rubber flip-flop centered around (300,500), ~220px wide x ~420px tall; flip=1/-1 mirrors the arch */
+export const tsinelasCard = (p, soleCol = "#f26ca7", strapCol = "#ffffff", flip = 1) => {
+  const X = (dx) => 300 + flip * dx;
+  const sole = [
+    ...curve([X(-36), 294], [X(28), 282], [X(84), 322], 8),
+    ...curve([X(84), 322], [X(112), 382], [X(98), 468], 8).slice(1),
+    ...curve([X(98), 468], [X(90), 560], [X(82), 648], 8).slice(1),
+    ...curve([X(82), 648], [X(48), 716], [X(-16), 710], 8).slice(1),
+    ...curve([X(-16), 710], [X(-74), 696], [X(-72), 618], 8).slice(1),
+    // distinctive inward arch curve so left/right (flip=1/-1) look unmistakably mismatched
+    ...curve([X(-72), 618], [X(-44), 516], [X(-76), 416], 8).slice(1),
+    ...curve([X(-76), 416], [X(-88), 328], [X(-36), 294], 8).slice(1),
+  ];
+  // 3D rubber sole thickness rim underneath
+  const soleRim = sole.map(([x, y]) => [x + flip * 7, y + 12]);
+  p.poly(soleRim, mul(soleCol, [0.7, 0.7, 0.78]), 12);
+  // main contoured sandal sole
+  p.poly(sole, soleCol, 12);
+  // heel cushion pad & subtle insole contour
+  p.ell(X(6), 628, 46, 48, mix(soleCol, "#ffffff", 0.24), 5);
+  p.stroke(curve([X(-46), 344], [X(-40), 470], [X(-48), 580], 10), 4, mul(soleCol, [0.8, 0.8, 0.85]));
+  // iconic Y-shaped rubber toe strap
+  const toePost = [X(-18), 386];
+  const strapL = curve([X(-74), 500], [X(-62), 426], toePost, 12);
+  const strapR = curve(toePost, [X(46), 420], [X(92), 512], 12);
+  p.band(strapL, strapCol, 28, 7, "round");
+  p.band(strapR, strapCol, 28, 7, "round");
+  // toe post button
+  p.ell(toePost[0], toePost[1], 16, 16, strapCol, 7);
 };
 export const PROP_NAMES = Object.keys(PROPS);
 export const prop = (p, name, o = {}) => (PROPS[name] || PROPS.comb)(p, o);
