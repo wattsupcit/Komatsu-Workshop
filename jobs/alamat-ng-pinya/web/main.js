@@ -153,6 +153,7 @@ add(tbox(9, .06, 7, 1.6), floorB, 0, -.02, 1.3, kitchen, { cast: false });
 const papag = grp(kitchen); papag.position.set(-.55, 0, .2);
 for (const x of [-.55, .55]) for (const z of [-.3, .3]) add(cyl(.05, .05, .4, 8), woodD, x, .2, z, papag);
 add(tbox(1.3, .12, .8, .8), bamboo, 0, .42, 0, papag);
+add(box(1.28, .4, .05), green, 0, .2, .39, papag);
 add(box(1.12, .14, .74), green, .02, .55, .02, papag); add(box(1.14, .04, .1), cream, .02, .62, .36, papag);
 { const p = add(ball(.22), cream, -.45, .66, -.2, papag); p.scale.set(1, .55, .8); }
 // dapog (clay stove) and pot
@@ -293,6 +294,7 @@ function placeSun(L, focus) {
 
 function worldState(S) {
   yard.visible = S.place === 'yard'; kitchen.visible = S.place === 'kitchen'; now.visible = S.place === 'now';
+  dapog.visible = !!S.stove; if (S.stove) dapog.position.set(S.stove[0], 0, S.stove[1]);
   tsinelas.visible = !!S.dusk; mound.visible = !!S.morning;
 }
 
