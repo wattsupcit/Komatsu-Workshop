@@ -214,7 +214,12 @@ export const romanFront = (p, key, opts = {}) => {
     const cp = [[cx - 0.48 * W, chin + 0.08 * HH], [cx + 0.48 * W, chin + 0.08 * HH], [cx + 0.62 * W, sole - 0.55 * HH], [cx + 0.2 * W, sole - 0.45 * HH], [cx - 0.2 * W, sole - 0.5 * HH], [cx - 0.62 * W, sole - 0.55 * HH]];
     p.gradFill(cp, O.cape, mul(O.cape, [0.6, 0.6, 0.7]), light); p.inkRing(cp, ow * 0.8, thick);
   }
-  if (O.hair && !helmet) backHair(p, O, headBlob(seed, 118, facing), cx, hc, light, ow, u, facing, "early"); // long hair hangs behind the shoulders
+  if (O.hair && !helmet) { // back hair sits behind the shoulders but moves with the head
+    const [bx, by] = rotAbout([cx, chin], rad(tilt), [cx, hipY]), A = tilt + headTilt;
+    p.rot = A ? [rad(A), cx, chin, bx - cx, by - chin] : null;
+    backHair(p, O, headBlob(seed, 118, facing), cx, hc, light, ow, u, facing, "early");
+    p.rot = null;
+  }
   // ---- legs ----
   const dress = !!O.dress;
   for (const side of [-1, 1]) {
