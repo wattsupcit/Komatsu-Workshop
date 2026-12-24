@@ -70,6 +70,9 @@ export const OUTFITS = {
   ponyGirl: { tunic: "#e9b840", skin: "#e2b58a", hair: "#5a3b2a", style: "pony", modern: true, pants: "#3a4a6a", shoes: "#f2f2f2" },
   baldMan: { tunic: "#4a7a5a", skin: "#d9a77c", bald: "#cfc9bd", stout: true, modern: true, pants: "#3b3a44", shoes: "#241c18" },
   suitMan: { tunic: "#2d3a55", skin: "#f5c9a0", hair: "#1d1a1a", modern: true, pants: "#232a3d", shoes: "#14110f" },
+  jun: { tunic: "#1f9b7a", sleeve: "#1a8468", skin: "#d8a377", hair: "#18161a", modern: true, pants: "#27303d", shoes: "#f2f2f2", eyeS: 1.08, brow: "thick", nose: "button" },
+  junFlipped: { tunic: "#a8d9c8", sleeve: "#93cbb8", skin: "#d8a377", hair: "#18161a", modern: true, pants: "#27303d", shoes: "#f2f2f2", eyeS: 1.08, brow: "thick", nose: "button", insideOut: true },
+  loloFolklore: { tunic: "#efe5cd", sleeve: "#e6dac0", skin: "#cfa07a", bald: "#d8d4ca", brows: "#d8d4ca", modern: true, pants: "#6d614a", shoes: "#4a3222", eyeS: 0.95, brow: "none", nose: "round" },
 };
 
 /** galea: iron bowl, brass brow band, cheek guards, transverse red crest */
@@ -180,6 +183,9 @@ const FACES = {
   cust: { brow: "thick", nose: "round" }, custC: { brow: "thick", nose: "round" },
   modA: { eyeS: 1.05, nose: "dot" }, modC: { brow: "bushy", nose: "round", eyeS: 0.92 },
   vendor: { brow: "thick", nose: "hook" },
+  jun: { eyeS: 1.08, brow: "thick", nose: "button" },
+  junFlipped: { eyeS: 1.08, brow: "thick", nose: "button" },
+  loloFolklore: { eyeS: 0.95, brow: "none", nose: "round" },
 };
 for (const [k, v] of Object.entries(FACES)) if (OUTFITS[k]) Object.assign(OUTFITS[k], v);
 
@@ -311,6 +317,24 @@ export const romanFront = (p, key, opts = {}) => {
       if (O.toga) p.band([[tcx - 1.0 * T.a, chin - 0.1 * HH], [tcx + 1.1 * T.a, torsoBot - 0.1 * HH]], O.toga, 0.16 * HH, 1.6 * u);
       if (O.apron) p.poly([[tcx - 0.55 * T.a, torsoBot - 0.2 * HH], [tcx + 0.55 * T.a, torsoBot - 0.2 * HH], [tcx + 0.6 * T.a, torsoBot + 0.2 * HH], [tcx - 0.6 * T.a, torsoBot + 0.2 * HH]], O.apron, 1.6 * u);
       p.stroke([[tcx - 0.2 * T.a, chin + 0.02 * HH], [tcx, chin + 0.16 * HH], [tcx + 0.2 * T.a, chin + 0.02 * HH]], 2 * u);
+      if (O.insideOut) {
+        const seamCol = "#4f7c6e";
+        for (const s of [-1, 1]) {
+          const sx = tcx + s * 0.72 * T.a;
+          for (let i = 0; i < 6; i++) {
+            const y0 = chin + (0.14 + i * 0.14) * HH;
+            p.stroke([[sx, y0], [sx, y0 + 0.07 * HH]], 2.2 * u, seamCol);
+          }
+        }
+        for (let i = -3; i <= 3; i++) {
+          const hx = tcx + i * 0.22 * T.a, hy = torsoBot - 0.12 * HH;
+          p.stroke([[hx - 0.06 * T.a, hy], [hx + 0.06 * T.a, hy]], 1.8 * u, seamCol);
+        }
+        const tx = tcx + 0.14 * T.a, ty = chin + 0.06 * HH;
+        p.poly([[tx, ty], [tx + 0.22 * T.a, ty + 0.04 * HH], [tx + 0.19 * T.a, ty + 0.22 * HH], [tx - 0.03 * T.a, ty + 0.18 * HH]], "#ffffff", 1.8 * u);
+        p.stroke([[tx + 0.03 * T.a, ty + 0.08 * HH], [tx + 0.15 * T.a, ty + 0.10 * HH]], 1.2 * u, "#8a9691");
+        p.stroke([[tx + 0.02 * T.a, ty + 0.13 * HH], [tx + 0.14 * T.a, ty + 0.15 * HH]], 1.2 * u, "#8a9691");
+      }
     }
   });
   p.inkRing(tp, ow, thick);
@@ -425,3 +449,334 @@ export const fxDrip = (p) => p.ell(300, 500, 40, 64, "#9fd4ff", 10);
 export const fxWood = (p, seed) => { p.poly([[200, 420], [400, 400], [420, 560], [230, 600]], "#5b3d22", 14); p.stroke([[240, 450], [380, 440]], 6, "#3a2614"); p.ell(330, 520, 26, 18, "#4d7a32", 0); };
 
 export const headCenter = (seed = 3) => { const H = headBlob(seed, 118, 0), HH = 2 * H.b; return 975 - 1.38 * HH - 1.08 * HH - H.b; };
+
+/** Towering lanky horse-headed Filipino folklore Tikbalang (600x1000, hooves at y=975) */
+export const tikbalangCard = (p, opts = {}) => {
+  const { mode = "scary", blink = 0, bob = 0, tilt = 0, headTilt = 0, facing = 1 } = opts;
+  const f = facing < 0 ? -1 : 1, cx = 300, sole = 975, light = rad(-120), thick = thickAngle(light);
+  const bobY = bob * 18, hipY = 585 - bobY, shY = 360 - bobY, neckY = 328 - bobY;
+  const HIDE = "#4e3529", HIDE_SH = "#322019", MUZZLE = "#7a5846", MANE = "#1c1418", HOOF = "#1e161d";
+  const PONCHO = "#2e304a", PONCHO_SH = "#1e1f34", TRIM_Y = "#e8b838", TRIM_R = "#c93b3b";
+  const lid = clamp(lidOf(blink), 0, 1);
+  p.rot = null;
+
+  // ---- long lanky equine legs & solid dark hooves planted at y=975 ----
+  for (const s of [-1, 1]) {
+    const hx = cx + s * 36, kx = cx + s * 58, ky = 762 - bobY * 0.45, ax = cx + s * 42, ay = 932;
+    const legPts = curve([hx, hipY], [kx, ky], [ax, ay], 14);
+    p.stroke(legPts, 30, INK);
+    p.stroke(legPts, 17, HIDE);
+    // subtle knee joint accent
+    p.ell(kx, ky, 13, 10, HIDE, 6);
+    // solid dark hoof planted cleanly at y=975
+    const hoofPts = [
+      [ax - 15, ay - 4], [ax + 15, ay - 4],
+      [ax + 22 + s * 4, sole], [ax - 22 + s * 4, sole],
+    ];
+    p.poly(hoofPts, HOOF, 8);
+    p.stroke([[ax - 7 + s * 2, ay + 12], [ax + 6 + s * 2, ay + 12]], 4, "#4a3a46");
+  }
+
+  // ---- upper body (tilted around hips) ----
+  p.rot = tilt ? [rad(tilt), cx, hipY] : null;
+
+  // back arms helper
+  const drawLimb = (pts, handType = "hoof") => {
+    const cv = curve(pts[0], pts[1], pts[2], 12);
+    p.stroke(cv, 26, INK);
+    p.stroke(cv, 15, HIDE);
+    const [hx, hy] = pts[2];
+    if (handType === "open") {
+      p.ell(hx, hy, 16, 13, HIDE, 7);
+      p.stroke([[hx + f * 10, hy - 5], [hx + f * 24, hy - 8]], 6, INK);
+      p.stroke([[hx + f * 12, hy + 2], [hx + f * 26, hy + 2]], 6, INK);
+    } else {
+      p.ell(hx, hy, 14, 16, HOOF, 7);
+      p.stroke([[hx - 5, hy - 4], [hx + 5, hy - 4]], 3.5, "#4a3a46");
+    }
+  };
+
+  // choose arm poses by mode
+  const sL = [cx - 66, shY + 10], sR = [cx + 66, shY + 10];
+  let armL, armR, armLFront = false, armRFront = false;
+  if (mode === "jammer") {
+    armL = [sL, [cx - 150, shY + 55], [cx - 210, shY + 18]];
+    armR = [sR, [cx + 150, shY + 55], [cx + 210, shY + 18]];
+  } else if (mode === "polite") {
+    if (f > 0) {
+      armL = [sL, [cx - 108, shY + 115], [cx - 88, hipY - 10]];
+      armR = [sR, [cx + 128, shY + 95], [cx + 195, shY + 88]];
+      armRFront = true;
+    } else {
+      armL = [sL, [cx - 128, shY + 95], [cx - 195, shY + 88]];
+      armR = [sR, [cx + 108, shY + 115], [cx + 88, hipY - 10]];
+      armLFront = true;
+    }
+  } else if (mode === "happy") {
+    armL = [sL, [cx - 128, shY + 100], [cx - 86, shY + 46]];
+    armR = [sR, [cx + 128, shY + 100], [cx + 86, shY + 46]];
+    armLFront = true;
+    armRFront = true;
+  } else {
+    // 'scary': looming raised arms outward
+    armL = [sL, [cx - 158, shY - 12], [cx - 205, shY - 110]];
+    armR = [sR, [cx + 158, shY - 12], [cx + 205, shY - 110]];
+  }
+
+  if (!armLFront) drawLimb(armL);
+  if (!armRFront) drawLimb(armR);
+
+  // jammer aura sparks around outstretched hands
+  if (mode === "jammer") {
+    for (const [hx, hy] of [armL[2], armR[2]]) {
+      p.arc(hx, hy, 34, 34, 210, 330, 5, "#ffbe3b");
+      p.arc(hx, hy, 48, 48, 30, 150, 4, "#b266ff");
+    }
+  }
+
+  // lanky neck & inner torso
+  p.poly([[cx - 32, neckY - 35], [cx + 32, neckY - 35], [cx + 46, shY + 25], [cx - 46, shY + 25]], HIDE, 9);
+
+  // ragged midnight-indigo woven poncho/vest with jagged hem & tribal trim
+  const poncho = [
+    [cx - 48, shY - 14], [cx + 48, shY - 14],
+    [cx + 96, shY + 44], [cx + 84, hipY - 8],
+    [cx + 66, hipY + 34], [cx + 42, hipY + 4], [cx + 20, hipY + 42],
+    [cx, hipY + 8], [cx - 22, hipY + 42], [cx - 44, hipY + 4],
+    [cx - 68, hipY + 32], [cx - 84, hipY - 8], [cx - 96, shY + 44],
+  ];
+  p.gradFill(poncho, PONCHO, PONCHO_SH, light);
+  p.clip(poncho, () => {
+    // tribal horizontal stripes & zigzag weave
+    const y1 = shY + 82, y2 = hipY - 40;
+    p.band([[cx - 105, y1], [cx + 105, y1]], TRIM_R, 14, 3);
+    p.band([[cx - 105, y2], [cx + 105, y2]], TRIM_Y, 12, 3);
+    const zz = [];
+    for (let i = -5; i <= 5; i++) zz.push([cx + i * 20, (y1 + y2) * 0.5 + (i % 2 ? -14 : 14)]);
+    p.stroke(zz, 7, TRIM_Y);
+    // collar V-neck
+    p.stroke([[cx - 28, shY - 12], [cx, shY + 36], [cx + 28, shY - 12]], 7, TRIM_Y);
+  });
+  p.inkRing(poncho, 11, thick);
+
+  if (armLFront) drawLimb(armL, mode === "polite" ? "open" : "hoof");
+  if (armRFront) drawLimb(armR, mode === "polite" ? "open" : "hoof");
+
+  // ---- horse head (tilted around neck pivot) ----
+  const [npx, npy] = tilt ? rotAbout([cx, neckY], rad(tilt), [cx, hipY]) : [cx, neckY];
+  const ah = tilt + headTilt;
+  p.rot = ah ? [rad(ah), cx, neckY, npx - cx, npy - neckY] : null;
+
+  const hy = 224 - bobY;
+
+  // wild spiky dark mane behind head & neck
+  const maneBack = [
+    [cx - f * 20, hy - 88], [cx - f * 78, hy - 105], [cx - f * 62, hy - 55],
+    [cx - f * 112, hy - 42], [cx - f * 78, hy + 4], [cx - f * 116, hy + 38],
+    [cx - f * 74, hy + 72], [cx - f * 96, hy + 124], [cx - f * 44, hy + 122],
+    [cx - f * 18, hy + 92],
+  ];
+  p.poly(maneBack, MANE, 10);
+
+  // tall pointed horse ears
+  for (const s of [-1, 1]) {
+    const ex = cx + s * 44 - f * 6, ey = hy - 58;
+    const ear = [
+      [ex - s * 16, ey + 20],
+      [ex + s * 22, ey - 84],
+      [ex + s * 32, ey + 14],
+    ];
+    p.poly(ear, HIDE, 10);
+    const inn = [
+      [ex - s * 4, ey + 10],
+      [ex + s * 17, ey - 56],
+      [ex + s * 20, ey + 8],
+    ];
+    p.poly(inn, MUZZLE, 0);
+  }
+
+  // horse cranium + upper face
+  const headPts = [
+    [cx - 64, hy - 34], [cx - 42, hy - 74], [cx, hy - 84], [cx + 42, hy - 74],
+    [cx + 64, hy - 34], [cx + 68 + f * 10, hy + 26], [cx + 42 + f * 20, hy + 82],
+    [cx - 42 + f * 20, hy + 82], [cx - 68 + f * 10, hy + 26],
+  ];
+  p.shadedFill(headPts, HIDE, HIDE_SH, light, 82);
+  p.inkRing(headPts, 11, thick);
+
+  // lighter elongated horse muzzle
+  const mx = cx + f * 24, my = hy + 62;
+  const muzPts = ellPts(mx, my, 64, 48, 0, 360, f * 6, 36);
+  p.shadedFill(muzPts, MUZZLE, mul(MUZZLE, [0.76, 0.72, 0.78]), light, 64);
+  p.inkRing(muzPts, 10, thick);
+
+  // nostrils on muzzle
+  for (const s of [-1, 1]) {
+    p.ell(mx + s * 24 + f * 6, my - 12, 8, 12, INK, 0, 0, 360, s * 18);
+  }
+
+  // wild spiky forehead mane tuft between ears
+  const tuft = [
+    [cx - 34, hy - 68], [cx - 12, hy - 118], [cx + 6, hy - 80],
+    [cx + 28, hy - 114], [cx + 34, hy - 66], [cx + 8, hy - 54], [cx - 14, hy - 56],
+  ];
+  p.poly(tuft, MANE, 8);
+
+  // ---- eyes ----
+  const ey = hy - 12, exL = cx - 30 + f * 10, exR = cx + 30 + f * 10;
+  if (mode === "happy") {
+    for (const ex of [exL, exR]) {
+      p.arc(ex, ey + 4, 18, 14, 200, 340, 8, INK);
+    }
+    // rosy blush dots
+    p.ell(exL - 18, ey + 28, 16, 10, "rgba(240, 100, 110, 0.55)", 0);
+    p.ell(exR + 18, ey + 28, 16, 10, "rgba(240, 100, 110, 0.55)", 0);
+  } else {
+    const open = Math.max(0.06, 1 - lid);
+    for (const [idx, ex] of [[0, exL], [1, exR]]) {
+      const s = idx === 0 ? -1 : 1;
+      if (lid >= 0.9) {
+        p.stroke([[ex - 18, ey], [ex + 18, ey]], 7, INK);
+      } else {
+        const g = p.g;
+        g.save();
+        g.globalAlpha = mode === "polite" ? 0.25 : 0.42;
+        p.ell(ex, ey, 28, 22 * open, "#ffbe3b", 0);
+        g.restore();
+        p.ell(ex, ey, 19, 13 * open, "#ffbe3b", 5);
+        p.ell(ex, ey, 11, 8 * open, "#fff5b8", 0);
+        if (mode === "polite") {
+          p.dot(ex + f * 2, ey, 5.5 * Math.min(1, open * 1.4), INK);
+          p.dot(ex + f * 2 - 2, ey - 2, 2.2, "#ffffff");
+        } else {
+          p.ell(ex, ey, 3.6, 10 * open, INK, 0);
+        }
+      }
+      // expressive brows
+      if (mode === "scary") {
+        p.stroke([[ex - s * 18, ey - 16], [ex + s * 18, ey - 26]], 7, INK);
+      } else if (mode === "jammer") {
+        const dy = idx === 1 ? -10 : 0;
+        p.stroke([[ex - s * 16, ey - 20 + dy], [ex + s * 18, ey - 24 + dy]], 7, INK);
+      } else if (mode === "polite") {
+        p.arc(ex, ey - 14, 16, 7, 200, 340, 5.5, INK);
+      }
+    }
+  }
+
+  // ---- mouth ----
+  const mouthY = my + 18;
+  if (mode === "scary") {
+    // mischievous eerie wide toothy grin
+    const grin = [
+      [mx - 42, mouthY - 6], [mx, mouthY + 2], [mx + 42, mouthY - 6],
+      [mx + 32, mouthY + 24], [mx, mouthY + 30], [mx - 32, mouthY + 24],
+    ];
+    p.poly(grin, "#3d1520", 6);
+    p.poly([[mx - 34, mouthY - 3], [mx + 34, mouthY - 3], [mx + 26, mouthY + 11], [mx - 26, mouthY + 11]], "#fff8e6", 4);
+    for (const dx of [-18, -6, 6, 18]) p.stroke([[mx + dx, mouthY - 3], [mx + dx, mouthY + 11]], 3, INK);
+  } else if (mode === "jammer") {
+    // cheeky wide smirk
+    p.stroke(curve([mx - 34, mouthY + 4], [mx + 4, mouthY + 16], [mx + 42, mouthY - 8], 12), 7, INK);
+    p.stroke([[mx + 36, mouthY - 14], [mx + 46, mouthY - 2]], 5, INK);
+  } else if (mode === "polite") {
+    // gentle warm smile
+    p.arc(mx, mouthY - 4, 24, 14, 20, 160, 6.5, INK);
+  } else if (mode === "happy") {
+    // huge joyful toothy grin with tongue
+    const hg = ellPts(mx, mouthY - 4, 40, 30, 0, 180, 0, 20);
+    p.poly(hg, "#5a1e28", 7);
+    p.clip(hg, () => {
+      p.poly([[mx - 42, mouthY - 6], [mx + 42, mouthY - 6], [mx + 42, mouthY + 6], [mx - 42, mouthY + 6]], "#ffffff", 0);
+      p.ell(mx + 4, mouthY + 18, 18, 12, "#e86e78", 0);
+    });
+    p.poly(hg, null, 7);
+  }
+
+  p.rot = null;
+};
+
+/** Cute cartoon Filipino Aspin street dog (600x1000, paws/bottom planted at y=975) */
+export const dogCard = (p, opts = {}) => {
+  const { mode = "sleep", wag = 0, blink = 0 } = opts;
+  const cx = 300, sole = 975, COAT = "#c99253", COAT_SH = "#a6723a", CREAM = "#f0dec0", EAR = "#6e4526";
+  const lid = clamp(lidOf(blink), 0, 1);
+  p.rot = null;
+
+  if (mode === "sleep") {
+    const breath = Math.sin(wag * Math.PI * 2) * 3;
+    // cozy curled tail wrapping right side
+    p.stroke(curve([cx + 104, sole - 26], [cx + 150, sole - 60], [cx + 95, sole - 84], 12), 26, INK);
+    p.stroke(curve([cx + 104, sole - 26], [cx + 150, sole - 60], [cx + 95, sole - 84], 12), 14, COAT);
+    // curled body ball resting at y=975
+    p.ell(cx + 18, sole - 44 - breath * 0.5, 114, 52 + breath * 0.5, COAT, 11);
+    p.ell(cx + 12, sole - 26, 78, 28, CREAM, 0);
+    // tucked front paws
+    p.ell(cx - 88, sole - 14, 24, 14, CREAM, 8);
+    p.ell(cx - 46, sole - 12, 22, 13, CREAM, 8);
+    // sleeping head tucked on paws
+    const hx = cx - 58, hy = sole - 54 - breath * 0.4;
+    p.ell(hx, hy, 56, 46, COAT, 10);
+    p.ell(hx - 24, hy + 14, 34, 22, CREAM, 8);
+    // floppy dark-brown ear draped over cheek
+    p.ell(hx + 22, hy + 6, 20, 32, EAR, 8, 0, 360, -18);
+    // closed happy sleeping dash eyes
+    p.arc(hx - 22, hy - 4, 11, 6, 15, 165, 5.5, INK);
+    p.arc(hx + 4, hy - 4, 11, 6, 15, 165, 5.5, INK);
+    // cute dark nose
+    p.ell(hx - 48, hy + 12, 10, 7, INK, 0);
+  } else {
+    // 'unimpressed': sitting upright near y=760..975
+    const wagAng = Math.sin(wag * Math.PI * 2) * 28;
+    const tx0 = cx + 62, ty0 = sole - 34;
+    const tTip = rotAbout([tx0 + 64, ty0 - 52], rad(wagAng), [tx0, ty0]);
+    const tMid = rotAbout([tx0 + 36, ty0 - 16], rad(wagAng * 0.5), [tx0, ty0]);
+    p.stroke(curve([tx0, ty0], tMid, tTip, 10), 24, INK);
+    p.stroke(curve([tx0, ty0], tMid, tTip, 10), 13, COAT);
+
+    // sitting hind haunch
+    p.ell(cx + 28, sole - 52, 68, 54, COAT_SH, 10);
+    p.ell(cx + 52, sole - 14, 26, 14, CREAM, 8);
+
+    // upright torso
+    p.ell(cx - 4, sole - 84, 58, 76, COAT, 10);
+    // cream chest & belly
+    p.ell(cx - 12, sole - 76, 36, 56, CREAM, 0);
+
+    // straight front legs & paws planted at y=975
+    for (const dx of [-36, 10]) {
+      p.poly([[cx + dx - 11, sole - 76], [cx + dx + 11, sole - 76], [cx + dx + 9, sole - 12], [cx + dx - 9, sole - 12]], COAT, 8);
+      p.ell(cx + dx - 3, sole - 11, 18, 11, CREAM, 8);
+    }
+
+    // head around y=805
+    const hx = cx - 10, hy = 812;
+    // droopy floppy dark-brown ears
+    p.ell(hx - 54, hy + 12, 19, 36, EAR, 9, 0, 360, 16);
+    p.ell(hx + 54, hy + 12, 19, 36, EAR, 9, 0, 360, -16);
+
+    // head oval
+    p.ell(hx, hy, 56, 50, COAT, 10);
+    // cream snout
+    p.ell(hx, hy + 18, 34, 24, CREAM, 7);
+    // dark nose
+    p.ell(hx, hy + 6, 11, 8, INK, 0);
+    // flat unimpressed deadpan mouth
+    p.stroke([[hx - 15, hy + 24], [hx + 15, hy + 23]], 5.5, INK);
+
+    // half-lidded deadpan bored eyes staring forward (respects blink)
+    for (const s of [-1, 1]) {
+      const ex = hx + s * 22, ey = hy - 10;
+      if (lid >= 0.9) {
+        p.stroke([[ex - 12, ey], [ex + 12, ey]], 5.5, INK);
+      } else {
+        p.ell(ex, ey, 11, 11, "#ffffff", 4.5);
+        p.dot(ex + 2, ey + 2, 4.5, INK);
+        // heavy half-lidded droopy eyelid
+        const lidDrop = 2 + lid * 7;
+        p.poly([[ex - 13, ey - 13], [ex + 13, ey - 13], [ex + 13, ey - 1 + lidDrop], [ex - 13, ey - 1 + lidDrop]], COAT, 0);
+        p.stroke([[ex - 13, ey - 1 + lidDrop], [ex + 13, ey - 1 + lidDrop]], 5.5, INK);
+      }
+    }
+  }
+};

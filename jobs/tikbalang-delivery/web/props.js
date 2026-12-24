@@ -120,6 +120,224 @@ export const PROPS = {
     p.ell(215, 545, 82, 58, "#23252e", 12); p.ell(385, 545, 82, 58, "#23252e", 12); p.stroke([[292, 528], [308, 528]], 14);
     p.stroke([[170, 520], [210, 506]], 8, "#8aa0b4"); p.stroke([[340, 520], [380, 506]], 8, "#8aa0b4");
   },
+  /** cute 2D delivery scooter facing right */
+  scooter: (p) => {
+    // translucent headlight beam cone
+    const g = p.g;
+    g.save();
+    g.globalAlpha = 0.28;
+    p.poly([[456, 442], [588, 382], [588, 535], [456, 480]], "#ffe97a", 0);
+    g.restore();
+    // two dark tires with silver rims
+    for (const wx of [185, 425]) {
+      p.ell(wx, 595, 54, 54, "#23252e", 12);
+      p.ell(wx, 595, 28, 28, "#cfd6de", 8);
+      p.dot(wx, 595, 9, "#5a6270");
+    }
+    // rear rack & insulated teal delivery box with "DELIV"
+    p.stroke([[175, 478], [130, 478]], 12);
+    p.poly([[86, 368], [218, 368], [226, 482], [82, 482]], "#1a8468", 12);
+    p.poly([[82, 356], [224, 356], [224, 382], [82, 382]], "#25b38d", 10);
+    _pt(p, "DELIV", 154, 444, 34, "#ffffff");
+    // teal-green scooter body & front shield
+    p.poly([[156, 510], [285, 510], [312, 560], [372, 560], [404, 456], [448, 456], [462, 568], [378, 596], [278, 596], [148, 578]], "#1f9b7a", 12);
+    // teal wheel fenders
+    p.poly(ellPts(185, 590, 66, 62, 195, 345, 0, 18), "#25b38d", 10);
+    p.poly(ellPts(425, 590, 66, 62, 195, 345, 0, 18), "#25b38d", 10);
+    // cream seat
+    p.poly([[206, 478], [312, 478], [322, 512], [198, 512]], "#f6ecd4", 11);
+    // handlebar stem & grip
+    p.stroke([[414, 460], [396, 392], [362, 388]], 16);
+    p.stroke([[414, 460], [396, 392], [362, 388]], 8, "#cfd6de");
+    p.stroke([[354, 388], [380, 388]], 14, "#23252e");
+    // glowing warm yellow headlight
+    p.ell(446, 456, 22, 24, "#ffe066", 9);
+    p.ell(450, 452, 10, 12, "#fff9d6", 0);
+  },
+  /** tall iced wintermelon milk tea cup with tapioca pearls & striped straw */
+  milkTea: (p) => {
+    // thick signal-red striped straw sticking out the top
+    p.poly([[316, 272], [344, 278], [308, 458], [282, 452]], "#d6322c", 10);
+    for (let i = 0; i < 4; i++) {
+      const y = 304 + i * 32, x = 322 - i * 6;
+      p.stroke([[x - 10, y], [x + 14, y + 6]], 7, "#ffffff");
+    }
+    // clear dome lid
+    const dome = ellPts(300, 430, 102, 74, 180, 360, 0, 24);
+    p.poly([...dome, [402, 430], [198, 430]], "rgba(235, 248, 255, 0.55)", 11);
+    p.stroke(ellPts(278, 418, 66, 46, 200, 260, 0, 12), 8, "#ffffff");
+    // tapered wintermelon tea cup body
+    const cup = [[198, 434], [402, 434], [372, 718], [228, 718]];
+    p.poly(cup, "#d8a46f", 12);
+    p.clip(cup, () => {
+      // creamy foam top layer
+      p.poly([[185, 434], [415, 434], [415, 488], [185, 488]], "#fbf6e8", 0);
+      p.stroke([[192, 488], [236, 496], [282, 484], [330, 496], [408, 486]], 6, "#ead8be");
+      // ice cubes floating near top
+      p.poly([[236, 510], [278, 504], [284, 544], [242, 550]], "rgba(255,255,255,0.45)", 4);
+      p.poly([[314, 518], [354, 526], [346, 564], [306, 556]], "rgba(255,255,255,0.45)", 4);
+      // cluster of dark tapioca pearls at the bottom
+      const pearls = [
+        [248, 696], [278, 700], [308, 698], [338, 695], [358, 686],
+        [236, 672], [264, 674], [294, 672], [324, 674], [352, 664],
+        [254, 648], [286, 650], [318, 648], [342, 644],
+      ];
+      for (const [bx, by] of pearls) {
+        p.ell(bx, by, 14, 13, "#241a26", 0);
+        p.dot(bx - 4, by - 4, 3.5, "#6b5a6e");
+      }
+    });
+    p.poly(cup, null, 12);
+    // rim band
+    p.poly([[188, 422], [412, 422], [412, 444], [188, 444]], "#fbf6e8", 10);
+  },
+  /** smartphone showing tangled red GPS loop map + "LOOP 7x" */
+  gpsPhone: (p) => {
+    p.poly([[196, 305], [404, 305], [404, 725], [196, 725]], "#23252e", 14);
+    p.poly([[214, 348], [386, 348], [386, 682], [214, 682]], "#8ad4ff", 7);
+    p.dot(300, 326, 7, "#5a5c6a");
+    // green map land patches
+    p.ell(255, 420, 42, 28, "#9fd98a", 0);
+    p.ell(348, 560, 44, 34, "#9fd98a", 0);
+    // tangled red spiral loop road
+    const sp = [];
+    for (let i = 0; i <= 48; i++) {
+      const t = i / 48, a = t * Math.PI * 5.2, r = 18 + t * 58;
+      sp.push([300 + Math.cos(a) * r, 495 + Math.sin(a) * r * 0.92]);
+    }
+    p.stroke(sp, 11, "#d6322c");
+    p.stroke(sp, 4, "#ff8b80");
+    // yellow GPS pin
+    p.poly([[300, 476], [282, 434], [318, 434]], "#f2c230", 7);
+    p.ell(300, 426, 22, 22, "#f2c230", 8);
+    p.dot(300, 426, 7, "#23252e");
+    // bold "LOOP 7x" banner
+    p.poly([[222, 608], [378, 608], [378, 668], [222, 668]], "#d6322c", 7);
+    _pt(p, "LOOP 7x", 300, 651, 33, "#ffffff");
+  },
+  /** circular fuel gauge dial with needle slammed past E + "MANILA?" badge */
+  gasGauge: (p) => {
+    // circular gauge housing
+    p.ell(300, 480, 148, 148, "#2b2f3a", 14);
+    p.ell(300, 480, 126, 126, "#fbf6e8", 8);
+    // colored fuel arcs (red E -> yellow -> green F)
+    p.arc(300, 488, 92, 92, 185, 232, 20, "#d6322c");
+    p.arc(300, 488, 92, 92, 232, 300, 20, "#f2c230");
+    p.arc(300, 488, 92, 92, 300, 355, 20, "#24a159");
+    // E and F labels
+    _pt(p, "E", 206, 526, 38, "#d6322c");
+    _pt(p, "F", 394, 526, 38, "#24a159");
+    // needle slammed past E into red zone
+    p.poly([[300, 496], [192, 548], [292, 476]], "#d6322c", 7);
+    p.ell(300, 490, 20, 20, "#2b2f3a", 7);
+    p.dot(300, 490, 7, "#f2c230");
+    // comical "MANILA?" badge underneath
+    p.poly([[184, 622], [416, 622], [416, 694], [184, 694]], "#f2c230", 10);
+    _pt(p, "MANILA?", 300, 672, 42, "#241726");
+  },
+  /** glowing amber/violet jagged static rings around crossed-out red GPS pin + "NO GPS" */
+  gpsJammer: (p) => {
+    const g = p.g;
+    g.save();
+    g.globalAlpha = 0.25;
+    p.ell(300, 475, 175, 175, "#9c4dff", 0);
+    p.ell(300, 475, 120, 120, "#ffbe3b", 0);
+    g.restore();
+    // jagged amber & violet static rings
+    for (const [rBase, amp, col, w] of [[156, 20, "#9c4dff", 9], [118, 16, "#ffbe3b", 8]]) {
+      const ring = [];
+      for (let i = 0; i <= 24; i++) {
+        const a = (i / 24) * Math.PI * 2, r = rBase + (i % 2 ? amp : -amp);
+        ring.push([300 + Math.cos(a) * r, 475 + Math.sin(a) * r]);
+      }
+      p.stroke(ring, w, col);
+    }
+    // crossed-out red GPS pin
+    p.poly([[300, 560], [250, 466], [350, 466]], "#d6322c", 10);
+    p.ell(300, 448, 54, 54, "#d6322c", 10);
+    p.ell(300, 448, 22, 22, "#fbf6e8", 6);
+    // bold prohibition slash
+    p.ell(300, 475, 86, 86, null, 14);
+    p.stroke([[236, 412], [364, 538]], 16, "#d6322c");
+    p.stroke([[236, 412], [364, 538]], 6, "#fff5b8");
+    // "NO GPS" label
+    p.poly([[206, 614], [394, 614], [394, 678], [206, 678]], "#241726", 8);
+    _pt(p, "NO GPS", 300, 661, 40, "#ffbe3b");
+  },
+  /** pale mint t-shirt icon with two bold mustard-yellow curved rotation arrows */
+  shirtFlip: (p) => {
+    // pale mint t-shirt icon
+    const shirt = [
+      [246, 378], [354, 378], [430, 434], [394, 496], [362, 476],
+      [362, 622], [238, 622], [238, 476], [206, 496], [170, 434],
+    ];
+    p.poly(shirt, "#a8d9c8", 12);
+    // collar arc & inside-out dashed seam + tiny tag
+    p.arc(300, 378, 36, 22, 10, 170, 8, "#241726");
+    for (let i = 0; i < 4; i++) {
+      const y = 486 + i * 32;
+      p.stroke([[258, y], [258, y + 16]], 5, "#4f7c6e");
+      p.stroke([[342, y], [342, y + 16]], 5, "#4f7c6e");
+    }
+    p.poly([[306, 396], [332, 402], [326, 432], [300, 426]], "#ffffff", 5);
+    // two bold mustard-yellow curved rotation arrows around the shirt
+    const topArc = ellPts(300, 500, 172, 172, 212, 326, 0, 20);
+    p.stroke(topArc, 26, INK);
+    p.stroke(topArc, 14, "#f2c230");
+    p.poly([[444, 402], [468, 432], [418, 426]], "#f2c230", 8);
+    const botArc = ellPts(300, 500, 172, 172, 32, 146, 0, 20);
+    p.stroke(botArc, 26, INK);
+    p.stroke(botArc, 14, "#f2c230");
+    p.poly([[156, 598], [132, 568], [182, 574]], "#f2c230", 8);
+  },
+  /** crisp green peso bill ("P") + 3 shiny gold coins stacked neatly */
+  pesoCoins: (p) => {
+    // crisp green peso bill
+    p.poly([[130, 430], [450, 430], [450, 580], [130, 580]], "#8ccf86", 12);
+    p.poly([[152, 452], [428, 452], [428, 558], [152, 558]], "#a6dfa0", 6);
+    p.ell(290, 505, 44, 44, "#c8edc2", 6);
+    _pt(p, "P", 290, 526, 56, "#2e7a3a");
+    // 3 shiny gold coins stacked neatly at bottom right
+    for (let i = 0; i < 3; i++) {
+      const cy = 626 - i * 24;
+      p.ell(378, cy + 8, 54, 22, "#d9a21b", 9);
+      p.ell(378, cy, 54, 22, "#f2c230", 9);
+      p.ell(378, cy, 36, 12, "#fff0a6", 0);
+    }
+  },
+  /** pair of eerie glowing amber Tikbalang almond eyes that blink with o.blink (0..1) */
+  glowEyes: (p, o = {}) => {
+    const b = Math.max(0, Math.min(1, Number(o.blink) || 0));
+    const open = Math.max(0.05, 1 - b);
+    const g = p.g;
+    for (const s of [-1, 1]) {
+      const ex = 300 + s * 98, ey = 500;
+      if (b >= 0.94) {
+        p.stroke([[ex - 58, ey], [ex + 58, ey]], 10, "#ffbe3b");
+        continue;
+      }
+      // outer amber glow halo
+      g.save();
+      g.globalAlpha = 0.32 * open;
+      p.ell(ex, ey, 84, 58 * open, "#ffbe3b", 0);
+      g.restore();
+      // almond eye silhouette
+      const h = 38 * open;
+      const eyePts = [
+        [ex - 62, ey],
+        [ex - 26, ey - h],
+        [ex + 26, ey - h],
+        [ex + 62, ey],
+        [ex + 26, ey + h],
+        [ex - 26, ey + h],
+      ];
+      p.poly(eyePts, "#ffbe3b", 9);
+      // bright inner iris
+      p.ell(ex, ey, 34, 25 * open, "#fff4b8", 0);
+      // dark vertical slit pupil
+      p.ell(ex, ey, 8, 28 * open, INK, 0);
+    }
+  },
 };
 export const PROP_NAMES = Object.keys(PROPS);
 export const prop = (p, name, o = {}) => (PROPS[name] || PROPS.comb)(p, o);
