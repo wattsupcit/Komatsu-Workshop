@@ -114,6 +114,16 @@ const cobweb = (p, cx, cy, r, u) => {
   g.restore();
 };
 
+Object.assign(FACE, {
+  e_happy: { eye: ["happy", "happy"], brow: [-4, -3], mouth: "grin" },
+  e_sad: { eye: ["small", "small"], brow: [-6, 3], mouth: "frown" },
+  e_angry: { eye: ["lid", "lid"], brow: [6, -5], mouth: "teeth" },
+  e_scared: { eye: ["shock", "shock"], brow: [-8, 0], mouth: "wave" },
+  e_surprised: { eye: ["shock", "shock"], brow: [-9, -8], mouth: "O" },
+  e_shy: { eye: ["happy", "happy"], brow: [-4, 1], mouth: "smirk" },
+  e_thinking: { eye: ["dot", "dot"], brow: [-7, 1], mouth: "dash" },
+  e_crying: { eye: ["squeeze", "squeeze"], brow: [-7, 4], mouth: "wave" },
+});
 /** front-facing Roman-era character. opts: expr, blink, look, facing, seed, L/R arm poses, tilt, headTilt, bob, nohelmet, light */
 
 /** face with per-character features (own copy of faceFront): eye size/gap, brow style+colour, nose, lashes, glasses, freckles, blush */
@@ -149,6 +159,10 @@ const faceMod = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache, s
   if (O.blush) for (const side of [-1, 1]) p.ell(fx + side * (ex + 7 * u), cy + 14 * u, 8 * u, 5 * u, "rgba(232,100,110,0.32)", 0);
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
   mouth(p, F.mouth, mx, my, u);
+  if (expr === "e_shy") for (const s of [-1, 1]) p.ell(fx + s * (ex + 7 * u), cy + 13 * u, 9 * u, 5.5 * u, "rgba(240,70,100,0.6)", 0);
+  if (expr === "e_crying") for (const s of [-1, 1]) { p.stroke([[fx + s * ex, ey + 6 * u], [fx + s * (ex + 3 * u), cy + 30 * u]], 4.5 * u, "#8fd0ff"); p.ell(fx + s * (ex + 3 * u), cy + 33 * u, 3.5 * u, 5 * u, "#8fd0ff", 1.5 * u); }
+  if (expr === "e_scared") p.ell(cx + 40 * u * f, cy - 22 * u, 4 * u, 7 * u, "#9fd4ff", 2 * u);
+  if (expr === "e_angry") for (const a of [0, 90, 180, 270]) p.arc(cx + 34 * u * f + 6 * u * Math.cos(a * Math.PI / 180), cy - 32 * u + 6 * u * Math.sin(a * Math.PI / 180), 4 * u, 4 * u, a + 120, a + 240, 2.5 * u);
   if (moustache) for (const s of [-1, 1]) taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
   if (expr === "nervous") p.ell(cx + 40 * u * f, cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
 };
