@@ -5,6 +5,10 @@
 # Komatsu-Workshop
 Render workshop for Cartoon-Ultra-Promax shorts. Notes, briefs and checkpoints live in the Supabase project "Komatsu Forge" (the office); this repo does the rendering (GitHub Actions).
 
+<p align="center">
+  <img src="assets/workshop.gif" width="100%" alt="Inside the workshop: the crew busy forging">
+</p>
+
 ## Layout
 - `kit/`: the engine and the starting templates (copied into every new project by `kit/tools/setup.sh`)
   - `engine/`: renderer, painted textures, cast drawing (`roman.js`: modern hair, faces, sleeves, barber cape) and `props.js` (the props library: 19 ready-made 2D props, `T.prop(p, 'comb')`, list in `T.PROP_NAMES`)
