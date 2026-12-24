@@ -314,7 +314,7 @@ export const actorsAt = (f, T) => {
         const b1 = f >= 1003 && f <= 1011 ? Math.sin(((f - 1003) / 8) * Math.PI) : 0;
         const b2 = f >= 1085 && f <= 1093 ? Math.sin(((f - 1085) / 8) * Math.PI) : 0;
         const blink = q(Math.max(b1, b2), 2);
-        out.push(CC(`prop:eyes:${blink}`, (p) => T.prop(p, 'glowEyes', { blink }), [0.0, 5.0, -1.5], 0.95, { tint: '#ffffff', alpha, order: 5 }));
+        out.push(CC(`prop:eyes:${blink}`, (p) => T.prop(p, 'glowEyes', { blink }), [0.0, 5.0, -0.55], 1.05, { tint: '#ffffff', alpha, order: 5 }));
       }
       break;
     }
