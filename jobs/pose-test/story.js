@@ -12,7 +12,7 @@ export const LIGHTS = {
     skyTop: '#7a74b8', skyHor: '#ffc27e', sat: 1.15, gain: '#fff0e0', waterDeep: '#3d5a86', waterShal: '#d99a6e', glint: '#ffe2a8', vig: 0.28, shadowExt: 12 },
 };
 export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
-export const camAt = () => ({ pos: [X0 + 2.25, 1.5, 7.2], look: [X0 + 2.25, 1.35, 1.0], fov: 42, roll: 0, flash: 0 });
+export const camAt = () => ({ pos: [X0 + 2.25, 1.5, 6.2], look: [X0 + 2.25, 1.35, 1.0], fov: 42, roll: 0, flash: 0 });
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const dofAt = (f) => ({ focus: dist(camAt(f).pos, [X0 + 3.5, 1.4, 0.5]), cinf: 0 });
 export const worldAt = (f) => ({ place: 'out', ceil: 0 });
@@ -29,12 +29,12 @@ const ride = (f, T) => (p) => {
   });
 };
 const sip = (f, T) => (p) => {
-  const t = f - 60, k = q(Math.max(0, Math.min(1, (t - 15) / 18)), 2), hand = [430 - 95 * k, 735 - 150 * k];
+  const t = f - 60, k = q(Math.max(0, Math.min(1, (t - 15) / 18)), 2), hand = [430 - 110 * k, 735 - 272 * k];
   const cup = (p2, x, y) => { p2.rot = null; inCard(p2, x - 0.32 * 300, y - 0.32 * 560, 0.32, () => T.prop(p2, 'milkTea')); };
   T.romanFront(p, 'jun', { modern: true, expr: k < 1 ? 'e_thinking' : 'e_happy', headTilt: q(6 * k, 1), handR: hand, hold: cup });
 };
 export const actorsAt = (f, T) => {
-  if (f < 60) return [{ key: 'r' + f, draw: ride(f, T), x: X - 0.7 + 1.4 * f / 59, y: DECK, z: 1.0, order: 4 }, label('RIDING')];
+  if (f < 60) return [{ key: 'r' + f, draw: ride(f, T), x: X - 0.45 + 0.9 * f / 59, y: DECK, z: 1.0, order: 4 }, label('RIDING')];
   if (f < 120) return [{ key: 's' + f, draw: sip(f, T), x: X, y: DECK, z: 1.0, order: 4 }, label('HOLDING')];
   const step = q(((f - 120) / 24) % 1, 3);
   return [{ key: 't' + f, draw: (p) => T.tikbalangCard(p, { mode: 'polite', facing: -1, step, bob: q(0.4 * Math.abs(Math.sin(2 * Math.PI * step)), 2) }), x: X + 0.8 - 1.6 * (f - 120) / 59, y: DECK, z: 1.0, s: 1.1, order: 4 }, label('WALKING')];
