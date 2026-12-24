@@ -15,32 +15,34 @@ window.renderFrame = (f) => {
   g.fillStyle = '#bfe3f2'; g.fillRect(0, 0, 1080, 1920);
   g.fillStyle = '#e8d5ae'; g.fillRect(0, 1050, 1080, 870);
   const a = alive(f, 3), F = T.OUTFITS.femaleBase, B = T.OUTFITS.maleBase;
-  if (f < 80) { // toward and away
+  if (f < 100) { // walk toward and away
     label('WALK');
-    const u = E(f, 4, 72), moving = f > 4 && f < 72, step = moving ? ((f / 22) % 1) || 0.001 : 0;
-    const hop = moving ? Math.abs(Math.sin(2 * Math.PI * f / 22)) : 0;
-    const one = (O, x, y, s, extra) => { shadow(x, y, s); card(O, x, y - 12 * s * hop, s, { step, tilt: moving ? 1.6 * Math.sin(2 * Math.PI * f / 22) : 0, expr: 'smile', blink: a.blink, ...extra }); };
-    const m = [lerp(700, 800, u), lerp(1460, 1130, u), lerp(1.05, 0.55, u)], w = [lerp(470, 330, u), lerp(1130, 1460, u), lerp(0.55, 1.05, u)];
+    const u = E(f, 6, 92), going = E(f, 4, 12) * (1 - E(f, 88, 96)), ph = going > 0.05 ? (f - 4) / 26 : null;
+    const step = ph == null ? 0 : Math.abs(Math.sin(2 * Math.PI * ph));
+    const one = (O, x, y, s, extra) => { shadow(x, y, s); card(O, x + (ph == null ? 0 : 9 * s * Math.sin(2 * Math.PI * ph) * going), y, s, { fwalk: ph, bob: 0.045 * step * going, tilt: ph == null ? 0 : 2 * Math.sin(2 * Math.PI * ph) * going, expr: 'smile', blink: a.blink, ...extra }); };
+    const m = [lerp(720, 790, u), lerp(1460, 1130, u), lerp(1.05, 0.55, u)], w = [lerp(380, 360, u), lerp(1130, 1460, u), lerp(0.55, 1.05, u)];
     const draw = [() => one(B, ...m, { seed: 5, back: true }), () => one(F, ...w, { seed: 3 })];
     if (m[1] > w[1]) draw.reverse();
     draw.forEach((d) => d());
-  } else if (f < 160) { // sit
+  } else if (f < 190) { // sit: glance at the chair, small rise, drop, bounce
     label('SIT');
-    const t = f - 80, look = E(t, 8, 18) * (1 - E(t, 20, 28)), down = E(t, 30, 52);
-    const dip = t < 30 ? 0 : t < 52 ? -0.6 * down : -0.6 + 0.05 * Math.exp(-(t - 52) / 6) * Math.sin((t - 52) * 0.7);
-    rect(350, 960, 40, 380, '#a8703f'); rect(690, 960, 40, 380, '#a8703f'); rect(350, 980, 380, 70, '#c08a52'); rect(405, 1150, 270, 250, '#a8703f'); rect(390, 1330, 300, 42, '#c08a52'); rect(410, 1372, 28, 108, '#a8703f'); rect(642, 1372, 28, 108, '#a8703f');
+    const t = f - 100, glance = E(t, 8, 16) * (1 - E(t, 24, 32)), ready = E(t, 28, 36) * (1 - E(t, 36, 42)), down = M.easeIn(ramp(t, 36, 52));
+    const land = t > 52 ? Math.exp(-(t - 52) / 7) * Math.sin((t - 52) * 0.6) : 0;
+    rect(380, 960, 34, 520, '#a8703f'); rect(666, 960, 34, 520, '#a8703f'); rect(380, 990, 320, 70, '#c08a52'); rect(370, 1285, 340, 46, '#c08a52');
     shadow(540, 1480, 1.1);
-    card(F, 540, 1480, 1.12, { seed: 3, expr: t > 56 ? 'e_happy' : 'smile', blink: a.blink, bob: dip, sit: down, look: 0.6 * look, headTilt: 5 * Math.sin(Math.PI * down) });
-  } else { // pick up
-    label('PICK UP');
-    const t = f - 160, see = E(t, 6, 14), down = E(t, 18, 34) * (1 - E(t, 44, 62)), lift = E(t, 44, 62);
-    const bob = -0.6 * down, floor = [300, 940], chest = [300, 700];
-    const hold = t < 44 ? null : [300, lerp(floor[1], chest[1], lift)];
-    const reach = t >= 18 && t < 44 ? [300, lerp(820, floor[1], E(t, 18, 34))] : hold;
-    shadow(540, 1480, 1.1);
-    card(B, 540, 1480, 1.12, { seed: 5, expr: t > 62 ? 'e_happy' : 'smile', blink: a.blink, bob, sit: down, headTilt: 9 * down + 4 * see * (1 - E(t, 18, 30)), ...(reach ? { hands: reach } : {}) });
-    const by = hold ? hold[1] : floor[1];
-    rect(540 - 70 * 1.12, 1480 + (by - 40 - 975) * 1.12, 140 * 1.12, 80 * 1.12, '#d9a05b');
+    card(F, 540, 1480, 1.12, { seed: 3, expr: t > 58 ? 'e_happy' : 'smile', blink: t > 40 && t < 54 ? 1 : a.blink, look: 0.9 * glance, headTilt: 9 * glance + 4 * Math.sin(Math.PI * down) - 5 * land, bob: 0.05 * ready - 0.55 * down - 0.05 * land, sit: down });
+  } else { // lie down: sit on the bed edge, swing up, head hits the pillow, sleep
+    label('LIE DOWN');
+    const t = f - 190, k = E(t, 24, 56), sit = 1 - E(t, 22, 34), land = t > 56 ? Math.exp(-(t - 56) / 6) * Math.sin((t - 56) * 0.8) : 0;
+    rect(110, 1000, 60, 480, '#8a5a34'); rect(150, 1300, 820, 110, '#f3f0ea'); rect(150, 1400, 820, 40, '#8a5a34'); rect(920, 1250, 50, 230, '#8a5a34');
+    g.save(); g.translate(200, 1265); g.rotate(-0.15); rect(-80, -40 + 8 * land, 190, 80, '#ffffff'); g.restore();
+    const o = document.createElement('canvas'); o.width = 1000; o.height = 1100; const q = o.getContext('2d'); q.translate(200, 50);
+    T.romanFront(new T.Pen(q), F, { seed: 3, expr: t > 30 && t < 62 ? 'e_happy' : 'smile', blink: t > 68 ? 1 : a.blink, sit, bob: -0.55 * sit, headTilt: t > 68 ? 4 : 0 });
+    const s = 0.98, px = 540, py = lerp(1100, 1225, k) - 70 * Math.sin(Math.PI * k) - 12 * land;
+    g.save(); g.translate(px, py); g.rotate(-Math.PI / 2 * k); g.drawImage(o, -500 * s, -620 * s, 1000 * s, 1100 * s); g.restore();
+    const cover = M.back(ramp(t, 60, 76));
+    if (cover > 0) rect(960 - 560 * cover, 1165 - 4 * Math.sin(t * 0.12), 560 * cover, 215, '#7fb6d9');
+    if (t > 74) for (let i = 0; i < 3; i++) { const z = ((t - 74) / 30 + i / 3) % 1; g.fillStyle = `rgba(36,26,38,${1 - z})`; g.font = `bold ${40 + 40 * z}px Arial`; g.fillText('Z', 260 + 120 * z, 1050 - 230 * z); }
   }
 };
 window.ready = true;

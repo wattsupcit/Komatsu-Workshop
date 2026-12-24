@@ -226,15 +226,18 @@ export const romanFront = (p, key, opts = {}) => {
     const up = Math.max(0, Math.sin(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0)))) * 30 * (step ? 1 : 0);
     const ft = walking ? footAt(side) : null, hx = cx + side * 16 * u;
     const fx = cx + side * (ft ? 22 - 8 * amt : 22) * u + (ft ? dir * ft.x * 60 * amt : 0), fy = sole - 4 * u - (ft ? ft.lift * 30 * amt : up);
-    const knee = ft ? dir * (6 + 24 * ft.lift) * amt : side * (2 + 30 * (opts.sit || 0)) * u;
+    const S = opts.sit || 0, fw = opts.fwalk != null, fl = fw ? Math.max(0, Math.sin(2 * Math.PI * (opts.fwalk + (side > 0 ? 0.5 : 0)))) : 0;
+    const knee = ft ? dir * (6 + 24 * ft.lift) * amt : side * (2 + 9 * fl) * u;
     const st = opts.seat && { ...opts.seat, foot: side < 0 && opts.seat.foot2 ? opts.seat.foot2 : opts.seat.foot }, so = side < 0 ? -14 : 0;
     const legPts = st ? curve([hx, hipY], [st.knee[0] + so, st.knee[1]], [st.foot[0] + so, st.foot[1]]) : curve([hx, hipY], [(hx + fx) / 2 + knee, (hipY + fy) / 2], [fx, fy]);
+    const lapY = hipY + 40, shin = fw ? curve([hx, hipY], [(hx + fx) / 2 + side * 14 * u * fl, (hipY + fy) / 2 - 20 * fl], [fx, fy - 62 * fl]) : S > 0.5 ? curve([cx + side * 24 * u, lapY], [cx + side * 24 * u, (lapY + sole) / 2], [cx + side * 24 * u, sole - 4 * u]) : null;
+    if (shin) legPts.splice(0, legPts.length, ...shin);
     if (modern) p.stroke(legPts, 9.2 * u + 3, INK);
     p.stroke(legPts, modern ? 9.2 * u : 5.8 * u, legCol);
     const sandal = modern ? (O.shoes ?? "#1c1a1a") : O.helmet ? LEATHER : "#5a3b2a", sw = modern ? 10.5 * u : 7.5 * u, sl = modern ? 15 : 13;
-    const toe = st ? 1 : walking && amt > 0.3 ? dir : side, ex0 = st ? st.foot[0] + so : fx, ey0 = st ? st.foot[1] : fy;
+    const toe = st ? 1 : walking && amt > 0.3 ? dir : side, ex0 = st ? st.foot[0] + so : S > 0.5 ? cx + side * 24 * u : fx, ey0 = st ? st.foot[1] : S > 0.5 ? sole - 4 * u : fy - 62 * fl;
     p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw + 3, INK);
-    p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw, sandal);
+    p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw * (1 + 0.3 * fl), sandal);
     if (O.helmet) for (let k = 1; k <= 3; k++) p.stroke([[fx - 4 * u, fy - k * 0.07 * HH], [fx + 4 * u, fy - k * 0.07 * HH - 2 * u]], 2 * u, LEATHER);
   }
   // ---- upper body ----
@@ -263,6 +266,8 @@ export const romanFront = (p, key, opts = {}) => {
       case "cheek": return { pts: [s, [X(16), s[1] + 0.05 * HH], [cx + side * (H.a + 2 * u), hc + 0.25 * H.b]], front: false };
       case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], front: false, thumb: true };
       default: { // hanging arms swing against the legs while walking
+        if (opts.fwalk != null) { const q = Math.sin(2 * Math.PI * opts.fwalk) * side; return { pts: [s, [X(12), s[1] + 0.46 * HH - 14 * q], [X(8) - side * 34 * Math.max(0, q), chin + 1.02 * HH - 52 * Math.max(0, q) + 8 * Math.max(0, -q)]], front: q > 0 }; }
+        if ((opts.sit || 0) > 0.5) return { pts: [s, [X(16), s[1] + 0.45 * HH], [cx + side * 26 * u, hipY + 26]], front: true };
         const sw = walking ? dir * footAt(-side).x * 26 * amt : 0;
         return { pts: [s, [X(4) + sw * 0.4, s[1] + 0.48 * HH], [X(3) + sw, chin + 1.04 * HH - Math.abs(sw) * 0.25]], front: false };
       }
@@ -330,9 +335,13 @@ export const romanFront = (p, key, opts = {}) => {
   });
   p.inkRing(tp, ow, thick);
   if (dress) {
-    const D = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0, rot: 0, noise: 0.006, seed: seed + 9 };
-    const dp = blobPts(cx, sole - 0.35 * HH - D.b, D);
+    const D = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH + (hipY + 50 - (sole - 0.35 * HH)) * (opts.sit || 0)) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0, rot: 0, noise: 0.006, seed: seed + 9 };
+    const dp = blobPts(cx, chin - 0.2 * HH + D.b, D);
     p.gradFill(dp, O.dress, mul(O.dress, SH_CLOTH), light); p.inkRing(dp, ow, thick);
+  }
+  if ((opts.sit || 0) > 0.5) { // lap: thighs coming toward the viewer
+    const col = dress ? O.dress : legCol;
+    for (const k of dress ? [0] : [-1, 1]) p.ell(cx + k * 24 * u, hipY + 40, (dress ? 46 : 19) * u, 34, col, ow);
   }
   if (O.cape && modern) { // barber cape wrapped over the shoulders and lap, like a real salon cape
     const cp = [[tcx - 0.3 * T.a, chin - 0.02 * HH], [tcx + 0.3 * T.a, chin - 0.02 * HH], [tcx + 1.02 * T.a, chin + 0.2 * HH], [tcx + 1.3 * T.a, torsoBot + 0.5 * HH], [tcx, torsoBot + 0.58 * HH], [tcx - 1.3 * T.a, torsoBot + 0.5 * HH], [tcx - 1.02 * T.a, chin + 0.2 * HH]];
