@@ -21,9 +21,9 @@ export const SHOTS = [
   S_('hook', 0, 74, 'day', F(0.15, 0, 1.55, 2.95, 0.75, { fov: 32 }), F(0.15, 0, 1.45, 3.0, 0.9, { fov: 32 })),
   S_('plaza', 75, 179, 'day', F(0, -1, 0, 6.0, 3.3, { fov: 44, lift: 1.6, yaw: 16 }), F(0, -1, 0, 5.4, 2.9, { fov: 42, lift: 0.8, yaw: 0 })),
   S_('chill', 180, 269, 'day', F(0, -0.6, 0, 3.3, 1.3, { yaw: -8 }), F(0, -0.6, 0.1, 3.2, 1.1, { yaw: 6 })),
-  S_('sampay', 270, 374, 'smoke', F(3.9, -0.5, 0, 2.6, 1.5, { yaw: -10, lift: 0.4 }), F(4.2, -0.5, 0, 2.5, 1.35, { yaw: 0, lift: 0.3 })),
+  S_('sampay', 270, 374, 'smoke', F(3.6, -0.5, 0, 2.6, 1.55, { yaw: -10, lift: 0.4 }), F(3.8, -0.5, 0, 2.5, 1.45, { yaw: 0, lift: 0.3 })),
   S_('pandesal', 375, 464, 'smoke', F(-2.2, 0.4, 0.05, 2.15, 0.8, { yaw: 8 })),
-  S_('sugod', 465, 569, 'smoke', F(0, 0.6, 0, 2.6, 1.55, { lift: 0.6, yaw: -6 }), F(0, 0.5, 0, 2.5, 1.35, { lift: 0.4, yaw: 4 })),
+  S_('sugod', 465, 569, 'smoke', F(0, 0.6, 0, 2.6, 1.85, { lift: 0.6, yaw: -6 }), F(0, 0.5, 0, 2.5, 1.75, { lift: 0.4, yaw: 4 })),
   S_('alis', 570, 689, 'golden', F(0.3, 0, 0, 3.3, 1.4), F(1.6, 0, 0, 3.6, 2.1, { lift: 0.6 })),
   S_('fiesta', 690, 809, 'fiesta', F(0, 0, 0, 3.6, 2.2, { lift: 0.8, yaw: -10, fov: 42 }), F(0, 0.3, 0, 3.2, 1.8, { lift: 0.4, yaw: 8, fov: 40 })),
   S_('lanta', 810, 884, 'day', F(0, -2.4, 0, 6.4, 3.4, { fov: 44, lift: 0.9 }), F(0, -2.4, 0, 6.2, 3.0, { fov: 44, lift: 0.6 })),
@@ -31,11 +31,11 @@ export const SHOTS = [
   S_('init', 975, 1079, 'hot', F(0, 1.2, 0, 2.15, 1.1, { lift: 0.5 }), F(0.1, 1.2, 0, 1.75, 0.9, { lift: 0.6 })),
   S_('hanap', 1080, 1139, 'hot', F(20, 0.6, 0, 2.5, 1.7, { lift: 0.5 })),
   S_('duyan', 1140, 1229, 'cool', F(40, 0, 0.1, 3.0, 1.7, { lift: 0.5, yaw: -8 }), F(40, 0, 0.45, 2.45, 1.0, { lift: 0.3, yaw: 2 })),
-  S_('sorry', 1230, 1334, 'cool', F(36.6, 0.8, 0, 2.75, 1.35, { yaw: 8 }), F(36.6, 0.8, 0, 2.6, 1.15, { yaw: -2 })),
+  S_('sorry', 1230, 1334, 'cool', F(36.6, 0.8, 0, 2.75, 1.6, { yaw: 8 }), F(36.6, 0.8, 0, 2.6, 1.5, { yaw: -2 })),
   S_('ngiti', 1335, 1404, 'cool', F(40, 0, 1.3, 2.95, 0.8, { fov: 32 })),
-  S_('palakpak', 1405, 1484, 'day', F(0, 0.4, 0, 3.1, 1.9, { lift: 0.6, yaw: -8 }), F(0, 0.4, 0, 2.9, 1.65, { lift: 0.4, yaw: 8 })),
+  S_('palakpak', 1405, 1484, 'day', F(0, 0.4, 0, 3.1, 1.95, { lift: 0.6, yaw: -8 }), F(0, 0.4, 0, 2.9, 1.82, { lift: 0.4, yaw: 8 })),
   S_('kontrata', 1485, 1599, 'day', F(0, 0.8, 0.2, 2.9, 1.1, { fov: 34 }), F(0, 0.8, 0.45, 2.55, 0.8, { fov: 34 })),
-  S_('gulat', 1600, 1709, 'dusk', F(0, 0.6, 0, 3.0, 1.7, { lift: 0.5 }), F(0, 0.8, 0.1, 2.9, 1.45, { lift: 0.3 })),
+  S_('gulat', 1600, 1709, 'dusk', F(0, 0.6, 0, 3.0, 2.0, { lift: 0.5 }), F(0, 0.8, 0.1, 2.9, 1.9, { lift: 0.3 })),
 ];
 export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SHOTS.length - 1];
 const KICKS = [{ f: 330, a: 0.01 }, { f: 480, a: 0.015 }, { f: 1030, a: 0.008 }, { f: 1515, a: 0.012 }, { f: 1606, a: 0.022 }];
@@ -114,7 +114,7 @@ export const actorsAt = (f, T) => {
     case 'lanta': add('kap', L('kap', { expr: f < 850 ? 'e_happy' : 'e_surprised', L: f < 850 ? 'hip' : 'cheek', R: f < 850 ? 'hip' : 'cheek' }), -1.3, 0); add('liza', L('liza', { expr: f < 845 ? 'e_thinking' : 'e_scared', R: 'cheek' }), 1.4, 0.2); break;
     case 'dilig': add('berting', L('berting', { expr: 'e_happy', item: CAN, handR: [455, 610 + 14 * Math.sin(f * 0.1)], L: 'hip', headTilt: 6, noCigar: true }), -1.35, -0.6, { s: 1.35, tint: '#c8d4ff' }); break;
     case 'init': add('kap', L('kap', { expr: f < 1030 ? 'e_sad' : 'e_surprised', L: 'hang', R: f < 1030 ? 'cheek' : 'hang', headTilt: f < 1030 ? 9 : 0, look: f >= 1030 ? 0.6 : 0 }), -0.4, 0.9); break;
-    case 'hanap': gang((w, i) => ({ expr: 'e_sad', headTilt: 10, gait: f / 34 + i * 0.3, dir: 1, amt: 0.8, L: 'hang', R: i % 2 ? 'cheek' : 'hang' }), [0, 1, 2, 3].map((i) => [18.4 + i * 0.95 + (f - 1080) * 0.008, 0.5 + (i % 2) * 0.4])); break;
+    case 'hanap': gang((w, i) => ({ expr: 'e_sad', headTilt: 10, gait: f / 34 + i * 0.3, dir: 1, amt: 0.8, L: 'hang', R: i % 2 ? 'cheek' : 'hang' }), [0, 1, 2, 3].map((i) => [18.75 + i * 0.7 + (f - 1080) * 0.006, 0.5 + (i % 2) * 0.4])); break;
     case 'duyan': add('berting', L('berting', { expr: 'e_happy', item: MILKTEA, handR: [405, 560 - 40 * smooth(ramp(f, 1180, 1200))], L: 'belly', headTilt: -6 + 2 * Math.sin(f * 0.08), noCigar: f > 1180 }), 40.95, -0.05, { s: 1.25, y: 0.85, roll: 1.08 + 0.03 * Math.sin(f * 0.07), shadow: false, blob: false }); break;
     case 'sorry': gang((w, i) => w === 'kap' ? { expr: 'e_crying', L: 'cheek', R: 'cheek', headTilt: 8, bob: 0.012 * Math.abs(Math.sin(f * 0.6)) } : { expr: w === 'junjun' ? 'e_crying' : 'e_sad', L: 'belly', R: 'belly', headTilt: 7 + (i % 3) }, [[35.5, 0.2], [36.55, 1.1], [37.75, 0.4], [37.2, -0.2]]); break;
     case 'ngiti': add('berting', L('berting', { expr: f < 1362 ? 'e_thinking' : 'e_happy', L: 'cross', R: 'cheek', look: f < 1362 ? 0.6 : 0, headTilt: f < 1362 ? -4 : 6 }), 40, 0, { s: 1.45 }); break;
@@ -125,7 +125,7 @@ export const actorsAt = (f, T) => {
       add('kap', L('kap', { expr: 'e_surprised', L: 'cheek', R: 'cheek', bob: s.bob }), -0.75, 0.9);
       add('nena', L('nena', { expr: f < 1650 ? 'e_surprised' : 'e_crying', L: 'cheek', R: 'cheek', bob: s.bob }), -1.55, 0.3);
       add('junjun', L('junjun', { expr: 'e_scared', L: 'cheek', R: 'cheek', bob: s.bob }), 0.8, 0.8);
-      add('liza', L('liza', { expr: 'e_surprised', L: 'hang', R: 'hang', blink: faint }), 1.55, 0.4, { roll: -1.45 * faint }); break; }
+      add('liza', L('liza', { expr: f < 1645 ? 'e_surprised' : 'e_crying', L: 'cheek', R: 'cheek', headTilt: 9 * faint, bob: s.bob }), 1.55, 0.4); break; }
   }
   return out;
 };
@@ -173,7 +173,7 @@ export const fxAt = (f, T) => {
     case 'init': { fx('sw', drop, -0.25, 1.55 - ((f % 24) / 24) * 0.35, 1.0, 0.1); const hx = 0.45; fx('hen0', (p) => chicken(p, 0), hx, 0.45 + (f > 1015 && f < 1030 ? 0.1 * Math.sin((f - 1015) / 15 * Math.PI) : 0), 1.2, 0.6);
       if (f >= 1022) { const t = smooth(ramp(f, 1022, 1036)); fx('egg' + (f >= 1045 ? 1 : 0), (p) => egg(p, f >= 1045), hx - 0.32, lerp(0.42, 0.16, t), 1.45, 0.3); }
       if (f >= 1040) { const k = Math.floor(f / 4) % 6; fx('stm' + k, (p) => steam(p, k), hx - 0.32, 0.55, 1.46, 0.42); } break; }
-    case 'hanap': { bub('b4', (p) => { word(p, '?', '#e0302c', 260); }, 20.4 + (f - 1080) * 0.008, 2.3, 0.9, 0.7, 1090); for (let i = 0; i < 4; i++) fx('sw2', drop, 18.5 + i * 0.95 + (f - 1080) * 0.008, 1.7 - ((f + i * 7) % 24) / 70, 1.0, 0.09); break; }
+    case 'hanap': { bub('b4', (p) => { word(p, '?', '#e0302c', 260); }, 20.4 + (f - 1080) * 0.008, 2.3, 0.9, 0.7, 1090); for (let i = 0; i < 4; i++) fx('sw2', drop, 18.85 + i * 0.7 + (f - 1080) * 0.006, 1.7 - ((f + i * 7) % 24) / 70, 1.0, 0.09); break; }
     case 'duyan': if (f >= 1190) fx('ahh', (p) => word(p, '♪', '#ffffff', 260), 41.0, 2.3 + 0.1 * Math.sin(f * 0.12), 0.2, 0.45); break;
     case 'sorry': { bub('b5', (p) => { treeIcon(p, 255, 480, 1.1); heart(p, 395, 465, 60); }, 36.55, 2.3, 1.2, 0.85, 1250); break; }
     case 'ngiti': if (f >= 1365) { bub('b6', (p) => word(p, '✓', '#2f9a3c', 300), 40.65, 2.65, 0.4, 0.55, 1365); } break;
