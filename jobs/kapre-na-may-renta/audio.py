@@ -98,7 +98,7 @@ s(bell(84), 1365, 0.4); s(bell(91), 1369, 0.3)
 for k in range(18): s(filt(noise(0.05),900,4000)*np.exp(-T(0.05)*60), 1410+k*4, 0.45)   # claps
 s(whoosh(0.5), 1513, 0.45); s(thunk(80,0.35), 1531, 0.7); s(bell(96), 1560, 0.3)        # contract, cha
 s(bell(100), 1565, 0.3)                                                                  # ching
-s(thunk(55,0.6), 1606, 0.8); s(blip(900,1400,0.15), 1604, 0.3); s(thunk(70,0.3), 1660, 0.8)  # shock, faint
+s(thunk(55,0.6), 1606, 0.8); s(blip(900,1400,0.15), 1604, 0.3); s(blip(520,260,0.35), 1648, 0.25)  # shock, sniffle
 s(whoosh(0.9), 1670, 0.45)
 
 music /= max(1e-9, np.abs(music).max()); sfx /= max(1e-9, np.abs(sfx).max())
