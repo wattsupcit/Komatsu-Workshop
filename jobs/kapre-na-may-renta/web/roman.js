@@ -59,7 +59,7 @@ export const OUTFITS = {
   // gender bases (owner approved 2026-12-24): copy one, then change hair, clothes and colours per story
   femaleBase: { tunic: "#e0527f", dress: "#e0527f", skin: "#e2b58a", hair: "#3a2418", style: "bob", build: 0.82, modern: true, pants: "#e2b58a", shoes: "#8a2f4a" },
   maleBase: { tunic: "#2f6fb0", skin: "#e2b58a", hair: "#1d1716", build: 1.14, modern: true, pants: "#34404d", shoes: "#1a1717" },
-  berting: { tunic: "#4f7a3a", skin: "#8a5f42", hair: "#1c130d", style: "curly", beard: "#2a1c14", beardLine: "#5a4030", cigar: true, stout: true, build: 1.22, modern: true, pants: "#8a6a3c", shoes: "#8a5f42", brow: "bushy", nose: "round" },
+  berting: { tunic: "#4f7a3a", skin: "#8a5f42", hair: "#1c130d", style: "curly", beard: "#2a1c14", beardLine: "#5a4030", cigar: true, stout: true, build: 1.22, modern: true, pants: "#3f6f9a", shoes: "#8a5f42", brow: "bushy", nose: "round" },
   nena: { tunic: "#eaa52f", dress: "#eaa52f", apron: "#fbf6ea", skin: "#d7a070", hair: "#4a2a1a", style: "bun", build: 0.95, modern: true, pants: "#d7a070", shoes: "#7a2a3f", lashes: true, brow: "thin", blush: true, nose: "button" },
   kap: { tunic: "#efe4c4", skin: "#c98f62", bald: "#3a3230", moustache: "#2a2220", stout: true, modern: true, pants: "#2c2f3d", shoes: "#14110f", brow: "thick", nose: "round" },
   junjun: { tunic: "#c8423b", skin: "#b87d54", hair: "#15100e", build: 0.9, modern: true, pants: "#2f4f7a", shoes: "#f2f2f2", brow: "norm", nose: "dot", freckles: true },
