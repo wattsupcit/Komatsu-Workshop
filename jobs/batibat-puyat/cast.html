@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><canvas id="c" width="1080" height="1600"></canvas>
+<script type="module">
+import * as T from './toon.js';
+const c = document.getElementById('c'), x = c.getContext('2d');
+const bg = x.createLinearGradient(0, 0, 0, 1600); bg.addColorStop(0, '#34407a'); bg.addColorStop(1, '#8f7fb8'); x.fillStyle = bg; x.fillRect(0, 0, 1080, 1600);
+const phone = { grip: [300, 620], s: 0.42, draw: (p) => { p.ell(300, 540, 150, 190, 'rgba(160,220,255,0.28)', 0); p.poly([[235, 420], [365, 420], [365, 660], [235, 660]], '#23252e', 16); p.poly([[252, 445], [348, 445], [348, 625], [252, 625]], '#a8e4ff', 6); } };
+const card = (key, o) => { const k = document.createElement('canvas'); k.width = 2000; k.height = 2000; const g = k.getContext('2d'); g.setTransform(2, 0, 0, 2, 400, 0); T.romanFront(new T.Pen(g), key, o);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; const a = g.createLinearGradient(700, 0, 1360, 0); a.addColorStop(0, 'rgba(255,190,100,.25)'); a.addColorStop(.5, 'rgba(255,205,140,0)'); a.addColorStop(1, 'rgba(35,15,90,.35)'); g.fillStyle = a; g.fillRect(0, 0, 2000, 2000); return k; };
+const put = (k, cx, ground, sc) => x.drawImage(k, cx - 500 * sc, ground - 975 * sc, 1000 * sc, 1000 * sc);
+const label = (t, px, py, s = 34) => { x.font = `900 ${s}px Arial`; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#241726'; x.strokeText(t, px, py); x.fillStyle = '#fff'; x.fillText(t, px, py); };
+label('KIKO', 540, 60, 52);
+const K = [[{ expr: 'e_thinking', item: phone, handR: [345, 545] }, 'scroll'], [{ expr: 'e_happy', item: phone, handR: [345, 545], headTilt: 7 }, 'video lang'], [{ expr: 'e_surprised', L: 'cheek', R: 'cheek' }, 'gulat']];
+K.forEach(([o, t], i) => { put(card(i === 2 ? 'kikoWide' : 'kiko', { seed: 3, ...o }), 190 + i * 350, 640, 0.66); label(t, 190 + i * 350, 690); });
+label('BATIBAT', 540, 758, 52);
+const B = [[{ expr: 'e_angry', L: 'hip', R: 'hip' }, 'galit'], [{ expr: 'e_crying', L: 'cheek', R: 'cheek', headTilt: 7 }, 'K-drama iyak'], [{ expr: 'snore', headTilt: 13 }, 'tulog']];
+B.forEach(([o, t], i) => { put(card('batibat', { seed: 4, ...o }), 185 + i * 355, 1515, 0.74); label(t, 185 + i * 355, 1575); });
+window.done = true;
+</script>
