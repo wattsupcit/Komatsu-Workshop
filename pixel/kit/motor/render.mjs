@@ -18,7 +18,7 @@ const DRAFTS = path.resolve(HIER, "..", "drafts");
 const OUD = { "--from": "--van", "--to": "--tot", "--bare": "--kaal", "--safe": "--veilig", "--test": "--proef" };
 const arg = (naam, std) => { let i = process.argv.indexOf(naam); if (i < 0 && OUD[naam]) i = process.argv.indexOf(OUD[naam]); return i > 0 ? process.argv[i + 1] : std; };
 const vlag = (naam) => process.argv.includes(naam) || (OUD[naam] ? process.argv.includes(OUD[naam]) : false);
-const { FPS, DUUR } = await import(new URL("./draaiboek.js", import.meta.url));
+const FPS = 30, DUUR = 25;
 const KLEUR = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
   "-x264-params", "colorprim=bt709:transfer=bt709:colormatrix=bt709"];
 const NAAR_YUV = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709";
