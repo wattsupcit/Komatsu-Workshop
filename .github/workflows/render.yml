@@ -109,4 +109,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ inputs.job }}-${{ github.run_number }}"
-          gh release create "$TAG" out/* --title "$TAG" --notes "Rendered by run ${{ github.run_id }}" 
+          gh release create "$TAG" out/*.mp4 out/*.jpg --title "$TAG" --notes "Rendered by run ${{ github.run_id }}" 
