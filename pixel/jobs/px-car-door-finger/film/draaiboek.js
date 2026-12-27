@@ -6,35 +6,37 @@
 // Times are seconds of film time. st = story time that the scene receives.
 
 export const FPS = 30;
-export const DUUR = 25;
+export const DUUR = 35;
 export const SCHERM = { b: 360, h: 640, schaal: 3 };
 
 // Each shot: scene, film time from/to, story time st (linear from st[0] to st[1]),
 // camera keys {t (film time), x, y (centre of the frame in wp), zoom}, and optionally an effect.
 // meng (blend) = seconds in which this shot flows smoothly out of the previous one (which keeps running for a moment).
-const IN = [{ t: 2.7, x: 370, y: 290, zoom: 2.8 }, { t: 3.1, x: 370, y: 290, zoom: 2.8 }, { t: 3.6, x: 330, y: 300, zoom: 1.2 }];
+const IN = [{ t: 5.2, x: 350, y: 330, zoom: 1.5 }, { t: 6.0, x: 350, y: 320, zoom: 1.45 }];
 export const SHOTS = [
-  { naam: "swing", scene: "hand", van: 0, tot: 0.8, st: [0, 0.8], camera: [{ t: 0, x: 262, y: 384, zoom: 1.12 }, { t: 0.8, x: 250, y: 384, zoom: 1.5, ease: "in" }] },
-  { naam: "freeze", scene: "hand", van: 0.8, tot: 1.1, st: [0.82, 0.83], schok: [{ t: 0.8, kracht: 7, duur: 0.3 }], flits: [{ t: 0.8, duur: 0.1, sterkte: 0.7 }],
-    camera: [{ t: 0.8, x: 250, y: 384, zoom: 1.9 }, { t: 1.1, x: 250, y: 384, zoom: 2.0 }] },
-  { naam: "jerk", scene: "hand", van: 1.1, tot: 2.7, st: [0.9, 1.75], vaart: { van: 2.1, tot: 2.66 },
-    flits: [{ t: 1.5, duur: 0.2, sterkte: 0.18, kleur: "#ff2a44" }, { t: 1.82, duur: 0.2, sterkte: 0.14, kleur: "#ff2a44" }],
-    camera: [{ t: 1.1, x: 220, y: 392, zoom: 1.6 }, { t: 1.9, x: 204, y: 388, zoom: 2.2 }, { t: 2.65, x: 201, y: 378, zoom: 9, ease: "in" }] },
-  { naam: "flash", scene: "finger", van: 2.7, tot: 3.1, st: [9.0, 9.05], meng: 0.3, camera: IN },
-  { naam: "rewind", scene: "finger", van: 3.1, tot: 3.6, st: [9.05, 3.6], effect: "rewind", camera: IN },
-  { naam: "inside", scene: "finger", van: 3.6, tot: 21.0, st: [3.6, 21.0], vaart: { van: 20.5, tot: 20.98 },
-    schok: [{ t: 5.0, kracht: 4, duur: 0.3 }, { t: 6.9, kracht: 7, duur: 0.45 }, { t: 14.45, kracht: 5, duur: 0.35 }],
-    flits: [{ t: 6.9, duur: 0.14, sterkte: 0.5 }, { t: 8.3, duur: 0.25, sterkte: 0.16, kleur: "#ff2a44" }, { t: 9.5, duur: 0.25, sterkte: 0.14, kleur: "#ff2a44" }, { t: 10.65, duur: 0.25, sterkte: 0.12, kleur: "#ff2a44" }, { t: 14.45, duur: 0.2, sterkte: 0.4, kleur: "#ff2a44" }],
-    camera: [{ t: 3.6, x: 330, y: 300, zoom: 1.2 }, { t: 5.0, x: 350, y: 300, zoom: 1.35 }, { t: 6.0, x: 372, y: 300, zoom: 2.0 }, { t: 6.9, x: 385, y: 350, zoom: 2.5 }, { t: 8.2, x: 385, y: 350, zoom: 2.3 },
-      { t: 9.4, x: 340, y: 320, zoom: 1.5 }, { t: 11.5, x: 330, y: 310, zoom: 1.7 }, { t: 12.4, x: 320, y: 370, zoom: 1.5 }, { t: 13.8, x: 360, y: 340, zoom: 1.5 }, { t: 14.5, x: 420, y: 320, zoom: 1.9 },
-      { t: 15.6, x: 330, y: 300, zoom: 1.3 }, { t: 18.0, x: 320, y: 290, zoom: 1.25 }, { t: 20.4, x: 330, y: 310, zoom: 1.45 }, { t: 20.95, x: 390, y: 285, zoom: 3.0, ease: "in" }] },
-  { naam: "back", scene: "hand", van: 21.0, tot: 25.0, st: [100, 104], meng: 0.3,
-    camera: [{ t: 21.0, x: 253, y: 378, zoom: 7 }, { t: 21.3, x: 253, y: 378, zoom: 7 }, { t: 23.0, x: 262, y: 384, zoom: 1.12 }, { t: 25, x: 262, y: 384, zoom: 1.12 }] },
+  { naam: "swing", scene: "hand", van: 0, tot: 1.0, st: [0.1, 1.0], camera: [{ t: 0, x: 292, y: 392, zoom: 1.55 }, { t: 1.0, x: 282, y: 394, zoom: 1.95, ease: "in" }] },
+  { naam: "freeze", scene: "hand", van: 1.0, tot: 1.35, st: [1.03, 1.06], schok: [{ t: 1.0, kracht: 9, duur: 0.35 }], flits: [{ t: 1.0, duur: 0.1, sterkte: 0.75 }],
+    camera: [{ t: 1.0, x: 282, y: 394, zoom: 2.3 }, { t: 1.35, x: 282, y: 394, zoom: 2.4 }] },
+  { naam: "pinned", scene: "hand", van: 1.35, tot: 2.6, st: [1.1, 2.7],
+    flits: [{ t: 1.6, duur: 0.22, sterkte: 0.22, kleur: "#ff2a44" }, { t: 2.1, duur: 0.22, sterkte: 0.2, kleur: "#ff2a44" }], schok: [{ t: 1.6, kracht: 3, duur: 0.2 }, { t: 2.1, kracht: 3, duur: 0.2 }],
+    camera: [{ t: 1.35, x: 268, y: 394, zoom: 1.75 }, { t: 2.6, x: 274, y: 392, zoom: 2.0 }] },
+  { naam: "yank", scene: "hand", van: 2.6, tot: 4.5, st: [2.7, 4.6], schok: [{ t: 2.62, kracht: 8, duur: 0.35 }], flits: [{ t: 2.62, duur: 0.14, sterkte: 0.45, kleur: "#ff2a44" }],
+    camera: [{ t: 2.6, x: 258, y: 392, zoom: 1.6 }, { t: 3.0, x: 262, y: 380, zoom: 1.4 }, { t: 3.9, x: 260, y: 440, zoom: 1.28 }, { t: 4.5, x: 248, y: 410, zoom: 1.7 }] },
+  { naam: "dive", scene: "hand", van: 4.5, tot: 5.4, st: [4.6, 5.5], vaart: { van: 4.9, tot: 5.38 },
+    camera: [{ t: 4.5, x: 248, y: 410, zoom: 1.7 }, { t: 5.38, x: 228, y: 390, zoom: 8, ease: "in" }] },
+  { naam: "inside", scene: "finger", van: 5.4, tot: 30, st: [5.4, 30], meng: 0.4, vaart: { van: 29.5, tot: 29.98 },
+    schok: [{ t: 7.0, kracht: 6, duur: 0.35 }, { t: 8.6, kracht: 10, duur: 0.5 }, { t: 9.9, kracht: 4, duur: 0.25 }, { t: 10.6, kracht: 4, duur: 0.25 }, { t: 11.4, kracht: 5, duur: 0.25 }, { t: 12.4, kracht: 9, duur: 0.4 }],
+    flits: [{ t: 7.0, duur: 0.1, sterkte: 0.3 }, { t: 8.6, duur: 0.16, sterkte: 0.6 }, { t: 12.4, duur: 0.2, sterkte: 0.4, kleur: "#ff2a44" }, { t: 14.0, duur: 0.25, sterkte: 0.14, kleur: "#ff2a44" }, { t: 15.25, duur: 0.25, sterkte: 0.12, kleur: "#ff2a44" }],
+    camera: [{ t: 5.4, x: 350, y: 320, zoom: 1.45 }, { t: 7.0, x: 370, y: 310, zoom: 1.8 }, { t: 8.6, x: 395, y: 360, zoom: 2.5 }, { t: 9.6, x: 370, y: 340, zoom: 2.0 }, { t: 11.0, x: 340, y: 270, zoom: 1.6 },
+      { t: 12.4, x: 340, y: 240, zoom: 1.45 }, { t: 13.6, x: 350, y: 330, zoom: 1.7 }, { t: 15.5, x: 320, y: 300, zoom: 1.9 }, { t: 18.6, x: 330, y: 300, zoom: 2.1 }, { t: 20.4, x: 340, y: 315, zoom: 1.8 },
+      { t: 22.4, x: 370, y: 330, zoom: 1.75 }, { t: 24.4, x: 340, y: 310, zoom: 1.35 }, { t: 27, x: 320, y: 320, zoom: 1.4 }, { t: 29.4, x: 350, y: 310, zoom: 1.5 }, { t: 29.97, x: 400, y: 292, zoom: 4, ease: "in" }] },
+  { naam: "back", scene: "hand", van: 30, tot: 35, st: [100, 105], meng: 0.35,
+    camera: [{ t: 30, x: 296, y: 390, zoom: 6 }, { t: 30.35, x: 296, y: 390, zoom: 6 }, { t: 32, x: 278, y: 392, zoom: 1.6 }, { t: 35, x: 292, y: 392, zoom: 1.55 }] },
 ];
 export const KADERS = [
-  { shot: "jerk", van: 1.3, tot: 2.6, anker: "plek", maat: 24, dy: 0 },
-  { shot: "back", van: 21.6, tot: 23.6, anker: "plek", maat: 22, dy: 0 },
+  { shot: "dive", van: 4.55, tot: 5.3, anker: "plek", maat: 44, dy: 0 },
+  { shot: "back", van: 31.4, tot: 33.8, anker: "plek", maat: 46, dy: 0 },
 ];
 const P = { x: 22, y: 122 };
-export const TIJDBALK = [{"van":3,"tot":3.6,"icoon":"rew","tekst":"REWIND"},{"van":3.6,"tot":8.8,"icoon":"play","tekst":"SLOW-MO"},{"van":8.8,"tot":9.6,"icoon":"ff","tekst":"1 MIN","groot":true},{"van":9.6,"tot":10.6,"icoon":"ff","tekst":"10 MIN"},{"van":10.6,"tot":11.8,"icoon":"ff","tekst":"1 HR","groot":true},{"van":11.8,"tot":12.8,"icoon":"ff","tekst":"6 HR"},{"van":12.8,"tot":14,"icoon":"ff","tekst":"DAY 1","groot":true},{"van":14,"tot":15.2,"icoon":"ff","tekst":"DAY 3"},{"van":15.2,"tot":16.2,"icoon":"ff","tekst":"WEEK 1","groot":true},{"van":16.2,"tot":17.4,"icoon":"ff","tekst":"WEEK 3"},{"van":17.4,"tot":18.6,"icoon":"ff","tekst":"WEEK 6"},{"van":18.6,"tot":19.8,"icoon":"ff","tekst":"MONTH 3","groot":true},{"van":19.8,"tot":21,"icoon":"ff","tekst":"MONTH 5"},{"van":21,"tot":24.4,"icoon":"ff","tekst":"MONTH 6"}];
-export const LABELS = [{"van":4.95,"tot":6.75,"tekst":"CAR DOOR","onder":"CRUSHES THE TIP","anker":"deur"},{"van":7,"tot":8.8,"tekst":"BONE TIP","onder":"CRACKS","anker":"bot"},{"van":9.5,"tot":11.4,"tekst":"BLOOD","onder":"FILLS THE NAIL","anker":"bloed"},{"van":11.8,"tot":13.7,"tekst":"PAIN NERVES","onder":"THROB","anker":"zenuw"},{"van":16,"tot":18,"tekst":"OLD NAIL","onder":"COMES OFF","anker":"oud"},{"van":18.7,"tot":20.5,"tekst":"NEW NAIL","onder":"GROWS OUT","anker":"nieuw"},{"van":21.7,"tot":23.6,"tekst":"FULLY HEALED","anker":"plek"}].map((l) => ({ ...l, pos: P }));
+export const TIJDBALK = [{"van": 6, "tot": 13, "icoon": "play", "tekst": "SLOW-MO"}, {"van": 13, "tot": 15, "icoon": "ff", "tekst": "SEC", "groot": true}, {"van": 15, "tot": 19, "icoon": "ff", "tekst": "MIN", "groot": true}, {"van": 19, "tot": 20, "icoon": "ff", "tekst": "HOURS", "groot": true}, {"van": 20, "tot": 22.5, "icoon": "ff", "tekst": "DAYS", "groot": true}, {"van": 22.5, "tot": 26, "icoon": "ff", "tekst": "WEEKS", "groot": true}, {"van": 26, "tot": 30, "icoon": "ff", "tekst": "MONTHS", "groot": true}, {"van": 30, "tot": 34.4, "icoon": "ff", "tekst": "6 MONTHS", "groot": true}];
+export const LABELS = [{"van": 6.3, "tot": 8.1, "tekst": "NAIL", "anker": "nagel"}, {"van": 8.8, "tot": 10.3, "tekst": "BONE", "anker": "bot"}, {"van": 11, "tot": 12.6, "tekst": "NAIL BED", "anker": "bed"}, {"van": 13.2, "tot": 14.8, "tekst": "BLOOD", "anker": "bloed"}, {"van": 15.5, "tot": 16.9, "tekst": "PLATELETS", "anker": "plaatjes"}, {"van": 17.3, "tot": 18.9, "tekst": "FIBRIN", "anker": "fibrin"}, {"van": 20.3, "tot": 22.3, "tekst": "WHITE CELLS", "anker": "wit"}, {"van": 22.9, "tot": 24.3, "tekst": "SCAB", "anker": "korst"}, {"van": 26.6, "tot": 29.2, "tekst": "NEW NAIL", "anker": "nieuw"}, {"van": 31.6, "tot": 33.8, "tekst": "HEALED", "anker": "plek"}].map((l) => ({ ...l, pos: P }));
