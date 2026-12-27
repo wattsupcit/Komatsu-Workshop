@@ -106,7 +106,7 @@ export const actorsAt = (f, T) => {
 
 export const fxAt = (f) => {
   const X = [];
-  const show = (id, a, b, draw, x, y, s) => { if (f >= a && f < b) X.push(CC(id, draw, [x, y - 0.4 * (1 - ease(f, a, a + 10)), 0.8], s, { tint: '#8c92a6', alpha: ease(f, a, a + 10) * (1 - ease(f, b - 8, b)) })); };
+  const show = (id, a, b, draw, x, y, s) => { if (f >= a && f < b) X.push(CC(id, draw, [x, y - 0.4 * (1 - ease(f, a, a + 10)), 0.8], s, { tint: '#b6bac6', alpha: ease(f, a, a + 10) * (1 - ease(f, b - 8, b)) })); };
   const mark = q(ease(f, 1076, 1100), 1);
   show('res' + mark, 1030, 1139, (p) => result(p, mark), C - 0.4, 0.1, 0.62);
   show('rx', 1198, 1310, reseta, C - 0.25, 0.1, 0.6);
