@@ -26,13 +26,24 @@ jobs:
         run: |
           mkdir -p ../drafts
           node geluid.mjs
-          node render.mjs --from 0 --to 25
+          node render.mjs
       - name: Add sound and picture sheet
         working-directory: pixel/jobs/${{ inputs.job }}
         run: |
           mkdir -p out
-          ffmpeg -v error -y -i drafts/preview.mp4 -i drafts/geluid.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "out/${{ inputs.job }}.mp4"
-          ffmpeg -v error -y -i "out/${{ inputs.job }}.mp4" -vf "fps=1/2.5,scale=216:384,tile=5x2" -frames:v 1 out/qa_sheet.jpg
+          DUR=$(cd film && node -e "import('./draaiboek.js').then(m => console.log(m.DUUR))")
+          AUDIO=drafts/geluid.wav
+          if [ -f voice.mp3 ]; then
+            V=$(ffprobe -v error -show_entries format=duration -of csv=p=0 voice.mp3)
+            awk -v v="$V" -v d="$DUR" 'BEGIN { x = v - d; if (x < 0) x = -x; exit !(x <= 0.2) }' || { echo "voice.mp3 is ${V}s but DUUR in draaiboek.js is ${DUR}s"; exit 1; }
+            (cd film && node geluid.mjs --muziek && node geluid.mjs --effecten)
+            python3 -c "import numpy" 2>/dev/null || pip install -q numpy
+            python3 "$GITHUB_WORKSPACE/tools/mix.py" voice.mp3 drafts/geluid-muziek.wav drafts/geluid-effecten.wav drafts/mix_raw.wav
+            ffmpeg -v error -y -i drafts/mix_raw.wav -af "loudnorm=I=-14:TP=-1.5:LRA=7" -ar 48000 -ac 2 drafts/mix.wav
+            AUDIO=drafts/mix.wav
+          fi
+          ffmpeg -v error -y -i drafts/preview.mp4 -i "$AUDIO" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "out/${{ inputs.job }}.mp4"
+          ffmpeg -v error -y -i "out/${{ inputs.job }}.mp4" -vf "fps=10/$DUR,scale=216:384,tile=5x2" -frames:v 1 out/qa_sheet.jpg
       - name: Release
         working-directory: pixel/jobs/${{ inputs.job }}
         env:
