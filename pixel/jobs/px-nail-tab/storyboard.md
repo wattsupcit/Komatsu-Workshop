@@ -1,4 +1,4 @@
-# px-nail-tab - storyboard (waiting for boss OK)
+# px-nail-tab - storyboard (boss OK)
 
 32 s, 1080x1920, 30 fps. No voice. One-shot.
 Scene 1: hand prying at a soda can tab, close, calm kitchen table. All new art.
