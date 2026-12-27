@@ -1,5 +1,5 @@
 # px-chin-split: chin on a wet bathroom floor (25 s, 750 frames, no voice)
-Status: storyboard awaiting boss OK
+Status: storyboard OK’d by boss; picture sheet awaiting OK
 
 | Time s | Scene | What you see | Time chip | Label (white / yellow) |
 |---|---|---|---|---|
