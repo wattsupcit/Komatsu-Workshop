@@ -4,7 +4,7 @@ import { Veld, rgb, meng, klem, lerp, tussen, gladTussen, hash, hash2, ruis1 } f
 
 const B = 600, H = 760, HUIDY = 250, BODEM = 515;
 const TANDEN = [258, 342];
-const C = (h) => rgb(h);
+const C = (h) => { const n = parseInt(h.slice(1), 16), g = Math.round(((n >> 16) + ((n >> 8) & 255) + (n & 255)) / 3); return meng(rgb(h), rgb("#" + g.toString(16).padStart(2, "0").repeat(3)), 0.05); };  // slightly softer colours
 
 const LUCHT = C("#0a1316"), STREEP = C("#13232a");
 const ROOM = C("#faf1d8"), LIJN = C("#5e1a24"), CEL = C("#f5c9af"), CELR = C("#d9978a"), KERN = C("#a3443f");

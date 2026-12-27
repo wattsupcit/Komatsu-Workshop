@@ -7,6 +7,8 @@ export const SCHERM = { b: 360, h: 640, schaal: 3 };
 const IN = [
   { t: 2.5, x: 300, y: 250, zoom: 2.5 },
   { t: 2.95, x: 300, y: 250, zoom: 2.5 },
+  { t: 3.25, x: 300, y: 344, zoom: 1.45 },
+  { t: 3.45, x: 300, y: 344, zoom: 1.45 },
   { t: 3.6, x: 300, y: 326, zoom: 1.45 },
 ];
 export const SHOTS = [
@@ -52,7 +54,7 @@ export const SHOTS = [
       { t: 21.5, x: 226, y: 296, zoom: 8.0 },
       { t: 22.0, x: 214, y: 322, zoom: 2.4 },
       { t: 22.7, x: 204, y: 348, zoom: 1.07 },
-      { t: 25.0, x: 202, y: 350, zoom: 1.04 },
+      { t: 25.0, x: 205, y: 350, zoom: 1.06 },
     ] },
 ];
 
