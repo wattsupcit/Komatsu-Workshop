@@ -25,7 +25,7 @@ const cam = (f, x, h, d, lx, lh, fov = 34, extra = {}) => ({ f, pos: [x, DECK + 
 const track = M.glideTrack([
   cam(0, 0.55, 1.7, 3.6, 0.55, 1.45), cam(125, 0.55, 1.65, 3.0, 0.55, 1.5),
   cam(187, -0.6, 1.4, 3.3, -0.6, 1.15), cam(347, 0.55, 1.6, 3.2, 0.55, 1.45), cam(402, -0.55, 1.4, 2.8, -0.55, 1.2),
-  cam(472, -0.4, 1.7, 6.4, -0.4, 1.15, 36), cam(575, -0.9, 1.45, 4.0, -0.9, 1.2), cam(655, -1.6, 1.6, 3.6, -1.6, 1.35),
+  cam(472, -0.4, 1.7, 6.4, -0.4, 1.15, 36), cam(575, -1.1, 1.45, 5.0, -1.1, 1.15), cam(655, -1.6, 1.6, 3.6, -1.6, 1.35),
   cam(725, -1.6, 1.6, 2.9, -1.6, 1.45), cam(843, -0.6, 1.35, 2.3, -0.6, 1.25),
   cam(916, C - 0.1, 1.5, 5.6, C - 0.1, 1.1, 34, { move: 34 }), cam(993, C - 0.45, 1.2, 3.3, C - 0.45, 0.95),
   cam(1140, C - 0.45, 1.35, 2.8, C - 0.45, 1.2), cam(1198, C - 0.3, 1.2, 3.4, C - 0.3, 0.95),
@@ -68,13 +68,13 @@ const envelope = (p, open) => { p.poly([[50, 330], [550, 330], [550, 690], [50, 
 export const actorsAt = (f, T) => {
   const A = [];
   if (f < 916) {
-    let n = { expr: 'e_closed', L: 'hang', R: 'hang', headTilt: 11 };
+    let n = { expr: 'neutral', blink: 1, L: 'hang', R: 'hang', headTilt: 11 };
     if (f >= 60) n = { expr: 'neutral', L: 'hang', R: 'hang', headTilt: 8, look: -1 };
     if (f >= 125) n = { expr: 'e_happy', L: 'hang', R: 'hang', headTilt: 7, look: -1 };
     if (f >= 284) n = { expr: 'e_sad', L: 'hang', R: 'hang', headTilt: 9, look: 1 };
     if (f >= 347) n = { expr: 'e_happy', L: 'hang', R: 'hang', headTilt: 6, look: -1 };
     if (f >= 472) n = { expr: 'e_sad', L: 'hang', R: 'hang', headTilt: 10, look: f < 655 ? -1 : 0 };
-    if (f >= 725) n = { ...n, expr: 'e_closed' };
+    if (f >= 725) n = { ...n, blink: 1 };
     A.push(person(T, 'nanay', GOWN, f, 7, 0.55, -0.1, 0.9, n, { y: DECK + 0.45, blob: false }));
     let m = { expr: 'e_sad', L: 'hang', R: 'hang', look: 1, facing: 1 };
     if (f >= 187) m = { expr: 'e_crying', L: 'belly', R: 'cheek', look: 1, facing: 1 };
@@ -106,7 +106,7 @@ export const actorsAt = (f, T) => {
 
 export const fxAt = (f) => {
   const X = [];
-  const show = (id, a, b, draw, x, y, s) => { if (f >= a && f < b) X.push(CC(id, draw, [x, y - 0.4 * (1 - ease(f, a, a + 10)), 0.8], s, { alpha: ease(f, a, a + 10) * (1 - ease(f, b - 8, b)) })); };
+  const show = (id, a, b, draw, x, y, s) => { if (f >= a && f < b) X.push(CC(id, draw, [x, y - 0.4 * (1 - ease(f, a, a + 10)), 0.8], s, { tint: '#8c92a6', alpha: ease(f, a, a + 10) * (1 - ease(f, b - 8, b)) })); };
   const mark = q(ease(f, 1076, 1100), 1);
   show('res' + mark, 1030, 1139, (p) => result(p, mark), C - 0.4, 0.1, 0.62);
   show('rx', 1198, 1310, reseta, C - 0.25, 0.1, 0.6);
