@@ -114,7 +114,7 @@ export const actorsAt = (f, T) => {
     if (f >= 1500) n = { ...n, expr: 'e_surprised', headTilt: 2, look: 1 };
     if (f >= 1545) n = { expr: 'e_sad', L: 'hang', R: 'hang', headTilt: -10, blink: ease(f, 1548, 1566), look: 0 };
     if (f >= 1570) n = { expr: 'neutral', L: 'hang', R: 'up', headTilt: -8, blink: 1, look: 0, sway: 0, bob: 0 };
-    A.push(person(T, 'sn', WORK, f, 7, ST - 0.35 - 0.1 * fall, 0, 0.98, n, { roll: fall * 1.45 - thud * 0.06, y: DECK + 0.24 * fall }));
+    A.push(person(T, 'sn', WORK, f, 7, ST - 0.35 + 0.5 * fall, 0, 0.98, n, { roll: fall * 1.45 - thud * 0.06, y: DECK + 0.24 * fall }));
     const w = M.travel(f, 1297, 1385, ST + 2.0, ST + 0.62, 0.8);
     let m = { expr: 'e_thinking', gait: w.gait, dir: w.dir, amt: w.amt, facing: -1, look: -1, L: 'hang', R: 'hang', sway: 0 };
     if (f >= 1385) m = { expr: 'e_sad', facing: -1, look: -1, L: 'belly', R: 'hang' };
