@@ -1,4 +1,4 @@
-# px-car-door - storyboard (waiting for boss OK)
+# px-car-door - storyboard (approved by boss; picture sheet waiting for OK)
 
 25 s, 1080x1920, 30 fps. No voice. Outside: a hand resting on a car door frame, calm background.
 Inside: side view of a fingertip (nail plate, nail bed with vessels, nail root, gold nerves, fat pad, bone).
