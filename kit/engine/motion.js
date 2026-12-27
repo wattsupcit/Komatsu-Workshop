@@ -91,3 +91,17 @@ export const laugh = (f, f0, seed = 0) => {
   const on = M.smooth(ramp(f, f0, f0 + 10)), b = f >= f0 ? Math.abs(Math.sin((f + seed) * 0.6)) * M.smooth(ramp(f, f0, f0 + 8)) : 0;
   return { bob: 0.05 * b, headTilt: -9 * on - 3 * b, tilt: -2 * b };
 };
+
+/** One continuous shot (default camera). stops = [{f, pos, look, fov, path?, move?}]: f is the frame the camera
+ *  ARRIVES (= start of the new line). It holds with a small push-in that resets at every stop, then glides.
+ *  move = glide length in frames (default 27, longer for big jumps). path = via-points that bend the way in. */
+export const glideTrack = (stops, total, { move = 27, push = 0.05, kicks = [] } = {}) => {
+  const keys = [];
+  stops.forEach((s, i) => {
+    const n = stops[i + 1], start = i ? s.f : 0;
+    const leave = n ? Math.max(start + 1, n.f - (n.move ?? move)) : Math.max(start + 1, total - 1);
+    const k = { pos: s.pos, look: s.look, fov: s.fov, roll: s.roll || 0 };
+    keys.push({ ...k, f: start, path: s.path }, { ...k, f: leave, fov: s.fov * (1 - push) });
+  });
+  return (f) => camFromKeys(keys, f, { creep: 0, kicks });
+};

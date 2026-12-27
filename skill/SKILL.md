@@ -74,12 +74,12 @@ Run `python3 timing.py voice.mp3 script.txt --out work`.
 - Check `work/phrases.json`: pauses should fall at sentence ends. Total frames = round(duration × 30).
 
 ### 4.2 Shot plan (`work/PLAN.md` before code)
-Make one row per shot: frames, words, setting, light, camera move, characters/poses/expressions, effects and SFX cue.
+Make one row per camera stop: arrival frame, words, setting (its spot in the world), light, glide, characters/poses/expressions, effects and SFX cue.
 - Frame 0 is already the hook image.
 - Usually one shot per phrase. Merge tiny phrases into the next shot.
 - Illustrate every sentence literally. Props carry the jokes.
 - Vary shot sizes: hook MCU → wide reveal → two-shot → insert close-up on the key object → reaction close-up → environment move for the payoff.
-- Use light for beats: day for normal, golden for decline or drama, night-blue for explanation. A time jump gets a 6-frame white flash.
+- Use light for beats: day for normal, golden for decline or drama, night-blue for explanation. A time jump changes the world while it is off camera.
 - The twist line gets a sting (music stops, low hit, push-in with roll). The last shot's physical payoff lands on the final word.
 
 ### 4.3 World (`web/main.js`)
@@ -101,8 +101,10 @@ Keep the engine sections: toon materials, ink contract, `add`/`tbox`, sky, light
 - A detached part (e.g. a lifted helmet) is its own card, aligned with `headCenter(seed)`: y = DECK + (partY − hc) × 0.00225.
 
 ### 4.5 Motion: smooth and alive (`web/motion.js`)
-- **Cameras**: `camFromKeys(keys, f, {kicks})`. Use smootherstep glides (18-45 f), `easeOut` for reveals and whips, and `path` via-points (Catmull-Rom) for curved moves. Every hold creeps and nothing is static for 4+ frames. Use 3-5° rolls on drama and 7-frame flip-shakes on impacts.
-- **Continuity**: prefer continuous moves (pull back from a close-up into the wide, rack focus, crane through the deck, push into an object). Hard cut only on place or time jumps, with a flash.
+- **Cameras: one continuous shot, no cuts (default).** `const cam = glideTrack(stops, TOTAL)`, then `camAt = (f) => ({ ...cam(f), flash: 0 })`. One stop per line, `f` = the frame that line starts (from the SRT, else phrases.json). The camera glides, lands on the line, holds with a small push-in, then moves again. Push in more often than pull out.
+  - Glide 27 f by default. Set `move` to 36-50 for big jumps, or place the two spots closer together. Check mid-glide stills for empty frames, railings and heads in the way.
+  - Use camera cuts only if the user asks for them.
+- **One connected set**: every moment has its own spot in one world, and its characters are there from frame 0, so nobody pops in on screen. Change light, focus and world state gradually during glides, or while off camera. No white flashes.
 - **Characters never freeze**: apply `idle(f, seed)` to every card, `blinkAt` blinks, and head bobs on stressed words.
 - **Actions**: anticipation → `back` overshoot → `spring` settle. A stamp is a 2-frame dip + dust puff + kick. Laughs are an alternating tilt + bob.
 - **Secondary motion**: banner cloth waves, leaves/dust/drips/Zzz effect cards, flowing water. Something always moves.
