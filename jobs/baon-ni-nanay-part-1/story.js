@@ -39,7 +39,7 @@ const track = M.glideTrack([
   cam(1297, ST + 0.25, 1.4, 5.2, ST + 0.25, 1.0, 35),
   cam(1366, ST - 0.3, 1.2, 2.9, ST - 0.3, 1.05, 32),
   cam(1497, ST + 0.62, 1.2, 3.2, ST + 0.62, 1.02, 34),
-  cam(1568, ST - 0.05, 1.35, 7.2, ST - 0.05, 0.85, 38, { move: 16 }),
+  cam(1568, ST - 0.6, 1.35, 8.0, ST - 0.6, 0.8, 38, { move: 16 }),
 ], TOTAL, { move: 27, push: 0.045 });
 export const camAt = (f) => ({ ...track(f), flash: 0 });
 export const dofAt = (f) => ({ focus: 4.5, cinf: 0 });
@@ -65,7 +65,8 @@ const person = (T, id, O, f, seed, x, z, s, o = {}, card = {}) => {
   return { key: id + JSON.stringify(opts) + (o.item ? o.item.id : '') + (o.hold ? 'h' : ''), draw: (p) => T.romanFront(p, O, opts), x, y: DECK, z, s, ...card };
 };
 const CC = (key, draw, pos, s, extra = {}) => ({ key, draw, x: pos[0], y: DECK + pos[1], z: pos[2], s, blob: false, shadow: false, order: 5, ...extra });
-const ring = (p, x, y) => { p.ell(x, y - 6, 15, 15, '#f6c53c', 5); p.ell(x, y - 6, 8, 8, '#cf9868', 3); p.ell(x + 8, y - 22, 5, 5, '#ffffff', 2); };
+const ring = (p, x, y) => { p.ell(x, y, 30, 30, '#cf9868', 6); p.stroke([[x - 27, y - 4], [x + 27, y - 4]], 17, '#f6c53c'); p.ell(x, y - 14, 10, 10, '#ffffff', 4); };
+const bare = (p, x, y) => { p.ell(x, y, 30, 30, '#cf9868', 6); p.stroke([[x - 27, y - 4], [x + 27, y - 4]], 13, '#f3cfa6'); };
 const heldBox = { id: 'bx', grip: [300, 500], s: 0.5, draw: (p) => { p.poly([[190, 455], [410, 455], [395, 555], [205, 555]], '#e0527f', 12); p.poly([[182, 432], [418, 432], [418, 462], [182, 462]], '#f4a3bd', 12); } };
 // top view of the lunchbox: empty, then only water
 const insert = (p, water, t) => {
@@ -89,9 +90,9 @@ export const actorsAt = (f, T) => {
     if (f >= 392) nan = { ...M.gesture(f, [[0, 'belly', 'belly'], [392, 'belly', 'point']]), expr: 'e_happy', headTilt: 6, look: -1, facing: -1 };
     if (f >= 495) { mira = { ...M.gesture(f, [[0, 'hang', 'hang'], [534, 'cross', 'cross']]), expr: 'e_angry', headTilt: -4 }; nan = { expr: 'e_surprised', L: 'hang', R: 'hang', look: -1 }; }
     if (f >= 660) nan = { expr: 'e_sad', L: 'hang', R: 'hang', headTilt: 9 };
-    if (f >= 714) nan = { expr: f < 760 ? 'e_shy' : 'e_happy', L: 'hang', R: 'cheek', headTilt: 7, hold: ring };
+    if (f >= 714) nan = { expr: f < 760 ? 'e_shy' : 'e_happy', L: 'hang', R: 'hang', handR: [405, 545], headTilt: 7, hold: ring };
     if (f >= 847) { mira = { ...M.gesture(f, [[0, 'cross', 'cross'], [880, 'up', 'up']]), expr: 'e_happy' }; nan = { expr: 'e_happy', L: 'hang', R: 'hang', look: -1 }; }
-    if (f >= 963) nan = { expr: f < 1010 ? 'e_happy' : 'e_sad', L: 'hang', R: 'cheek', headTilt: 9 };
+    if (f >= 963) nan = { expr: f < 1010 ? 'e_happy' : 'e_sad', L: 'hang', R: 'hang', handR: [405, 545], headTilt: 9, hold: bare };
     A.push(person(T, 'mira', MIRA, f, 4, K - 0.42, 0.02, 0.8, mira));
     A.push(person(T, 'nanay', NANAY, f, 7, K + 0.4, -0.12, 0.98, nan));
   }
@@ -113,7 +114,7 @@ export const actorsAt = (f, T) => {
     if (f >= 1500) n = { ...n, expr: 'e_surprised', headTilt: 2, look: 1 };
     if (f >= 1545) n = { expr: 'e_sad', L: 'hang', R: 'hang', headTilt: -10, blink: ease(f, 1548, 1566), look: 0 };
     if (f >= 1570) n = { expr: 'neutral', L: 'hang', R: 'up', headTilt: -8, blink: 1, look: 0, sway: 0, bob: 0 };
-    A.push(person(T, 'sn', WORK, f, 7, ST - 0.35 - 0.1 * fall, 0, 0.98, n, { roll: fall * 1.45 - thud * 0.06, ground: DECK }));
+    A.push(person(T, 'sn', WORK, f, 7, ST - 0.35 - 0.1 * fall, 0, 0.98, n, { roll: fall * 1.45 - thud * 0.06, y: DECK + 0.24 * fall }));
     const w = M.travel(f, 1297, 1385, ST + 2.0, ST + 0.62, 0.8);
     let m = { expr: 'e_thinking', gait: w.gait, dir: w.dir, amt: w.amt, facing: -1, look: -1, L: 'hang', R: 'hang', sway: 0 };
     if (f >= 1385) m = { expr: 'e_sad', facing: -1, look: -1, L: 'belly', R: 'hang' };
@@ -132,7 +133,7 @@ export const fxAt = (f, T) => {
   }
   if (f >= 1350 && f < 1497) {
     const water = ease(f, 1448, 1478);
-    X.push(CC('ins' + q(water, 2) + (water > 0 ? f : ''), (p) => insert(p, water, f), [ST - 0.3, -0.05, 0.75], 0.9, { alpha: ease(f, 1350, 1366) * (1 - ease(f, 1484, 1496)) }));
+    X.push(CC('ins' + q(water, 2) + (water > 0 ? f : ''), (p) => insert(p, water, f), [ST - 0.3, 0.37, 0.75], 0.45, { tint: '#b4bccc', alpha: ease(f, 1350, 1366) * (1 - ease(f, 1484, 1496)) }));
   }
   if (f >= 1570) { // dropped lunchbox and spilled water
     const t = ramp(f, 1570, 1590), h = lerp(0.85, 0.05, t * t);
