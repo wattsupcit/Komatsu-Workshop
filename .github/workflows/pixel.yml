@@ -1,0 +1,42 @@
+name: pixel-render
+run-name: pixel ${{ inputs.job }}
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: "folder under pixel/jobs/", required: true, default: "ankle" }
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ffmpeg
+        run: which ffmpeg >/dev/null || { sudo apt-get update -y && sudo apt-get install -y ffmpeg; }
+      - name: Render
+        working-directory: pixel/jobs/${{ inputs.job }}/film
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          mkdir -p ../drafts
+          node geluid.mjs
+          node render.mjs --from 0 --to 25
+      - name: Add sound and picture sheet
+        working-directory: pixel/jobs/${{ inputs.job }}
+        run: |
+          mkdir -p out
+          ffmpeg -v error -y -i drafts/preview.mp4 -i drafts/geluid.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "out/${{ inputs.job }}.mp4"
+          ffmpeg -v error -y -i "out/${{ inputs.job }}.mp4" -vf "fps=1/2.5,scale=216:384,tile=5x2" -frames:v 1 out/qa_sheet.jpg
+      - name: Release
+        working-directory: pixel/jobs/${{ inputs.job }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="pixel-${{ inputs.job }}-${{ github.run_number }}"
+          gh release create "$TAG" out/*.mp4 out/*.jpg --title "$TAG" --notes "Rendered by run ${{ github.run_id }}"
