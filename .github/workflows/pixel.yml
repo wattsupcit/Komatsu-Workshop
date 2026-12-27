@@ -3,7 +3,7 @@ run-name: pixel ${{ inputs.job }}
 on:
   workflow_dispatch:
     inputs:
-      job: { description: "folder under pixel/jobs/", required: true, default: "ankle" }
+      job: { description: "folder under pixel/jobs/", required: true }
 
 permissions:
   contents: write
