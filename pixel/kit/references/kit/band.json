@@ -1,0 +1,857 @@
+{
+ "tool": "reel_profile band",
+ "version": "1.7",
+ "reels": [
+  "bron-1-blaar",
+  "bron-2-schaafwond",
+  "bron-3-velletje",
+  "bron-4-rewind",
+  "eigen-1-punaise"
+ ],
+ "sources": {
+  "bron-1-blaar": "reels/bron-1-blaar.mp4",
+  "bron-2-schaafwond": "reels/bron-2-schaafwond.mp4",
+  "bron-3-velletje": "reels/bron-3-velletje.mp4",
+  "bron-4-rewind": "reels/bron-4-rewind.mp4",
+  "eigen-1-punaise": "reels/eigen-1-punaise.mp4"
+ },
+ "transcripts": {
+  "bron-1-blaar": null,
+  "bron-2-schaafwond": null,
+  "bron-3-velletje": null,
+  "bron-4-rewind": null,
+  "eigen-1-punaise": null
+ },
+ "skipped": [],
+ "caption_box": null,
+ "caption_mode": null,
+ "band_rule": "lo = p10 - m, hi = p90 + m, with m = max(margin_abs, margin_rel*|median|, 0.25*(p90-p10)); clipped to the possible range; gate = default gate AND n >= 5 AND leave-one-out share >= 0.80",
+ "notes": [],
+ "not_measured": {},
+ "central": {
+  "basis": "gate metrics",
+  "metrics_used": [
+   "fps",
+   "cuts_per_min",
+   "motion_p50",
+   "static_share",
+   "longest_static_s",
+   "luma_mean",
+   "sat_mean",
+   "warm_bias",
+   "pause_share_audio"
+  ],
+  "ranking": [
+   {
+    "rank": 1,
+    "reel": "eigen-1-punaise",
+    "distance": 0.142,
+    "metrics_counted": 9,
+    "furthest": [
+     {
+      "metric": "cuts_per_min",
+      "off_by_widths": -0.54
+     },
+     {
+      "metric": "longest_static_s",
+      "off_by_widths": 0.26
+     },
+     {
+      "metric": "pause_share_audio",
+      "off_by_widths": 0.24
+     }
+    ],
+    "duration_s": 25.0,
+    "outside_duration_band": false
+   },
+   {
+    "rank": 2,
+    "reel": "bron-4-rewind",
+    "distance": 0.17,
+    "metrics_counted": 9,
+    "furthest": [
+     {
+      "metric": "longest_static_s",
+      "off_by_widths": 0.51
+     },
+     {
+      "metric": "warm_bias",
+      "off_by_widths": 0.35
+     },
+     {
+      "metric": "static_share",
+      "off_by_widths": 0.24
+     }
+    ],
+    "duration_s": 32.5,
+    "outside_duration_band": false
+   },
+   {
+    "rank": 3,
+    "reel": "bron-3-velletje",
+    "distance": 0.223,
+    "metrics_counted": 9,
+    "furthest": [
+     {
+      "metric": "warm_bias",
+      "off_by_widths": 0.56
+     },
+     {
+      "metric": "luma_mean",
+      "off_by_widths": -0.43
+     },
+     {
+      "metric": "longest_static_s",
+      "off_by_widths": -0.36
+     }
+    ],
+    "duration_s": 26.667,
+    "outside_duration_band": false
+   },
+   {
+    "rank": 4,
+    "reel": "bron-2-schaafwond",
+    "distance": 0.233,
+    "metrics_counted": 9,
+    "furthest": [
+     {
+      "metric": "luma_mean",
+      "off_by_widths": -0.59
+     },
+     {
+      "metric": "sat_mean",
+      "off_by_widths": -0.4
+     },
+     {
+      "metric": "static_share",
+      "off_by_widths": -0.37
+     }
+    ],
+    "duration_s": 26.667,
+    "outside_duration_band": false
+   },
+   {
+    "rank": 5,
+    "reel": "bron-1-blaar",
+    "distance": 0.284,
+    "metrics_counted": 9,
+    "furthest": [
+     {
+      "metric": "motion_p50",
+      "off_by_widths": -0.67
+     },
+     {
+      "metric": "cuts_per_min",
+      "off_by_widths": -0.54
+     },
+     {
+      "metric": "sat_mean",
+      "off_by_widths": -0.46
+     }
+    ],
+    "duration_s": 25.0,
+    "outside_duration_band": false
+   }
+  ],
+  "median_distance": 0.223,
+  "outlier_rule": "an outlier is a reel whose distance is above 2.0 x the median distance",
+  "most_distant": {
+   "reel": "bron-1-blaar",
+   "rank": 5,
+   "distance": 0.284,
+   "times_median": 1.27,
+   "furthest": [
+    {
+     "metric": "motion_p50",
+     "off_by_widths": -0.67
+    },
+    {
+     "metric": "cuts_per_min",
+     "off_by_widths": -0.54
+    },
+    {
+     "metric": "sat_mean",
+     "off_by_widths": -0.46
+    }
+   ]
+  },
+  "outliers": []
+ },
+ "metrics": {
+  "duration_s": {
+   "values": {
+    "bron-1-blaar": 25.0,
+    "bron-2-schaafwond": 26.667,
+    "bron-3-velletje": 26.667,
+    "bron-4-rewind": 32.5,
+    "eigen-1-punaise": 25.0
+   },
+   "n": 5,
+   "median": 26.667,
+   "p10": 25.0,
+   "p90": 30.167,
+   "lo": 22.333,
+   "hi": 32.834,
+   "gate": false,
+   "gate_note": "informational: the length follows the script",
+   "loo_in_share": 0.8,
+   "family": "basics",
+   "dimension": "motion_pacing",
+   "owner": "orchestrator",
+   "unit": "s",
+   "what": "length of the reel",
+   "margin_abs": 2.0,
+   "margin_rel": 0.1
+  },
+  "fps": {
+   "values": {
+    "bron-1-blaar": 30.0,
+    "bron-2-schaafwond": 30.0,
+    "bron-3-velletje": 30.0,
+    "bron-4-rewind": 30.0,
+    "eigen-1-punaise": 30.0
+   },
+   "n": 5,
+   "median": 30.0,
+   "p10": 30.0,
+   "p90": 30.0,
+   "lo": 29.99,
+   "hi": 30.01,
+   "gate": true,
+   "gate_note": null,
+   "loo_in_share": 1.0,
+   "family": "picture",
+   "dimension": "camera_post",
+   "owner": "builder",
+   "unit": "fps",
+   "what": "frame rate (all frame counts depend on it)",
+   "margin_abs": 0.01,
+   "margin_rel": 0.0
+  },
+  "width": {
+   "values": {
+    "bron-1-blaar": 720,
+    "bron-2-schaafwond": 720,
+    "bron-3-velletje": 720,
+    "bron-4-rewind": 720,
+    "eigen-1-punaise": 1080
+   },
+   "n": 5,
+   "median": 720.0,
+   "p10": 720.0,
+   "p90": 936.0,
+   "lo": 666.0,
+   "hi": 990.0,
+   "gate": false,
+   "gate_note": "informational: clones render larger than the reference reels",
+   "loo_in_share": 0.8,
+   "family": "picture",
+   "dimension": "camera_post",
+   "owner": "builder",
+   "unit": "px",
+   "what": "frame width",
+   "margin_abs": 0.0,
+   "margin_rel": 0.0
+  },
+  "height": {
+   "values": {
+    "bron-1-blaar": 1280,
+    "bron-2-schaafwond": 1280,
+    "bron-3-velletje": 1280,
+    "bron-4-rewind": 1280,
+    "eigen-1-punaise": 1920
+   },
+   "n": 5,
+   "median": 1280.0,
+   "p10": 1280.0,
+   "p90": 1664.0,
+   "lo": 1184.0,
+   "hi": 1760.0,
+   "gate": false,
+   "gate_note": "informational: clones render larger than the reference reels",
+   "loo_in_share": 0.8,
+   "family": "picture",
+   "dimension": "camera_post",
+   "owner": "builder",
+   "unit": "px",
+   "what": "frame height",
+   "margin_abs": 0.0,
+   "margin_rel": 0.0
+  },
+  "cuts_per_min": {
+   "values": {
+    "bron-1-blaar": 0.0,
+    "bron-2-schaafwond": 4.5,
+    "bron-3-velletje": 6.75,
+    "bron-4-rewind": 5.54,
+    "eigen-1-punaise": 0.0
+   },
+   "n": 5,
+   "median": 4.5,
+   "p10": 0.0,
+   "p90": 6.266,
+   "lo": 0.0,
+   "hi": 8.266,
+   "gate": true,
+   "gate_note": null,
+   "loo_in_share": 1.0,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "cuts/min",
+   "what": "hard cuts per minute",
+   "margin_abs": 2.0,
+   "margin_rel": 0.15
+  },
+  "shot_len_median_s": {
+   "values": {
+    "bron-1-blaar": 25.0,
+    "bron-2-schaafwond": 5.1,
+    "bron-3-velletje": 5.967,
+    "bron-4-rewind": 3.55,
+    "eigen-1-punaise": 25.0
+   },
+   "n": 5,
+   "median": 5.967,
+   "p10": 4.17,
+   "p90": 25.0,
+   "lo": 0.0,
+   "hi": 30.207,
+   "gate": false,
+   "gate_note": "unstable inside this style: only 60 % of the reels fit the band of the others",
+   "loo_in_share": 0.6,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "s",
+   "what": "median shot length",
+   "margin_abs": 0.3,
+   "margin_rel": 0.15
+  },
+  "shot_len_p10_s": {
+   "values": {
+    "bron-1-blaar": 25.0,
+    "bron-2-schaafwond": 1.1,
+    "bron-3-velletje": 1.577,
+    "bron-4-rewind": 1.093,
+    "eigen-1-punaise": 25.0
+   },
+   "n": 5,
+   "median": 1.577,
+   "p10": 1.096,
+   "p90": 25.0,
+   "lo": 0.0,
+   "hi": 30.976,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 0.6,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "s",
+   "what": "short shots (10th percentile)",
+   "margin_abs": 0.2,
+   "margin_rel": 0.2
+  },
+  "shot_len_p90_s": {
+   "values": {
+    "bron-1-blaar": 25.0,
+    "bron-2-schaafwond": 18.193,
+    "bron-3-velletje": 12.317,
+    "bron-4-rewind": 18.817,
+    "eigen-1-punaise": 25.0
+   },
+   "n": 5,
+   "median": 18.817,
+   "p10": 14.667,
+   "p90": 25.0,
+   "lo": 10.904,
+   "hi": 28.763,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 0.8,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "s",
+   "what": "long shots (90th percentile)",
+   "margin_abs": 0.5,
+   "margin_rel": 0.2
+  },
+  "shot_len_max_s": {
+   "values": {
+    "bron-1-blaar": 25.0,
+    "bron-2-schaafwond": 21.467,
+    "bron-3-velletje": 13.367,
+    "bron-4-rewind": 25.067,
+    "eigen-1-punaise": 25.0
+   },
+   "n": 5,
+   "median": 25.0,
+   "p10": 16.607,
+   "p90": 25.04,
+   "lo": 10.357,
+   "hi": 31.29,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 0.8,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "s",
+   "what": "longest shot",
+   "margin_abs": 1.0,
+   "margin_rel": 0.25
+  },
+  "motion_mean": {
+   "values": {
+    "bron-1-blaar": 4.869,
+    "bron-2-schaafwond": 8.631,
+    "bron-3-velletje": 6.861,
+    "bron-4-rewind": 6.641,
+    "eigen-1-punaise": 8.181
+   },
+   "n": 5,
+   "median": 6.861,
+   "p10": 5.578,
+   "p90": 8.451,
+   "lo": 4.206,
+   "hi": 9.823,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 0.8,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "levels/frame",
+   "what": "mean frame-to-frame change",
+   "margin_abs": 0.3,
+   "margin_rel": 0.2
+  },
+  "motion_p50": {
+   "values": {
+    "bron-1-blaar": 2.213,
+    "bron-2-schaafwond": 5.623,
+    "bron-3-velletje": 5.229,
+    "bron-4-rewind": 5.111,
+    "eigen-1-punaise": 4.617
+   },
+   "n": 5,
+   "median": 5.111,
+   "p10": 3.175,
+   "p90": 5.465,
+   "lo": 2.152,
+   "hi": 6.488,
+   "gate": true,
+   "gate_note": null,
+   "loo_in_share": 0.8,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "levels/frame",
+   "what": "typical frame-to-frame change",
+   "margin_abs": 0.2,
+   "margin_rel": 0.2
+  },
+  "motion_p90": {
+   "values": {
+    "bron-1-blaar": 12.853,
+    "bron-2-schaafwond": 19.074,
+    "bron-3-velletje": 14.011,
+    "bron-4-rewind": 15.58,
+    "eigen-1-punaise": 19.939
+   },
+   "n": 5,
+   "median": 15.58,
+   "p10": 13.316,
+   "p90": 19.593,
+   "lo": 10.2,
+   "hi": 22.709,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 1.0,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "levels/frame",
+   "what": "frame-to-frame change in the busy moments",
+   "margin_abs": 0.5,
+   "margin_rel": 0.2
+  },
+  "static_share": {
+   "values": {
+    "bron-1-blaar": 0.1135,
+    "bron-2-schaafwond": 0.0138,
+    "bron-3-velletje": 0.0163,
+    "bron-4-rewind": 0.1133,
+    "eigen-1-punaise": 0.0748
+   },
+   "n": 5,
+   "median": 0.0748,
+   "p10": 0.0148,
+   "p90": 0.1134,
+   "lo": 0.0,
+   "hi": 0.1634,
+   "gate": true,
+   "gate_note": null,
+   "loo_in_share": 1.0,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "share",
+   "what": "share of frames with no visible movement",
+   "margin_abs": 0.05,
+   "margin_rel": 0.15
+  },
+  "longest_static_s": {
+   "values": {
+    "bron-1-blaar": 1.033,
+    "bron-2-schaafwond": 0.1,
+    "bron-3-velletje": 0.1,
+    "bron-4-rewind": 2.367,
+    "eigen-1-punaise": 1.7
+   },
+   "n": 5,
+   "median": 1.033,
+   "p10": 0.1,
+   "p90": 2.1,
+   "lo": 0.0,
+   "hi": 2.6,
+   "gate": true,
+   "gate_note": null,
+   "loo_in_share": 0.8,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "s",
+   "what": "longest motionless hold",
+   "margin_abs": 0.3,
+   "margin_rel": 0.25
+  },
+  "events_per_10s": {
+   "values": {
+    "bron-1-blaar": 10.4,
+    "bron-2-schaafwond": 10.5,
+    "bron-3-velletje": 9.38,
+    "bron-4-rewind": 13.23,
+    "eigen-1-punaise": 6.8
+   },
+   "n": 5,
+   "median": 10.4,
+   "p10": 7.832,
+   "p90": 12.138,
+   "lo": 6.272,
+   "hi": 13.698,
+   "gate": false,
+   "gate_note": "unstable inside this style: only 60 % of the reels fit the band of the others",
+   "loo_in_share": 0.6,
+   "family": "rhythm",
+   "dimension": "motion_pacing",
+   "owner": "builder",
+   "unit": "bursts/10 s",
+   "what": "motion bursts that are not cuts",
+   "margin_abs": 1.0,
+   "margin_rel": 0.15
+  },
+  "luma_mean": {
+   "values": {
+    "bron-1-blaar": 119.53,
+    "bron-2-schaafwond": 87.98,
+    "bron-3-velletje": 94.31,
+    "bron-4-rewind": 114.32,
+    "eigen-1-punaise": 111.71
+   },
+   "n": 5,
+   "median": 111.71,
+   "p10": 90.51,
+   "p90": 117.45,
+   "lo": 83.78,
+   "hi": 124.18,
+   "gate": true,
+   "gate_note": null,
+   "loo_in_share": 0.8,
+   "family": "picture",
+   "dimension": "palette",
+   "owner": "builder",
+   "unit": "levels",
+   "what": "mean brightness",
+   "margin_abs": 6.0,
+   "margin_rel": 0.05
+  },
+  "luma_p05": {
+   "values": {
+    "bron-1-blaar": 15.0,
+    "bron-2-schaafwond": 19.0,
+    "bron-3-velletje": 19.0,
+    "bron-4-rewind": 12.0,
+    "eigen-1-punaise": 23.0
+   },
+   "n": 5,
+   "median": 19.0,
+   "p10": 13.2,
+   "p90": 21.4,
+   "lo": 8.2,
+   "hi": 26.4,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 1.0,
+   "family": "picture",
+   "dimension": "camera_post",
+   "owner": "builder",
+   "unit": "levels",
+   "what": "black point (5th percentile)",
+   "margin_abs": 5.0,
+   "margin_rel": 0.1
+  },
+  "luma_p95": {
+   "values": {
+    "bron-1-blaar": 228.0,
+    "bron-2-schaafwond": 193.0,
+    "bron-3-velletje": 212.0,
+    "bron-4-rewind": 213.0,
+    "eigen-1-punaise": 228.0
+   },
+   "n": 5,
+   "median": 213.0,
+   "p10": 200.6,
+   "p90": 228.0,
+   "lo": 193.75,
+   "hi": 234.85,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 0.8,
+   "family": "picture",
+   "dimension": "camera_post",
+   "owner": "builder",
+   "unit": "levels",
+   "what": "white point (95th percentile)",
+   "margin_abs": 6.0,
+   "margin_rel": 0.03
+  },
+  "luma_top": {
+   "values": {
+    "bron-1-blaar": 50.97,
+    "bron-2-schaafwond": 62.18,
+    "bron-3-velletje": 47.49,
+    "bron-4-rewind": 72.03,
+    "eigen-1-punaise": 121.4
+   },
+   "n": 5,
+   "median": 62.18,
+   "p10": 48.88,
+   "p90": 101.65,
+   "lo": 35.69,
+   "hi": 114.84,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 0.8,
+   "family": "picture",
+   "dimension": "layout_grid",
+   "owner": "builder",
+   "unit": "levels",
+   "what": "brightness of the top 22 %",
+   "margin_abs": 8.0,
+   "margin_rel": 0.05
+  },
+  "luma_mid": {
+   "values": {
+    "bron-1-blaar": 138.66,
+    "bron-2-schaafwond": 91.42,
+    "bron-3-velletje": 99.34,
+    "bron-4-rewind": 119.55,
+    "eigen-1-punaise": 139.48
+   },
+   "n": 5,
+   "median": 119.55,
+   "p10": 94.59,
+   "p90": 139.15,
+   "lo": 83.45,
+   "hi": 150.29,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 0.8,
+   "family": "picture",
+   "dimension": "layout_grid",
+   "owner": "builder",
+   "unit": "levels",
+   "what": "brightness of the middle 50 %",
+   "margin_abs": 8.0,
+   "margin_rel": 0.05
+  },
+  "luma_bottom": {
+   "values": {
+    "bron-1-blaar": 138.85,
+    "bron-2-schaafwond": 101.94,
+    "bron-3-velletje": 121.77,
+    "bron-4-rewind": 137.91,
+    "eigen-1-punaise": 54.79
+   },
+   "n": 5,
+   "median": 121.77,
+   "p10": 73.65,
+   "p90": 138.47,
+   "lo": 57.44,
+   "hi": 154.68,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 0.8,
+   "family": "picture",
+   "dimension": "layout_grid",
+   "owner": "builder",
+   "unit": "levels",
+   "what": "brightness of the bottom 28 %",
+   "margin_abs": 8.0,
+   "margin_rel": 0.05
+  },
+  "sat_mean": {
+   "values": {
+    "bron-1-blaar": 56.19,
+    "bron-2-schaafwond": 57.81,
+    "bron-3-velletje": 68.51,
+    "bron-4-rewind": 70.53,
+    "eigen-1-punaise": 69.29
+   },
+   "n": 5,
+   "median": 68.51,
+   "p10": 56.84,
+   "p90": 70.03,
+   "lo": 49.99,
+   "hi": 76.89,
+   "gate": true,
+   "gate_note": null,
+   "loo_in_share": 1.0,
+   "family": "picture",
+   "dimension": "palette",
+   "owner": "builder",
+   "unit": "levels",
+   "what": "mean colourfulness (max-min of R,G,B)",
+   "margin_abs": 5.0,
+   "margin_rel": 0.1
+  },
+  "warm_bias": {
+   "values": {
+    "bron-1-blaar": 38.08,
+    "bron-2-schaafwond": 43.24,
+    "bron-3-velletje": 58.24,
+    "bron-4-rewind": 52.79,
+    "eigen-1-punaise": 40.57
+   },
+   "n": 5,
+   "median": 43.24,
+   "p10": 39.08,
+   "p90": 56.06,
+   "lo": 34.08,
+   "hi": 61.06,
+   "gate": true,
+   "gate_note": null,
+   "loo_in_share": 0.8,
+   "family": "picture",
+   "dimension": "palette",
+   "owner": "builder",
+   "unit": "levels",
+   "what": "warmth (mean R minus mean B)",
+   "margin_abs": 5.0,
+   "margin_rel": 0.1
+  },
+  "lufs_i": {
+   "values": {
+    "bron-1-blaar": -14.1,
+    "bron-2-schaafwond": -14.1,
+    "bron-3-velletje": -14.1,
+    "bron-4-rewind": -14.1,
+    "eigen-1-punaise": -13.8
+   },
+   "n": 5,
+   "median": -14.1,
+   "p10": -14.1,
+   "p90": -13.92,
+   "lo": -15.1,
+   "hi": -12.92,
+   "gate": false,
+   "gate_note": "informational: the engine masters to a fixed standard",
+   "loo_in_share": 1.0,
+   "family": "sound",
+   "dimension": "audio_caption_sync",
+   "owner": "orchestrator",
+   "unit": "LUFS",
+   "what": "integrated loudness",
+   "margin_abs": 1.0,
+   "margin_rel": 0.0
+  },
+  "lra_lu": {
+   "values": {
+    "bron-1-blaar": 1.9,
+    "bron-2-schaafwond": 1.5,
+    "bron-3-velletje": 1.3,
+    "bron-4-rewind": 4.2,
+    "eigen-1-punaise": 3.8
+   },
+   "n": 5,
+   "median": 1.9,
+   "p10": 1.38,
+   "p90": 4.04,
+   "lo": 0.38,
+   "hi": 5.04,
+   "gate": false,
+   "gate_note": "not a gate metric by default",
+   "loo_in_share": 1.0,
+   "family": "sound",
+   "dimension": "audio_caption_sync",
+   "owner": "orchestrator",
+   "unit": "LU",
+   "what": "loudness range (dynamics)",
+   "margin_abs": 1.0,
+   "margin_rel": 0.2
+  },
+  "true_peak_dbtp": {
+   "values": {
+    "bron-1-blaar": -1.3,
+    "bron-2-schaafwond": -1.2,
+    "bron-3-velletje": -1.7,
+    "bron-4-rewind": -0.3,
+    "eigen-1-punaise": -0.4
+   },
+   "n": 5,
+   "median": -1.2,
+   "p10": -1.54,
+   "p90": -0.34,
+   "lo": -2.54,
+   "hi": 0.66,
+   "gate": false,
+   "gate_note": "informational: the engine masters to a fixed standard",
+   "loo_in_share": 1.0,
+   "family": "sound",
+   "dimension": "audio_caption_sync",
+   "owner": "orchestrator",
+   "unit": "dBTP",
+   "what": "true peak",
+   "margin_abs": 1.0,
+   "margin_rel": 0.0
+  },
+  "pause_share_audio": {
+   "values": {
+    "bron-1-blaar": 0.0,
+    "bron-2-schaafwond": 0.0,
+    "bron-3-velletje": 0.0146,
+    "bron-4-rewind": 0.0237,
+    "eigen-1-punaise": 0.028
+   },
+   "n": 5,
+   "median": 0.0146,
+   "p10": 0.0,
+   "p90": 0.0263,
+   "lo": 0.0,
+   "hi": 0.0563,
+   "gate": true,
+   "gate_note": null,
+   "loo_in_share": 1.0,
+   "family": "speech",
+   "dimension": "audio_caption_sync",
+   "owner": "orchestrator",
+   "unit": "share",
+   "what": "share of the speech span without speech (from the audio alone)",
+   "margin_abs": 0.03,
+   "margin_rel": 0.2
+  }
+ }
+}
