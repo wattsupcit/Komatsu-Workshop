@@ -4,6 +4,7 @@ import { FPS, DUUR, SCHERM, SHOTS, TIJDBALK, LABELS, KADERS } from "../draaiboek
 import { cameraOp } from "./camera.js";
 import { tekenTijdbalk, tekenLabel, schrijf, zetUIschaal, tijdbalkKader, labelKader } from "./ui.js";
 import { rewind } from "./storing.js";
+import { vries, schokCamera, tekenKlap } from "./klap.js";
 import { maakProef } from "./proef/proef.js";
 import { maakCanvas, ctx2d, toeval } from "./hulp.js";
 
@@ -87,7 +88,7 @@ export function tekenBeeld(f, ctx, opties = {}) {
 
 function tekenEen(f, ctx, opties, shot) {
   const t = f / FPS;
-  const u = (t - shot.van) / (shot.tot - shot.van);
+  const u = (vries(shot.klap, t) - shot.van) / (shot.tot - shot.van);
   const st = shot.st[0] + (shot.st[1] - shot.st[0]) * u;
   const cam = cameraOp(shot.camera, t);
   // extra camera roll, separate from the keys: shot.rol = [{t, g (degrees)}], smooth in between
@@ -115,8 +116,9 @@ function tekenEen(f, ctx, opties, shot) {
     if (gelukt) {
       ctx.fillStyle = sc.achtergrond || "#000";
       ctx.fillRect(0, 0, W, H);
-      const s = SCHERM.schaal * cam.zoom;
-      let sx = 0, sy = 0;
+      const klap = schokCamera(shot.klap, t, f);
+      const s = SCHERM.schaal * cam.zoom * klap.zoom;
+      let sx = klap.sx * SCHERM.schaal, sy = klap.sy * SCHERM.schaal;
       for (const k of shot.schok || []) { const u = (t - k.t) / k.duur; if (u >= 0 && u < 1) { const r = toeval(77 + f * 131); sx += Math.round((r() * 2 - 1) * k.kracht * (1 - u)) * SCHERM.schaal; sy += Math.round((r() * 2 - 1) * k.kracht * (1 - u)) * SCHERM.schaal; } }
       const dx = Math.round(W / 2 - cam.x * s) + sx, dy = Math.round(H / 2 - cam.y * s) + sy;
       const dw = Math.round(sc.breed * s), dh = Math.round(sc.hoog * s);
@@ -141,6 +143,7 @@ function tekenEen(f, ctx, opties, shot) {
 
   // white flash, speed lines and the corner bracket (thin, follows the spot and grows with the zoom)
   for (const k of shot.flits || []) { const u = (t - k.t) / k.duur; if (u >= 0 && u < 1) { ctx.globalAlpha = (k.sterkte || 0.5) * (1 - u); ctx.fillStyle = k.kleur || "#ffffff"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; } }
+  tekenKlap(ctx, W, H, shot.klap, t, (k) => naarScherm && k.punt && typeof sc.anker === "function" ? naarScherm(sc.anker(k.punt, st)) : null);
   if (shot.vaart && t >= shot.vaart.van && t < shot.vaart.tot) vaartlijnen(ctx, f, (t - shot.vaart.van) / (shot.vaart.tot - shot.vaart.van));
   if (!opties.kaal && naarScherm && typeof sc.anker === "function") for (const k of KADERS) if (k.shot === shot.naam && t >= k.van && t < k.tot) tekenKader(ctx, k, t, naarScherm(sc.anker(k.anker, st)), cam.zoom);
 

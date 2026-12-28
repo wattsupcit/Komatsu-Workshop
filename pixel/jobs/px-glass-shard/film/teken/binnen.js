@@ -166,6 +166,14 @@ function teken(ctx, s, f) {
     if (s > 6.4 && s < 12.6) for (let i = 0; i < 3; i++) { const u = ((s - 6.4) * 0.8 + i / 3) % 1; const x = CX - 22 + i * 21; v.ellips(x, 524 + u * u * 90, 3, 4 + u * 2, C.bloed); v.zet(x - 1, 522 + u * u * 90, C.bloedL); }
   }
 
+  // the skin bends ahead of the glass, then snaps as it tears
+  for (const breuk of [4.57, 5.23]) {
+    const bol = s < breuk ? G(s, breuk - 0.4, breuk) : 0;
+    if (bol > 0) for (let x = CX - 55; x <= CX + 55; x++) {
+      const op = Math.round(16 * bol * (1 - ((x - CX) / 55) ** 2));
+      if (op > 0) for (let y = 340; y < 560; y++) v.zet(x, y, v.haal(x, y + op));
+    }
+  }
   if (s > 3.9 && s < 8.3) glas(v, tip(s));
 
   // platelets rush in from both cut ends and stack
@@ -236,6 +244,7 @@ function teken(ctx, s, f) {
 export default {
   naam: "binnen", breed: B, hoog: H, achtergrond: "#141b2a", teken,
   anker(n, s) {
+    if (n === "punt") return { x: CX, y: tip(s) };
     if (n === "glas") return { x: CX - 4, y: tip(s) + 30 };
     if (n === "kiem") return { x: CX + (hash(73) * 2 - 1) * gatHalf(376 + hash(63) * 112, 362) * 0.8, y: 376 + hash(63) * 112 };
     if (n === "zenuw") return { x: 196, y: 396 };

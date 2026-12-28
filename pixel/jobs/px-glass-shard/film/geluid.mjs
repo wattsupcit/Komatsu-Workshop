@@ -6,6 +6,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DUUR, LABELS, TIJDBALK, SHOTS } from "./draaiboek.js";
+import { SHOTS as ALLE } from "./draaiboek.js";
+import { demp, klapGeluid } from "./motor/klapgeluid.js";
+const KLAPPEN = ALLE.flatMap((s) => s.klap || []);
 import { bewegingen } from "./motor/zwiep.js";
 
 const SR = 48000, N = Math.round(DUUR * SR);
@@ -183,8 +186,8 @@ function effecten() {
 
 // the music sits under the effects: softer, and the whole film equally loud
 const MUZIEK = 0.42;
-if (alleen !== "effecten") { muziek(); for (let i = 0; i < N; i++) { L[i] *= MUZIEK; R[i] *= MUZIEK; } }
-if (alleen !== "muziek") effecten();
+if (alleen !== "effecten") { muziek(); for (let i = 0; i < N; i++) { L[i] *= MUZIEK; R[i] *= MUZIEK; } demp(L, R, SR, KLAPPEN); }
+if (alleen !== "muziek") { effecten(); klapGeluid(KLAPPEN, toon, ruis); }
 
 // ---------- finishing and writing out ----------
 // soft limiter: hard peaks are rounded off, the rest stays the same

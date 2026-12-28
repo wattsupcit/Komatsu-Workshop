@@ -10,7 +10,7 @@ const IN = hold([[2.6, 3.6, 240, 400, 1.5]]);
 
 export const SHOTS = [
   { naam: "stap", scene: "buiten", van: 0, tot: 1.2, st: [0, 1.2],
-    schok: [{ t: 0.6, kracht: 5, duur: 0.4 }], flits: [{ t: 0.6, duur: 0.12, sterkte: 0.6 }],
+    klap: [{ t: 0.6, kracht: 1.3, punt: "plek" }],
     camera: [{ t: 0, ...BASIS }, { t: 1.2, ...BASIS }] },
   { naam: "raak", scene: "buiten", van: 1.2, tot: 2.6, st: [1.2, 2.6], vaart: { van: 1.95, tot: 2.56 },
     camera: [{ t: 1.2, ...BASIS }, { t: 1.6, x: PLEK.x, y: 405, zoom: 2.1 }, { t: 1.95, x: PLEK.x, y: 405, zoom: 2.1 },
@@ -18,7 +18,7 @@ export const SHOTS = [
   { naam: "flits", scene: "binnen", van: 2.6, tot: 3.0, st: [8.3, 8.4], meng: 0.3, camera: IN },
   { naam: "terugspoelen", scene: "binnen", van: 3.0, tot: 3.6, st: [8.4, 3.6], effect: "rewind", camera: IN },
   { naam: "doorsnede", scene: "binnen", van: 3.6, tot: 23.8, st: [3.6, 23.8], vaart: { van: 23.3, tot: 23.77 },
-    schok: [{ t: 6.3, kracht: 4, duur: 0.35 }], flits: [{ t: 6.3, duur: 0.2, sterkte: 0.25, kleur: "#ff2a44" }],
+    klap: [{ t: 4.57, kracht: 1, punt: "punt", kleur: "#f8dcb4" }, { t: 5.23, kracht: 1.1, punt: "punt", kleur: "#ec929a" }, { t: 6.3, kracht: 0.8, punt: "zenuw", kleur: "#ffd73a" }],
     camera: hold([
       [3.6, 4.0, 240, 400, 1.5], [4.6, 6.4, 240, 440, 1.8], [6.9, 8.5, 240, 372, 2.0], [9.1, 11.3, 240, 392, 2.7],
       [11.9, 13.9, 240, 455, 1.8], [14.5, 16.8, 240, 405, 2.7], [17.4, 19.3, 240, 400, 2.3], [19.9, 21.6, 240, 462, 2.8],
