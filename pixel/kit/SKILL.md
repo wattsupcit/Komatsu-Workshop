@@ -5,11 +5,11 @@ description: Makes a new video in the "Pixel Science" style (a pixel-art explain
 
 # Pixel Science
 
-New videos in the "Pixel Science" style: short English pixel-art films (9:16, 25 s) that show what happens inside your body at a moment of pain. Everything is code, no video model is involved. The style was measured on 20 December 2026 from five videos: four by the creator who came up with the format (@8bit_sciences, for your information only, never shown on screen or in any file that gets posted) and the thumbtack film by Edwin (aindbaas / AI Treasure), the author of this skill, made for AI Century.
+New videos in the "Pixel Science" style: short English pixel-art films (9:16, length set by the story) that show what happens inside your body at a moment of pain. Everything is code, no video model is involved. The style was measured on 20 December 2026 from five videos: four by the creator who came up with the format (@8bit_sciences, for your information only, never shown on screen or in any file that gets posted) and the thumbtack film by Edwin (aindbaas / AI Treasure), the author of this skill, made for AI Century.
 
 The format in one sentence: outside you see a body part that gets hurt, the camera dives into the skin, the film rewinds and shows in slow motion what happens, then time jumps ahead until it has healed and you are back outside.
 
-Usage: `/pixel-science <topic>`, for example `/pixel-science splinter under a fingernail`. Default length 25 s.
+Usage: `/pixel-science <topic>`, for example `/pixel-science splinter under a fingernail`. The length is chosen per video.
 
 **About the names.** "Edwin" in the bibles and in `references/feedback.md` is the author of this skill; his choices there are fixed style choices. "The user" is the person you are working with now: they decide on the topic, the storyboard, the preview and the final version.
 
@@ -42,7 +42,7 @@ The four videos by the original creator are not included (they are not ours). If
 
 | What | Value |
 |---|---|
-| Length | 25 s (references 25.0 to 32.6 s, median 26.8 s) |
+| Length | no fixed length: set per video by the story (`DUUR` in `draaiboek.js`); 25 s is the example |
 | Format | 1080x1920, 30 fps, drawn on 360x640 screen pixels; 4K = 2x without blurring |
 | Voice | none; cheerful 8-bit music and effects, made in code |
 | Text on screen | English, capitals; time chip top left and at most 7 labels |
