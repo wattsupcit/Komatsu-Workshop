@@ -91,7 +91,7 @@ function drums(k, vol = 1) {
 }
 
 function muziek() {
-  // the last bar runs over the end into the start: "o-o" at the thumbtack, then three cheerful pickup notes
+  // the last bar runs over the end into the start: "o-o" at the nail, then three cheerful pickup notes
   toon({ t: maat(LAATSTE) + 1 * ACHT, duur: ACHT * 1.3, f0: hz(m("F5")), duty: 0.25, vol: 0.14, verval: 2 });
   toon({ t: maat(LAATSTE) + 3 * ACHT, duur: ACHT * 1.8, f0: hz(m("B4")), f1: hz(m("B4")) * 0.97, duty: 0.25, vol: 0.14, vib: 6, verval: 1 });
   toon({ t: maat(LAATSTE) + 1 * ACHT, duur: ACHT * 1.3, f0: hz(43), vorm: "drie", vol: 0.26 });
@@ -99,11 +99,11 @@ function muziek() {
   melodie(LAATSTE, [[null, 5], ["C5", 1], ["E5", 1], ["G5", 1]], 0, 0.13);
   for (const e of [5, 6, 7]) { toon({ t: maat(LAATSTE) + e * ACHT, duur: ACHT * 0.7, f0: hz(48 + (e - 5) * 4), vorm: "drie", vol: 0.24 }); hat(maat(LAATSTE) + e * ACHT, 0.05); }
 
-  // bar 0: the step. One cheerful note, then the pitch sags when the thumbtack hits (0.64 s).
+  // bar 0: the step. One cheerful note, then the pitch sags when the nail goes through (0.58 s).
   toon({ t: maat(0), duur: 0.165, f0: hz(m("C6")), duty: 0.25, vol: 0.13 });
   kick(maat(0));
-  toon({ t: 0.66, duur: 0.62, f0: hz(m("C6")), f1: hz(m("C4")), duty: 0.25, vol: 0.12, krom: 0.7, vib: 9, vibD: 0.02, zwel: (u) => 1 - 0.6 * u });
-  toon({ t: 0.66, duur: 0.62, f0: hz(48), f1: hz(36), vorm: "drie", vol: 0.24, krom: 0.7 });
+  toon({ t: 0.6, duur: 0.62, f0: hz(m("C6")), f1: hz(m("C4")), duty: 0.25, vol: 0.12, krom: 0.7, vib: 9, vibD: 0.02, zwel: (u) => 1 - 0.6 * u });
+  toon({ t: 0.6, duur: 0.62, f0: hz(48), f1: hz(36), vorm: "drie", vol: 0.24, krom: 0.7 });
   // tension until the dive inward: low heartbeat
   for (const t of [1.35, 1.52, 1.86, 2.03]) toon({ t, duur: 0.09, f0: 82, f1: 60, vorm: "drie", vol: 0.26 });
   // bar 1 (second half): drum roll during the rewind, runs out onto the first beat of the tune
@@ -141,118 +141,76 @@ function muziek() {
 
 // ---------- sound effects ----------
 function effecten() {
-  // heel comes down
-  toon({ t: 0.27, duur: 0.1, f0: 120, f1: 48, vorm: "drie", vol: 0.42, krom: 0.5 });
-  ruis({ t: 0.27, duur: 0.05, vol: 0.12, r0: 1800, verval: 40 });
-  // the foot slaps flat onto the thumbtack: puncture
-  ruis({ t: 0.635, duur: 0.07, vol: 0.34, r0: 16000, r1: 5000, verval: 30 });
-  toon({ t: 0.64, duur: 0.13, f0: 2400, f1: 260, duty: 0.125, vol: 0.3, krom: 0.6 });
-  toon({ t: 0.64, duur: 0.16, f0: 150, f1: 55, vorm: "drie", vol: 0.44, krom: 0.5 });
-  // throbbing pain under the foot: three dull thumps, in sync with the red rings
-  for (const [t, v] of [[1.0, 0.3], [1.39, 0.24], [1.78, 0.18]]) toon({ t, duur: 0.13, f0: 92, f1: 48, vorm: "drie", vol: v, krom: 0.6 });
-  // pain: two tones that grind against each other, vibrating fast
-  toon({ t: 0.72, duur: 0.34, f0: 932, duty: 0.25, vol: 0.13, trem: 26, pan: -0.5, zwel: (u) => 1 - u * 0.7 });
-  toon({ t: 0.72, duur: 0.34, f0: 988, duty: 0.25, vol: 0.13, trem: 26, pan: 0.5, zwel: (u) => 1 - u * 0.7 });
-  // corner bracket clicks into place
-  for (const [t, f, d] of [[1.15, 1976, 0.05], [1.23, 1976, 0.05], [1.31, 2637, 0.13]]) toon({ t, duur: d, f0: f, duty: 0.5, vol: 0.12 });
-  // the dive inward
-  toon({ t: 1.62, duur: 0.91, f0: 98, f1: 1760, duty: 0.25, vol: 0.14, krom: 2.2, trem: 30, zwel: (u) => 0.25 + 0.75 * u * u });
-  ruis({ t: 1.9, duur: 0.63, vol: 0.2, r0: 900, r1: 15000, zwel: (u) => u * u });
-  ruis({ t: 2.53, duur: 0.22, vol: 0.2, r0: 15000, r1: 1200, verval: 9 });
-  toon({ t: 2.53, duur: 0.2, f0: 90, f1: 40, vorm: "drie", vol: 0.42, krom: 0.5 });
-  // rewind, measured in the spectrogram of the original (there 3.27-3.87 s; here 3.0-3.6 s):
-  // tick, two quick whistle arcs upward, short glides downward, three tones rising together, hard stop, then one pure tone that sinks
+  const laag = (t, duur, f0, f1, vol) => toon({ t, duur, f0, f1, vorm: "drie", vol, krom: 0.5 });
+  const plop = (t) => { toon({ t, duur: 0.07, f0: 760, f1: 130, vorm: "sinus", vol: 0.5, krom: 0.5 }); ruis({ t, duur: 0.05, vol: 0.3, r0: 12000, verval: 45 }); laag(t, 0.28, 95, 38, 0.44); };
+  const zap = (t, vol, pan) => { for (let i = 0; i < 5; i++) toon({ t: t + i * 0.014, duur: 0.013, f0: i % 2 ? 3136 : 2349, duty: 0.25, vol, pan }); };
+  const blub = (t, f, vol = 0.1, pan = 0) => toon({ t, duur: 0.07, f0: f, f1: f * 2.6, vorm: "sinus", vol, krom: 1.6, pan });
+  const klik = (t, f, d = 0.05, vol = 0.12) => toon({ t, duur: d, f0: f, duty: 0.5, vol });
+  const duik = (t, duur, vol) => { toon({ t, duur, f0: 98, f1: 1760, duty: 0.25, vol, krom: 2.2, trem: 30, zwel: (u) => 0.25 + 0.75 * u * u }); ruis({ t: t + duur * 0.3, duur: duur * 0.7, vol: vol * 1.3, r0: 900, r1: 15000, zwel: (u) => u * u }); };
+  const veeg = (t) => { laag(t, 0.11, 170, 250, 0.26); laag(t + 0.11, 0.2, 120, 46, 0.4); ruis({ t: t + 0.11, duur: 0.2, vol: 0.12, r0: 5000, r1: 900, verval: 12 }); };
+
+  // step and puncture (flash at 0.58 s)
+  ruis({ t: 0.57, duur: 0.07, vol: 0.34, r0: 16000, r1: 5000, verval: 30 });
+  toon({ t: 0.58, duur: 0.13, f0: 2400, f1: 260, duty: 0.125, vol: 0.3, krom: 0.6 });
+  laag(0.58, 0.18, 150, 55, 0.44);
+  for (const [t, v] of [[0.95, 0.3], [1.34, 0.24], [1.73, 0.18]]) laag(t, 0.13, 92, 48, v);
+  for (const pan of [-0.5, 0.5]) toon({ t: 0.66, duur: 0.34, f0: pan < 0 ? 932 : 988, duty: 0.25, vol: 0.13, trem: 26, pan, zwel: (u) => 1 - u * 0.7 });
+  // blood drops on the board
+  for (const t of [1.02, 1.27, 1.57]) blub(t, 300, 0.12);
+  // corner bracket, dive, wipe
+  klik(1.35, 1976); klik(1.43, 1976); klik(1.51, 2637, 0.13);
+  duik(1.75, 0.8, 0.14);
+  veeg(2.6);
+  // tape rewind (2.9 - 3.6 s)
   {
-    const r0 = 3.0, s = (o) => toon({ vorm: "sinus", ...o });
+    const r0 = 2.9, s = (o) => toon({ vorm: "sinus", ...o });
     ruis({ t: r0, duur: 0.012, vol: 0.3, r0: 8000, verval: 40 });
     s({ t: r0 + 0.012, duur: 0.065, f0: 1215, f1: 2866, vol: 0.2 });
     s({ t: r0 + 0.077, duur: 0.04, f0: 2866, f1: 2800, vol: 0.2 });
-    s({ t: r0 + 0.055, duur: 0.055, f0: 1215, f1: 1450, vol: 0.13 });
-    s({ t: r0 + 0.115, duur: 0.035, f0: 2150, f1: 1500, vol: 0.17 });
     s({ t: r0 + 0.14, duur: 0.05, f0: 2150, f1: 1500, vol: 0.17 });
-    s({ t: r0 + 0.15, duur: 0.04, f0: 3200, f1: 2700, vol: 0.1 });
-    s({ t: r0 + 0.205, duur: 0.03, f0: 2000, f1: 3100, vol: 0.13 });
-    for (const [a, b, v] of [[850, 2000, 0.17], [680, 1130, 0.12], [590, 735, 0.1]]) s({ t: r0 + 0.13, duur: 0.195, f0: a, f1: b, vol: v, uit: 0.003 });
-    toon({ t: r0, duur: 0.325, f0: 150, f1: 230, vorm: "drie", vol: 0.1, trem: 34, uit: 0.003 });
-    s({ t: r0 + 0.335, duur: 0.185, f0: 1170, f1: 850, vol: 0.19, aan: 0.004, uit: 0.02 });
-    // slow motion kicks in: short tone that sinks away
-    s({ t: r0 + 0.535, duur: 0.085, f0: 736, f1: 514, vol: 0.13 });
-    toon({ t: r0 + 0.535, duur: 0.085, f0: 368, f1: 257, duty: 0.5, vol: 0.13 });
+    for (const [a, b, v] of [[850, 2000, 0.17], [680, 1130, 0.12], [590, 735, 0.1]]) s({ t: r0 + 0.13, duur: 0.3, f0: a, f1: b, vol: v, uit: 0.003 });
+    toon({ t: r0, duur: 0.5, f0: 150, f1: 230, vorm: "drie", vol: 0.1, trem: 34, uit: 0.003 });
+    s({ t: r0 + 0.48, duur: 0.14, f0: 1170, f1: 850, vol: 0.19, aan: 0.004, uit: 0.02 });
+    s({ t: r0 + 0.62, duur: 0.085, f0: 736, f1: 514, vol: 0.13 });
   }
-  // line wipes through the frame and the frame slides open: low hum and a dull impact (in the original also only low)
-  toon({ t: 2.6, duur: 0.11, f0: 170, f1: 250, vorm: "drie", vol: 0.26 });
-  toon({ t: 2.71, duur: 0.2, f0: 120, f1: 46, vorm: "drie", vol: 0.4, krom: 0.5 });
-  ruis({ t: 2.71, duur: 0.2, vol: 0.12, r0: 5000, r1: 900, verval: 12 });
-
-  // labels: tick per letter
-  for (const l of LABELS) [...l.tekst, ...(l.onder || "")].forEach((c, i) => { if (c !== " ") toon({ t: l.van + i / 28, duur: 0.014, f0: i % 2 ? 2093 : 1865, duty: 0.5, vol: 0.05, pan: -0.3 }); });
-  // time jump: three quick tones upward
-  // time counter: soft tick per step; at a new unit (seconds, minutes, hours, days, weeks) a bell with a wipe
+  // labels: a tick per letter
+  for (const l of LABELS) [...l.tekst, ...(l.onder || "")].forEach((c, i) => { if (c !== " ") toon({ t: l.van + i / 36, duur: 0.014, f0: i % 2 ? 2093 : 1865, duty: 0.5, vol: 0.05, pan: -0.3 }); });
+  // time chip: soft tick per step, a bell at each new unit
   const bel = (t, n, vol) => { for (const [k, a] of [[1, 1], [2.76, 0.45], [5.4, 0.22]]) toon({ t, duur: 0.5, f0: hz(n) * k, vorm: "sinus", vol: vol * a, verval: 9, pan: -0.3 }); };
   for (const tb of TIJDBALK) if (tb.icoon === "ff") {
     if (tb.groot) { bel(tb.van, 88, 0.13); bel(tb.van + 0.07, 93, 0.1); ruis({ t: tb.van - 0.06, duur: 0.24, vol: 0.09, r0: 3000, r1: 14000, zwel: (u) => Math.sin(Math.PI * u) }); }
-    else { toon({ t: tb.van, duur: 0.03, f0: 2637, duty: 0.25, vol: 0.07, pan: -0.4 }); toon({ t: tb.van + 0.04, duur: 0.03, f0: 3136, duty: 0.25, vol: 0.06, pan: -0.4 }); }
+    else { klik(tb.van, 2637, 0.03, 0.07); klik(tb.van + 0.04, 3136, 0.03, 0.06); }
   }
-  // transitions: line wipes through the frame (zip) and slides open (dull impact)
-  // dive to the healed sole just before the swap back
-  toon({ t: 20.45, duur: 0.49, f0: 196, f1: 1175, duty: 0.25, vol: 0.09, krom: 2.2, trem: 30, zwel: (u) => 0.25 + 0.75 * u * u });
-  ruis({ t: 20.6, duur: 0.34, vol: 0.12, r0: 900, r1: 12000, zwel: (u) => u * u });
-  toon({ t: 20.94, duur: 0.16, f0: 90, f1: 46, vorm: "drie", vol: 0.3, krom: 0.5 });
-  for (const t of [21.0]) { for (const [d, f] of [[0, 500], [0.1, 640]]) { toon({ t: t + d, duur: 0.05, f0: f, f1: f * 3.2, vorm: "sinus", vol: 0.17 }); toon({ t: t + d + 0.05, duur: 0.05, f0: f * 3.2, f1: f, vorm: "sinus", vol: 0.17 }); } toon({ t: t + 0.11, duur: 0.16, f0: 110, f1: 46, vorm: "drie", vol: 0.4, krom: 0.5 }); ruis({ t: t + 0.11, duur: 0.2, vol: 0.14, r0: 9000, r1: 1500, verval: 12 }); }
-  // corner bracket clicks into place on the healed spot
-  for (const [t, f] of [[21.36, 1568], [21.43, 2093]]) toon({ t, duur: 0.04, f0: f, duty: 0.5, vol: 0.11 });
-  // the puncture in slow motion: dull thud under the plop, and glowing pain pulses
-  toon({ t: 6.9, duur: 0.3, f0: 95, f1: 38, vorm: "drie", vol: 0.46, krom: 0.5 });
-  // bubbles: blood flowing and cells moving (short tones upward, like in the original)
-  const borrel = (t, f, vol = 0.1, pan = 0) => toon({ t, duur: 0.07, f0: f, f1: f * 2.6, vorm: "sinus", vol, krom: 1.6, pan });
-  [12.15, 12.42, 12.7, 12.95, 14.75, 14.95].forEach((t, i) => borrel(t, 260 + (i % 3) * 60, 0.09, i % 2 ? 0.4 : -0.4));
-  [16.2, 16.62, 17.05, 18.05, 18.5, 18.95].forEach((t, i) => borrel(t, 420 + (i % 3) * 80, 0.07, i % 2 ? -0.4 : 0.4));
-
-  // the tip dents the skin: stretching sound that rises
-  toon({ t: 6.1, duur: 0.8, f0: 150, f1: 430, vorm: "drie", vol: 0.22, krom: 1.6, vib: 13, vibD: 0.03, zwel: (u) => 0.3 + 0.7 * u });
-  toon({ t: 6.1, duur: 0.8, f0: 300, f1: 860, duty: 0.125, vol: 0.06, krom: 1.6, vib: 13, vibD: 0.03, zwel: (u) => u });
-  // and punctures through: plop, then the pin slides inward
-  toon({ t: 6.9, duur: 0.07, f0: 760, f1: 130, vorm: "sinus", vol: 0.5, krom: 0.5 });
-  ruis({ t: 6.9, duur: 0.04, vol: 0.3, r0: 12000, verval: 50 });
-  toon({ t: 6.94, duur: 0.5, f0: 70, f1: 128, duty: 0.125, vol: 0.14, trem: 44, zwel: (u) => 1 - 0.4 * u });
-  ruis({ t: 6.94, duur: 0.5, vol: 0.09, r0: 1400, r1: 2600, zwel: (u) => 1 - 0.5 * u });
-  toon({ t: 7.44, duur: 0.09, f0: 130, f1: 55, vorm: "drie", vol: 0.34 });
-  // pain nerves fire: little electric jolts
-  const zap = (t, vol, pan) => { for (let i = 0; i < 5; i++) toon({ t: t + i * 0.014, duur: 0.013, f0: i % 2 ? 3136 : 2349, duty: 0.25, vol, pan }); };
-  [6.98, 7.16, 7.33, 7.5, 7.66, 7.82].forEach((t, i) => zap(t, 0.07, i % 2 ? 0.6 : -0.6));
-  [7.92, 8.02, 8.12, 8.22, 8.32, 8.42, 8.5].forEach((t, i) => zap(t, 0.1, i % 2 ? 0.6 : -0.6));
-
-  // the pin is pulled out
-  toon({ t: 8.66, duur: 0.42, f0: 128, f1: 520, duty: 0.125, vol: 0.13, krom: 1.5, trem: 40 });
-  toon({ t: 9.08, duur: 0.06, f0: 300, f1: 900, vorm: "sinus", vol: 0.36 });
-  // blood flows into the little hole: soft bubbling, then one drop
-  for (let i = 0; i < 7; i++) toon({ t: 9.25 + i * 0.1 + rnd() * 0.03, duur: 0.05, f0: 180 + rnd() * 160, f1: 320 + rnd() * 200, vorm: "sinus", vol: 0.13 });
-  toon({ t: 10.02, duur: 0.09, f0: 1250, f1: 380, vorm: "sinus", vol: 0.3, krom: 0.6 });
-  toon({ t: 10.12, duur: 0.06, f0: 520, f1: 900, vorm: "sinus", vol: 0.16 });
-  // platelets plug the hole: little plops that rise
-  for (let i = 0; i < 8; i++) toon({ t: 10.22 + i * 0.095, duur: 0.04, f0: hz(72 + [0, 2, 4, 7, 9, 12, 14, 16][i]), duty: 0.5, vol: 0.09, verval: 30, pan: i % 2 ? 0.3 : -0.3 });
-  // scab: dry crackle
-  for (const t of [11.12, 11.24, 11.4]) ruis({ t, duur: 0.06, vol: 0.14, r0: 2600, verval: 30 });
-  // bacteria: low, nasty buzz
-  for (const t of [12.25, 12.55, 12.82]) toon({ t, duur: 0.2, f0: 123, f1: 110, duty: 0.125, vol: 0.13, vib: 21, vibD: 0.06 });
-  // white blood cells eat them up: bites
-  for (let i = 0; i < 6; i++) { const t = 13.35 + i * 0.2; toon({ t, duur: 0.07, f0: 392, f1: 784, duty: 0.5, vol: 0.1 }); toon({ t: t + 0.08, duur: 0.07, f0: 784, f1: 392, duty: 0.5, vol: 0.1 }); }
-  // new skin grows: little bells upward
-  [72, 76, 79, 84, 79, 84, 88, 91].forEach((n, i) => toon({ t: 15.65 + i * 0.21, duur: 0.16, f0: hz(n + 12), vorm: "sinus", vol: 0.1, verval: 16, pan: i % 2 ? 0.4 : -0.4 }));
-  // new connective tissue: little zips
-  for (let i = 0; i < 4; i++) toon({ t: 17.65 + i * 0.28, duur: 0.1, f0: 500, f1: 1500 + i * 150, duty: 0.125, vol: 0.08, krom: 0.7 });
-  // scab lets go and falls
-  toon({ t: 19.32, duur: 0.05, f0: 520, f1: 1040, vorm: "sinus", vol: 0.3 });
-  toon({ t: 19.38, duur: 0.42, f0: 1700, f1: 520, vorm: "sinus", vol: 0.1, krom: 0.8, zwel: (u) => 1 - u * 0.6 });
-  ruis({ t: 19.82, duur: 0.04, vol: 0.14, r0: 3200, verval: 50 });
-
+  // slow motion: the nail pushes into the flip-flop, stretches the sole skin, goes through
+  toon({ t: 4.8, duur: 1.2, f0: 110, f1: 190, vorm: "drie", vol: 0.2, vib: 11, vibD: 0.04 });
+  toon({ t: 6.0, duur: 0.2, f0: 190, f1: 430, vorm: "drie", vol: 0.24, krom: 1.6 });
+  plop(6.2);
+  toon({ t: 6.45, duur: 1.45, f0: 70, f1: 150, duty: 0.125, vol: 0.13, trem: 40 });
+  ruis({ t: 6.45, duur: 1.45, vol: 0.09, r0: 1400, r1: 2600 });
+  plop(8.2);
+  // nerves fire, then the throbbing
+  [6.3, 6.6, 6.9, 7.15, 7.4, 7.6, 7.8, 7.95, 8.1, 8.22, 8.34, 8.46].forEach((t, i) => zap(t, i < 7 ? 0.07 : 0.1, i % 2 ? 0.6 : -0.6));
+  for (const [t, v] of [[8.55, 0.32], [8.85, 0.26], [9.15, 0.2]]) laag(t, 0.14, 92, 46, v);
+  // the doctor's clamp grips (10.8) and draws the nail out (10.9 - 12.1)
+  klik(10.75, 1400, 0.04, 0.2); klik(10.83, 1100, 0.05, 0.2);
+  toon({ t: 10.9, duur: 1.0, f0: 128, f1: 520, duty: 0.125, vol: 0.14, krom: 1.5, trem: 40 });
+  toon({ t: 11.95, duur: 0.07, f0: 300, f1: 900, vorm: "sinus", vol: 0.36 });
+  for (let i = 0; i < 7; i++) blub(12.05 + i * 0.06, 180 + rnd() * 160, 0.11, i % 2 ? 0.3 : -0.3);
+  // platelets plug both holes
+  for (let i = 0; i < 10; i++) toon({ t: 12.5 + i * 0.11, duur: 0.04, f0: hz(72 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][i]), duty: 0.5, vol: 0.09, verval: 30, pan: i % 2 ? 0.3 : -0.3 });
+  // white blood cells: a bite per germ
+  for (const t of [15.75, 16.05, 16.55, 16.95, 17.15]) { toon({ t, duur: 0.07, f0: 392, f1: 784, duty: 0.5, vol: 0.11 }); toon({ t: t + 0.08, duur: 0.07, f0: 784, f1: 392, duty: 0.5, vol: 0.11 }); }
+  // fibroblasts: a little zip per strand
+  for (let i = 0; i < 6; i++) toon({ t: 18.1 + i * 0.14, duur: 0.1, f0: 500, f1: 1500 + i * 120, duty: 0.125, vol: 0.08, krom: 0.7 });
+  // new skin grows over both ends
+  [72, 76, 79, 84, 79, 84, 88, 91].forEach((n, i) => toon({ t: 20.6 + i * 0.22, duur: 0.16, f0: hz(n + 12), vorm: "sinus", vol: 0.1, verval: 16, pan: i % 2 ? 0.4 : -0.4 }));
   // back outside
-  ruis({ t: 20.92, duur: 0.42, vol: 0.2, r0: 1500, r1: 15000, zwel: (u) => Math.sin(Math.PI * u) });
-  toon({ t: 21.0, duur: 0.45, f0: 1400, f1: 180, duty: 0.25, vol: 0.09, krom: 0.5, trem: 30, zwel: (u) => 1 - u });
-  // healed: bell
-  [84, 88, 91, 96].forEach((n, i) => toon({ t: 21.65 + i * 0.07, duur: 0.22, f0: hz(n), vorm: "sinus", vol: 0.12, verval: 10 }));
-  // the thumbtack glints again
-  [95, 100, 103, 107, 103, 107].forEach((n, i) => toon({ t: 22.86 + i * 0.075, duur: 0.12, f0: hz(n), vorm: "sinus", vol: 0.085, verval: 18, pan: i % 2 ? 0.5 : -0.5 }));
+  duik(23.2, 0.74, 0.1);
+  veeg(24.0);
+  klik(24.45, 1568, 0.04, 0.11); klik(24.52, 2093, 0.04, 0.11);
+  [84, 88, 91, 96].forEach((n, i) => toon({ t: 24.8 + i * 0.07, duur: 0.22, f0: hz(n), vorm: "sinus", vol: 0.12, verval: 10 }));
+  // the nail glints again
+  [95, 100, 103, 107].forEach((n, i) => toon({ t: 26.5 + i * 0.075, duur: 0.12, f0: hz(n), vorm: "sinus", vol: 0.085, verval: 18, pan: i % 2 ? 0.5 : -0.5 }));
 }
 
 // the music sits under the effects: softer, and the whole film equally loud
@@ -262,10 +220,10 @@ if (alleen !== "muziek") effecten();
 
 // ---------- finishing and writing out ----------
 // soft limiter: hard peaks are rounded off, the rest stays the same
-const STERKTE = 1.9;
+const STERKTE = 1.95;
 let piek = 0;
 for (let i = 0; i < N; i++) { L[i] = Math.tanh(L[i] * STERKTE); R[i] = Math.tanh(R[i] * STERKTE); piek = Math.max(piek, Math.abs(L[i]), Math.abs(R[i])); }
-const schaal = Math.min(1, 0.84 / piek);
+const schaal = Math.min(1, 0.79 / piek);
 const buf = Buffer.alloc(44 + N * 4);
 buf.write("RIFF", 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write("WAVEfmt ", 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22);
 buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(N * 4, 40);

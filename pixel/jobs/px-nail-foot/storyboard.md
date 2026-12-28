@@ -1,4 +1,4 @@
-# px-nail-foot - storyboard (waiting for boss OK)
+# px-nail-foot - storyboard (approved)
 
 28 s (DUUR = 28, 840 frames), 1080x1920, 30 fps. No voice. One-shot.
 Difference from the thumbtack film: the nail goes right through a flip-flop and the whole foot.

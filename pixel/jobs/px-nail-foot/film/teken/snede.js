@@ -101,7 +101,7 @@ function bouwBasis() {
 
 // tip of the nail (world y). Below 600 = gone.
 function tipY(st) {
-  const S = [[0, 556], [3.6, 556], [4.8, 540], [6.0, 488], [6.45, 470], [7.9, 172], [8.15, 160], [8.3, 106], [10.9, 106], [11.3, 190], [12.1, 660], [99, 660]];
+  const S = [[0, 556], [3.6, 556], [4.8, 540], [6.0, 488], [6.45, 470], [7.9, 172], [8.15, 160], [8.3, 106], [10.9, 106], [11.9, 200], [12.35, 660], [99, 660]];
   for (let i = 1; i < S.length; i++) if (st <= S[i][0]) return lerp(S[i - 1][1], S[i][1], tussen(st, S[i - 1][0], S[i][0]));
   return 660;
 }
@@ -123,7 +123,15 @@ function spijker(v, tip) {
   }
 }
 
-const kiem = (v, x, y, s) => { if (s <= 0.2) return; const w = Math.round(5 * s), h = Math.round(3 * s); v.blok(x - w - 1, y - h - 1, w * 2 + 3, h * 2 + 3, rgb("#123a10")); v.blok(x - w, y - h, w * 2 + 1, h * 2 + 1, rgb("#58c83a")); v.blok(x - w, y - h, w + 1, 1, rgb("#c4ff9a")); v.zet(x + 1, y, rgb("#1e6a18")); };
+// germ: a wriggling rod with a tail, so it reads as something alive
+const kiem = (v, x, y, s, hoek = 0) => {
+  if (s <= 0.2) return;
+  const c = Math.cos(hoek), n = Math.sin(hoek), L = 5 * s, r = Math.max(1, Math.round(3.4 * s));
+  for (let j = 1; j <= 7 * s; j++) v.zet(Math.round(x - c * (L + r + j)), Math.round(y - n * (L + r + j) + Math.sin(j * 1.3 + hoek * 9) * 1.5), rgb("#9ae060"));
+  for (const [dr, k] of [[1, "#123a10"], [0, "#58c83a"]]) for (let u = -L; u <= L; u += 1) v.schijf(Math.round(x + c * u), Math.round(y + n * u), r + dr, rgb(k));
+  for (let u = -L; u <= L * 0.4; u += 1) v.zet(Math.round(x + c * u), Math.round(y + n * u - r * 0.5), rgb("#c4ff9a"));
+  v.zet(Math.round(x + c * 2), Math.round(y + n * 2 + 1), rgb("#1e6a18")); v.zet(Math.round(x - c * 3), Math.round(y - n * 3), rgb("#1e6a18"));
+};
 const KIEMEN = [[296, 232], [305, 286], [295, 322], [306, 352], [297, 398]];
 const AFWEER = [{ van: [196, 318], kiem: 2, t: 14.8 }, { van: [404, 366], kiem: 3, t: 15.1 }, { van: [412, 262], kiem: 1, t: 15.6 }, { van: [192, 236], kiem: 0, t: 16.0 }, { van: [190, 404], kiem: 4, t: 16.2 }];
 
@@ -210,7 +218,7 @@ function kiemen(v, st) {
     if (ky > 560 && st >= 10.9) return;
     const opDeSpijker = st < 10.9, kx = opDeSpijker ? CX + (i % 2 ? 7 : -7) : x + Math.round(Math.sin(st * 4 + i * 2) * 1.5);
     const glij = gladTussen(st, 10.9, 11.6);
-    kiem(v, Math.round(opDeSpijker ? kx : lerp(CX + (i % 2 ? 7 : -7), kx, glij)), Math.round(ky), s);
+    kiem(v, Math.round(opDeSpijker ? kx : lerp(CX + (i % 2 ? 7 : -7), kx, glij)), Math.round(ky), s, (i % 2 ? -0.7 : 0.7) + i * 0.25 + Math.sin(st * 5 + i * 2) * 0.3);
   });
 }
 

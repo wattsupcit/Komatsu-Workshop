@@ -11,10 +11,10 @@ const IN = [
 export const SHOTS = [
   { naam: "stap", scene: "buiten", van: 0.0, tot: 1.2, st: [0.0, 1.2],
     schok: [{ t: 0.58, kracht: 5, duur: 0.34 }], flits: [{ t: 0.58, duur: 0.12, sterkte: 0.65 }],
-    camera: [{ t: 0.0, x: 200, y: 352, zoom: 1.08 }, { t: 1.2, x: 202, y: 352, zoom: 1.16 }] },
+    camera: [{ t: 0.0, x: 186, y: 346, zoom: 1.06 }, { t: 1.2, x: 188, y: 346, zoom: 1.09 }] },
   { naam: "raak", scene: "buiten", van: 1.2, tot: 2.6, st: [1.2, 2.2], vaart: { van: 1.9, tot: 2.56 },
     camera: [
-      { t: 1.2, x: 202, y: 352, zoom: 1.16 },
+      { t: 1.2, x: 188, y: 346, zoom: 1.09 },
       { t: 1.8, x: 224, y: 382, zoom: 1.45 },
       { t: 2.53, x: 224.5, y: 379, zoom: 10.0, ease: "in" },
       { t: 2.95, x: 224.5, y: 379, zoom: 10.0 },
@@ -50,8 +50,8 @@ export const SHOTS = [
       { t: 24.35, x: 238, y: 254, zoom: 10.0 },
       { t: 24.65, x: 238, y: 262, zoom: 3.6 },
       { t: 25.3, x: 214, y: 320, zoom: 1.4 },
-      { t: 26.4, x: 200, y: 352, zoom: 1.08 },
-      { t: 28.0, x: 200, y: 352, zoom: 1.08 },
+      { t: 26.4, x: 186, y: 346, zoom: 1.06 },
+      { t: 28.0, x: 186, y: 346, zoom: 1.06 },
     ] },
 ];
 
@@ -69,10 +69,10 @@ export const TIJDBALK = [
   T(19.4, 20.8, "WEEK 1", true), T(20.8, 22.4, "WEEK 2"), T(22.4, 23.4, "WEEK 4"), T(23.4, 27.4, "WEEK 6"),
 ];
 
-const P = { x: 22, y: 122 };
+const P = { x: 40, y: 122 };
 export const LABELS = [
   { van: 4.6, tot: 6.9, tekst: "RUSTY NAIL", onder: "CARRIES GERMS IN", pos: P, anker: "spijker" },
-  { van: 10.2, tot: 12.2, tekst: "DOCTOR", onder: "PULLS IT OUT", pos: P, anker: "tang" },
+  { van: 10.2, tot: 11.95, tekst: "DOCTOR", onder: "PULLS IT OUT", pos: P, anker: "tang" },
   { van: 12.7, tot: 14.6, tekst: "PLATELETS", onder: "PLUG THE HOLES", pos: P, anker: "plaatjes" },
   { van: 15.4, tot: 17.4, tekst: "WHITE BLOOD CELLS", onder: "EAT THE GERMS", pos: P, anker: "afweer" },
   { van: 18.1, tot: 20.1, tekst: "FIBROBLASTS", onder: "FILL THE TUNNEL", pos: P, anker: "vezels" },

@@ -124,7 +124,7 @@ export function tijdbalkCellen(icoon, tekst) {
   return { cellen: c, breed: tx + tekstBreedte(tekst) };
 }
 
-export const TIJDBALK_POS = { x: 18, y: 76 };
+export const TIJDBALK_POS = { x: 40, y: 76 };
 
 export function tekenTijdbalk(ctx, item) {
   if (!item) return;
