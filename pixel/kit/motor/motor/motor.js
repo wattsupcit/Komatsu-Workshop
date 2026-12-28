@@ -117,6 +117,7 @@ function tekenEen(f, ctx, opties, shot) {
       ctx.fillStyle = sc.achtergrond || "#000";
       ctx.fillRect(0, 0, W, H);
       const klap = schokCamera(shot.klap, t, f);
+      cam.draai = (cam.draai || 0) + klap.draai;
       const s = SCHERM.schaal * cam.zoom * klap.zoom;
       let sx = klap.sx * SCHERM.schaal, sy = klap.sy * SCHERM.schaal;
       for (const k of shot.schok || []) { const u = (t - k.t) / k.duur; if (u >= 0 && u < 1) { const r = toeval(77 + f * 131); sx += Math.round((r() * 2 - 1) * k.kracht * (1 - u)) * SCHERM.schaal; sy += Math.round((r() * 2 - 1) * k.kracht * (1 - u)) * SCHERM.schaal; } }

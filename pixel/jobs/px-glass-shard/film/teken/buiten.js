@@ -1,5 +1,6 @@
 // Outside: a kitchen floor, a bare foot and one upright glass shard. Toes point left.
 import { Veld, rgb as K, hash, hash2, ruis2, klem, lerp, gladTussen as G, raster } from "./pix.js";
+import { OMTREK, VLAK, punten } from "./scherf.js";
 
 const B = 400, H = 700, VLOER = 362, PX = 216, PY = 442;
 const C = {
@@ -82,22 +83,23 @@ function lijst(v, f) {
 }
 
 function scherf(v, f) {
-  om(v, [[184, 450], [200, 436], [214, 404], [222, 430], [233, 424], [248, 450], [216, 455]], C.glas);
-  v.veelhoek([[214, 409], [220, 434], [232, 429], [246, 449], [218, 452]], C.glasD);
-  v.lijn(211, 414, 196, 444, C.glasL, 3);
-  if (f % 42 < 9) { v.blok(206, 404, 17, 2, C.glasL); v.blok(213, 396, 2, 18, C.glasL); }
+  om(v, punten(OMTREK, PX, 404, 46), C.glas);
+  v.veelhoek(punten(VLAK, PX, 404, 46), C.glasD);
+  v.lijn(PX - 1, 409, PX - 6, 444, C.glasL, 2);
+  if (f % 42 < 9) { v.blok(PX - 8, 404, 17, 2, C.glasL); v.blok(PX - 1, 396, 2, 18, C.glasL); }
 }
 
 // pose as a function of story time: lift above the pressed position and tilt (positive = toes up)
+const RUST = PY - 414;   // foot height when it rests on the shard
 function houding(s, f) {
   if (s >= 100) {
     const lift = 56 + 8 * Math.sin(Math.PI * klem((s - 100.4) / 3.8));
     return { lift, hoek: 0.12 * G(s, 102.6, 103.8) + 0.02 };
   }
-  if (s < 0.6) return { lift: lerp(56, 0, klem(s / 0.6) ** 1.6), hoek: lerp(0.14, 0, G(s, 0.35, 0.6)) };
-  if (s < 0.85) return { lift: 0, hoek: 0 };
+  if (s < 0.6) return { lift: lerp(56, 0, klem(s / 0.6) ** 1.6) + RUST, hoek: lerp(0.14, -0.22, G(s, 0.35, 0.6)) };
+  if (s < 0.85) return { lift: RUST, hoek: -0.22 };
   const a = G(s, 0.85, 1.15), tril = (1 - G(s, 1.6, 2.6) * 0.5) * a;
-  return { lift: 92 * a + Math.sin(f * 2.3) * 2.5 * tril, hoek: -0.17 * a };
+  return { lift: RUST + 70 * a + Math.sin(f * 2.3) * 2.5 * tril, hoek: -0.22 + 0.05 * a };
 }
 
 const VOET = [[-4, 0], [16, -4], [29, -18], [30, -36], [22, -58], [20, -84], [-24, -84], [-28, -64], [-44, -48], [-74, -34], [-102, -24], [-115, -26], [-128, -21], [-134, -10], [-129, -2], [-117, 0], [-106, -4], [-97, 0], [-86, 0], [-66, -10], [-40, -10], [-18, -2]];
@@ -135,7 +137,7 @@ function voet(v, s, f) {
     if (d >= 1) { v.ellips(p[0] + 3, 453, 9, 3, C.bloedD); v.ellips(p[0] + 3, 452, 6, 2, C.bloed); }
   }
   // impact lines
-  if (s >= 0.6 && s < 1.0) for (let i = 0; i < 9; i++) { const a = Math.PI * (0.02 + i / 8 * 0.96), r0 = 36 + (s - 0.6) * 70; v.lijn(PX - Math.cos(a) * r0, 440 + Math.sin(a) * r0 * 0.6, PX - Math.cos(a) * (r0 + 20), 440 + Math.sin(a) * (r0 + 20) * 0.6, i % 2 ? C.geel : C.glasL, 3); }
+  if (s >= 0.6 && s < 1.0) for (let i = 0; i < 9; i++) { const a = Math.PI * (0.02 + i / 8 * 0.96), r0 = 36 + (s - 0.6) * 70; v.lijn(PX - Math.cos(a) * r0, 412 + Math.sin(a) * r0 * 0.6, PX - Math.cos(a) * (r0 + 20), 412 + Math.sin(a) * (r0 + 20) * 0.6, i % 2 ? C.geel : C.glasL, 3); }
 }
 
 export default {
@@ -148,6 +150,6 @@ export default {
   },
   anker(n, s) {
     const { lift } = houding(s, 0);
-    return s >= 100 ? { x: PX, y: PY - lift - 4 } : { x: PX, y: 436 - lift };
+    return s >= 100 ? { x: PX, y: PY - lift - 4 } : { x: PX, y: 414 - (lift - RUST) };
   },
 };

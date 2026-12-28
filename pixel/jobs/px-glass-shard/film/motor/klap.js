@@ -10,17 +10,18 @@ export function vries(klappen = [], t) {
 }
 // camera change at film time t: zoom factor and shake in screen pixels
 export function schokCamera(klappen = [], t, f) {
-  let zoom = 1, sx = 0, sy = 0;
+  let zoom = 1, sx = 0, sy = 0, draai = 0;
   for (const k of klappen) {
     const d = t - k.t, K = k.kracht || 1;
     if (d >= -0.3 && d < 0) zoom *= 1 - 0.035 * K * Math.sin(Math.PI * (d + 0.3) / 0.3);
     else if (d >= 0 && d < 0.6) {
       const uit = Math.pow(1 - d / 0.6, 2);
       zoom *= 1 + 0.13 * K * uit;
+      draai += 2.4 * K * Math.sin((d / 0.3) * 2 * Math.PI) * Math.pow(1 - d / 0.6, 3) * 1.6;   // tilt left, right, level
       if (d >= VRIES) { const r = toeval(911 + f * 373); sx += (r() * 2 - 1) * 8 * K * uit; sy += (r() * 2 - 1) * 10 * K * uit; }
     }
   }
-  return { zoom, sx: Math.round(sx), sy: Math.round(sy) };
+  return { zoom, sx: Math.round(sx), sy: Math.round(sy), draai };
 }
 // drawn over the picture, under the text
 export function tekenKlap(ctx, W, H, klappen = [], t, plek) {

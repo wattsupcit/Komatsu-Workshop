@@ -1,5 +1,6 @@
 // Inside: cross-section of the heel. Sole points down, the glass comes from below.
 import { Veld, rgb, meng, hash, hash2, ruis2, klem, lerp, gladTussen as G, raster } from "./pix.js";
+import { OMTREK, VLAK, punten } from "./scherf.js";
 
 const B = 480, H = 720, CX = 240;
 const K = (h) => rgb(h);
@@ -102,11 +103,10 @@ const diep = (s) => (s < 6.9 ? klem(tip(s), 362, 560) : 362);
 const krimp = (s) => G(s, 17.3, 21.3);                    // wound floor rises as the gap rebuilds
 
 function glas(v, t) {
-  const x = CX;
-  v.veelhoek([[x, t - 3], [x + 10, t + 34], [x + 25, t + 96], [x + 30, t + 420], [x - 24, t + 420], [x - 21, t + 110], [x - 11, t + 44]], C.lijn);
-  v.veelhoek([[x, t], [x + 8, t + 34], [x + 23, t + 96], [x + 27, t + 420], [x - 21, t + 420], [x - 18, t + 108], [x - 8, t + 44]], C.glas);
-  v.veelhoek([[x, t + 4], [x + 4, t + 60], [x + 1, t + 420], [x + 27, t + 420], [x + 23, t + 96], [x + 8, t + 34]], C.glasD);
-  v.lijn(x - 2, t + 14, x - 14, t + 110, C.glasL, 2); v.lijn(x + 12, t + 80, x + 17, t + 130, C.glasL, 1);
+  v.veelhoek(punten(OMTREK, CX, t - 4, 728), C.lijn);
+  v.veelhoek(punten(OMTREK, CX, t, 720), C.glas);
+  v.veelhoek(punten(VLAK, CX, t, 720), C.glasD);
+  v.lijn(CX - 3, t + 22, CX - 40, t + 300, C.glasL, 2);
 }
 
 function cel(v, x, y, r, f, i, vul, rand, kern) {
