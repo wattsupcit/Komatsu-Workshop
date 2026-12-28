@@ -57,8 +57,8 @@ function teken(ctx, st) {
   const sinds=st-HIT;
   if(sinds>0 && st<15.8){ const top=236+D, weg=1-gladTussen(st,11.6,12.6);
     const w=Math.round(120*gladTussen(st,HIT,9.0)*(1-gladTussen(st,13.6,15.6)));
-    for(let x=-w;x<=w;x++){ const y=Math.round(236+(x*x)/2600+D*vorm(300+x)), dik=Math.round(3+6*(1-Math.abs(x)/(w+1))); v.blok(300+x,y-dik+2,1,dik,K.bloed); v.zet(300+x,y-dik+2,K.bloedL); }
-    for(const s of [-1,1]) for(let k=0;k<3;k++){ const x=s*(22+k*30); if(Math.abs(x)>=w) continue; const n=Math.round(34*gladTussen(st,HIT+0.6+k*0.5,HIT+2.6+k*0.5)); v.blok(300+x,Math.round(238+D*vorm(300+x)),4,n,K.bloed); v.schijf(302+x,238+D*vorm(300+x)+n,3,K.bloed); }
+    for(let x=-w;x<=w;x++){ if(Math.abs(x)<64*open) continue; const y=Math.round(236+(x*x)/2600+D*vorm(300+x)), dik=Math.round(3+6*(1-Math.abs(x)/(w+1))); v.blok(300+x,y-dik+2,1,dik,K.bloed); v.zet(300+x,y-dik+2,K.bloedL); }
+    for(const s of [-1,1]) for(let k=0;k<3;k++){ const x=s*(22+k*30); if(Math.abs(x)>=w || Math.abs(x)<64*open) continue; const n=Math.round(34*gladTussen(st,HIT+0.6+k*0.5,HIT+2.6+k*0.5)); v.blok(300+x,Math.round(238+D*vorm(300+x)),4,n,K.bloed); v.schijf(302+x,238+D*vorm(300+x)+n,3,K.bloed); }
     // torn muscle fibers hanging into the wound
     if(open<0.05) for(let k=0;k<5;k++){ const y=247+D+k*6, g=gladTussen(st,HIT+0.1+k*0.06,HIT+0.5+k*0.06)*(1-huidDicht);
       if(g>0) for(const s of [-1,1]){ const x0=300+s*(26-k*3), x1=300+s*(9-k)*(1.4-g*0.4); v.lijn(x0,y,x1,y+7*g+(s>0?3:0),K.bloedD,3); v.lijn(x0,y-1,x1,y+6*g+(s>0?3:0),K.bloedL,1); } }
