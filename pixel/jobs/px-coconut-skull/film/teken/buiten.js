@@ -47,6 +47,16 @@ function teken(ctx, st) {
   else { const u=tussen(na,0.12,0.8); kokosnoot(v,200+u*108,(cy-112)+u*u*(600-cy+112)-Math.sin(Math.PI*Math.min(1,u*1.3))*60,Math.round(38-u*4),na*6);
     if(na<0.7){ for(let i=0;i<10;i++){const a=Math.PI+ i*Math.PI/9, r0=30+na*120; v.lijn(200+Math.cos(a)*r0,cy-70+Math.sin(a)*r0*0.7,200+Math.cos(a)*(r0+18),cy-70+Math.sin(a)*(r0+18)*0.7,K.wit,3);} }
     if(na>0.15){ const n=Math.round(gladTussen(na,0.15,0.9)*46); for(const [x,l] of [[196,n],[214,n*0.6]]){ v.blok(x,cy-66,4,l,K.bloed); v.schijf(x+1,cy-66+l,3,K.bloed);} v.ellips(200,cy-66,16,5,K.bloedD);} }
+  // heavier hit: scalp splits, blood spurts, runs down the face and soaks the shirt
+  if(!heel && na>0){ const o=gladTussen(na,0.02,0.16), top=cy-68;
+    v.veelhoek([[200-26*o,top],[194,top-5*o],[201,top+10*o],[207,top-3*o],[200+28*o,top+2],[206,top+5*o],[197,top+15*o],[190,top+6*o]],K.bloedD);
+    v.pad([[200-22*o,top+1],[195,top+4],[201,top+9*o],[208,top+3],[200+23*o,top+2]],K.bloedL,2);
+    for(const [x,len,d] of [[187,104,0.1],[213,132,0.22],[250,88,0.4],[155,70,0.55]]){ const n=Math.round(len*gladTussen(na,d,d+0.9));
+      for(let i=0;i<n;i++){ const X=Math.round(x+Math.sin(i/13+x)*3); v.blok(X-2,top+6+i,i<n*0.5?6:4,1,K.bloed); v.zet(X-2,top+6+i,K.bloedD); }
+      if(n>4) v.schijf(x+Math.round(Math.sin(n/13+x)*3),top+6+n,4,K.bloed); }
+    const vlek=gladTussen(na,0.6,1.5); if(vlek>0.05) v.ellips(208,548,26*vlek,17*vlek,K.bloedD);
+    for(let i=0;i<60;i++){ const a=na-0.02-hash(i+60)*0.5; if(a<=0||a>0.6) continue;
+      const x=200+(hash(i+61)-0.5)*330*a, y=top-(90+hash(i+62)*150)*a+430*a*a; v.schijf(x,y,i%4?2:4,i%3?K.bloed:K.bloedL); } }
   v.naarCtx(ctx);
 }
 const anker=(n,st)=>({x:200,y:st>=50?356:364});

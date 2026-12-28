@@ -53,6 +53,32 @@ function teken(ctx, st) {
   if(st>HIT+0.3 && open<0.05){ const w=1-huidDicht;
     if(w>0){ v.veelhoek([[300-9*w,236+D],[300+9*w,236+D],[300,236+D+36*w]],K.bloed); for(let i=0;i<22;i++){const u=(st*0.5+hash(i))%1; if(st<11.8) v.schijf(300+(hash(i+1)-0.5)*70*u,236+D-22*Math.sin(Math.PI*u)+u*20,2,K.bloed);} }
     if(st>15.4 && st<18.6) for(let y=240;y<268;y+=9) v.lijn(290,y,310,y+4,K.lijn,2); }
+  // heavier damage: spurting and pooling blood, torn fibers, burst vessels, bone shards, nerves firing
+  const sinds=st-HIT;
+  if(sinds>0 && st<15.8){ const top=236+D, weg=1-gladTussen(st,11.6,12.6);
+    const w=Math.round(120*gladTussen(st,HIT,9.0)*(1-gladTussen(st,13.6,15.6)));
+    for(let x=-w;x<=w;x++){ const y=Math.round(236+(x*x)/2600+D*vorm(300+x)), dik=Math.round(3+6*(1-Math.abs(x)/(w+1))); v.blok(300+x,y-dik+2,1,dik,K.bloed); v.zet(300+x,y-dik+2,K.bloedL); }
+    for(const s of [-1,1]) for(let k=0;k<3;k++){ const x=s*(22+k*30); if(Math.abs(x)>=w) continue; const n=Math.round(34*gladTussen(st,HIT+0.6+k*0.5,HIT+2.6+k*0.5)); v.blok(300+x,Math.round(238+D*vorm(300+x)),4,n,K.bloed); v.schijf(302+x,238+D*vorm(300+x)+n,3,K.bloed); }
+    // torn muscle fibers hanging into the wound
+    if(open<0.05) for(let k=0;k<5;k++){ const y=247+D+k*6, g=gladTussen(st,HIT+0.1+k*0.06,HIT+0.5+k*0.06)*(1-huidDicht);
+      if(g>0) for(const s of [-1,1]){ const x0=300+s*(26-k*3), x1=300+s*(9-k)*(1.4-g*0.4); v.lijn(x0,y,x1,y+7*g+(s>0?3:0),K.bloedD,3); v.lijn(x0,y-1,x1,y+6*g+(s>0?3:0),K.bloedL,1); } }
+    // spurts
+    if(weg>0) for(let i=0;i<46;i++){ const u=(st*1.25+hash(i+90))%1, x=300+(hash(i+91)-0.5)*190*u, y=top-(90+hash(i+92)*90)*u+110*u*u; v.schijf(x,y,((1-u)*3.5+1)*weg,i%3?K.bloed:K.bloedL); }
+    // burst vessels under the skull
+    for(const [bx,d] of [[246,0.25],[356,0.55]]) if(sinds>d && st<12.4){ const by=350+(bx-300)**2/2600+D*vorm(bx);
+      v.lijn(bx-16,by-8,bx-3,by,K.bloedD,4); v.lijn(bx+4,by+3,bx+17,by+11,K.bloedD,4);
+      for(let i=0;i<9;i++){ const u=(st*1.8+hash(i+bx))%1; v.schijf(bx+(hash(i+bx+1)-0.5)*34*u,by+u*26,2.6*(1-u)+1,K.bloedL); } }
+    // bone shards: driven down into the brain cover, one up through the scalp
+    if(st<12.4){ const g=gladTussen(st,HIT+0.15,HIT+0.9);
+      for(const [x,y,r,sch] of [[268,346,13,6],[296,358,16,-7],[327,348,12,5],[314,366,8,-3]]){ if(g<=0) continue;
+        const Y=Math.round(y+D+(y>300?10*g:-16*g)), punten=[[x-r,Y-r*0.15],[x+sch*0.6,Y-r*0.9],[x+r*0.25,Y-r*0.2],[x+r*1.1,Y+r*0.35],[x-sch*0.3,Y+r*0.5]];
+        v.veelhoek(punten,K.bot); v.pad([...punten,punten[0]],K.lijn,2); v.zet(x,Y-2,K.botL); } }
+    // a sharp piece of bone breaks up through the torn scalp
+    if(st<12.4){ const g=gladTussen(st,HIT+0.4,HIT+1.3); if(g>0){ const y=284+D, p=[[262,y],[268,y-20*g],[266,y-30*g],[281,y-56*g],[279,y-28*g],[284,y-18*g],[282,y]];
+      v.veelhoek(p,K.bot); v.pad(p,K.lijn,2); v.lijn(279,y-50*g,277,y-30*g,K.bloed,3); } }
+    // nerves firing
+    if(sinds<2.6 && Math.floor(st*12)%3) for(let i=0;i<8;i++){ const a=Math.PI*(0.05+i/7*0.9), r=70+((st*60+i*11)%34), x=300+Math.cos(a)*r*1.3, y=262-Math.sin(a)*r*0.7+D;
+      v.pad([[x,y],[x+Math.cos(a)*9+5,y-Math.sin(a)*9],[x+Math.cos(a)*13-4,y-Math.sin(a)*15],[x+Math.cos(a)*24,y-Math.sin(a)*24]],rgb("#ffe34d"),2); } }
   // surgeons: suction tube and forceps
   if(open>0.3 && st<15){
     const uit=gladTussen(st,13.9,14.6)*150, sx=318, sy=lerp(60,352,gladTussen(st,11.9,12.5))-uit;

@@ -174,7 +174,8 @@ function effecten() {
     if (tb.groot) { bel(tb.van, 88, 0.13); bel(tb.van + 0.07, 93, 0.1); ruis({ t: tb.van - 0.06, duur: 0.24, vol: 0.09, r0: 3000, r1: 14000, zwel: (u) => Math.sin(Math.PI * u) }); }
     else { toon({ t: tb.van, duur: 0.03, f0: 2637, duty: 0.25, vol: 0.07, pan: -0.4 }); toon({ t: tb.van + 0.04, duur: 0.03, f0: 3136, duty: 0.25, vol: 0.06, pan: -0.4 }); }
   }
-  thud(5.2, 0.5); crack(5.22); crack(5.7);
+  thud(5.2, 0.5); crack(5.22); crack(5.7); crack(6.15);
+  for (const t of [0.86, 5.3, 5.75]) ruis({ t, duur: 0.22, vol: 0.2, r0: 2600, r1: 500, verval: 10 });
   toon({ t: 7.5, duur: 0.09, f0: 760, f1: 130, vorm: "sinus", vol: 0.45 });
   for (let i = 0; i < 16; i++) toon({ t: 7.6 + i * 0.22, duur: 0.06, f0: 200 + rnd() * 160, f1: 420 + rnd() * 200, vorm: "sinus", vol: 0.11 });
   for (const t of [9.2, 9.6, 10.0, 10.5, 11.1]) { toon({ t, duur: 0.1, f0: 90, f1: 55, vorm: "drie", vol: 0.34 }); toon({ t: t + 0.14, duur: 0.1, f0: 80, f1: 50, vorm: "drie", vol: 0.24 }); }
