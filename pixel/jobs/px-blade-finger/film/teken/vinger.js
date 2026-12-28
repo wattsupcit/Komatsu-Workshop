@@ -470,22 +470,23 @@ function tekenHand(v, st, S, W) {
 function tekenMes(v, S, st) {
   const tipY = Math.round(S.knifeY);
   const topBladeY = tipY - 166;
+  const heelY = topBladeY + 26;
 
-  // Handle angled cleanly up-right (x = 212..395, clear of top safe-zone notch)
-  const hx0 = 212, hy0 = topBladeY + 14;
+  // Handle angled cleanly up-right from bolster (hx0 = 232), clear of top safe-zone notch
+  const hx0 = 232, hy0 = topBladeY + 14;
   const hPts = [
     [hx0 - 8, hy0 + 18],
     [hx0 + 4, hy0 - 10],
-    [hx0 + 180, hy0 - 86],
-    [hx0 + 190, hy0 - 68],
-    [hx0 + 182, hy0 - 50],
+    [hx0 + 168, hy0 - 82],
+    [hx0 + 178, hy0 - 64],
+    [hx0 + 170, hy0 - 46],
     [hx0 + 14, hy0 + 28],
     [hx0 - 6, hy0 + 34],
   ];
   const hMask = new Uint8Array(B * H);
   vul(hPts, hMask);
-  for (let y = Math.max(0, hy0 - 94); y < Math.min(H, hy0 + 42); y++) {
-    for (let x = Math.max(0, hx0 - 12); x < Math.min(B, hx0 + 194); x++) {
+  for (let y = Math.max(0, hy0 - 90); y < Math.min(H, hy0 + 42); y++) {
+    for (let x = Math.max(0, hx0 - 12); x < Math.min(B, hx0 + 182); x++) {
       const i = y * B + x;
       if (!hMask[i]) continue;
       if (y === 0 || x === 0 || x === B - 1 || !hMask[i - 1] || !hMask[i + 1] || !hMask[i - B] || !hMask[i + B]) {
@@ -497,42 +498,35 @@ function tekenMes(v, S, st) {
     }
   }
   // Three classic steel rivets on the chef's knife handle
-  for (const [rx, ry] of [[hx0 + 42, hy0 - 4], [hx0 + 92, hy0 - 26], [hx0 + 142, hy0 - 48]]) {
+  for (const [rx, ry] of [[hx0 + 40, hy0 - 4], [hx0 + 88, hy0 - 25], [hx0 + 136, hy0 - 46]]) {
     v.schijf(rx, ry, 3.2, K.greepR);
     v.schijf(rx, ry, 2.2, K.klink);
     v.zet(rx - 1, ry - 1, K.wit);
   }
 
-  // ONE continuous solid chef's knife blade from curved spine crest down to tipY.
-  // Lower edge holds exact width 6 wp (x = 183..188, centered at CUT_X = 186) so zoom-10 matches snede.js!
-  const edgeLockY = tipY - 62; // straight vertical wedge runs from edgeLockY..tipY-4
-  const heelY = topBladeY + 28;
+  // ONE wide, bold continuous curved chef's knife blade (50 wp wide at heel, zero skinny stick!)
   const smear = S.cut > 0 ? glad(tussen(st, 0.52, 0.85)) : 0;
-
   for (let y = Math.max(0, topBladeY); y <= tipY; y++) {
     let xL, xR;
-    if (y < topBladeY + 16) {
-      // Smooth curved spine crest arching from bolster left toward the front edge
-      const u = (y - topBladeY) / 16;
-      xL = Math.round(lerp(202, CUT_X - 3, Math.sqrt(u)));
+    if (y < topBladeY + 18) {
+      const uTop = (y - topBladeY) / 18;
+      xL = Math.round(lerp(212, CUT_X - 3, Math.sqrt(uTop)));
     } else if (y <= tipY - 4) {
       xL = CUT_X - 3;
     } else {
-      const u = (y - (tipY - 4)) / 4;
-      xL = Math.round(lerp(CUT_X - 3, CUT_X - 1, u));
+      const uTip = (y - (tipY - 4)) / 4;
+      xL = Math.round(lerp(CUT_X - 3, CUT_X - 1, uTip));
     }
 
     if (y < heelY) {
-      xR = 214;
-    } else if (y < edgeLockY) {
-      // Graceful continuous convex chef's knife belly curving seamlessly into the 6 wp edge
-      const t = (y - heelY) / Math.max(1, edgeLockY - heelY);
-      xR = Math.round(lerp(214, CUT_X + 2, Math.pow(t, 0.82)));
+      xR = 233;
     } else if (y <= tipY - 4) {
-      xR = CUT_X + 2;
+      const u = (tipY - y) / Math.max(1, tipY - heelY);
+      const width = 4 + 46 * Math.pow(u, 1.52);
+      xR = Math.round((CUT_X - 3) + width);
     } else {
-      const u = (y - (tipY - 4)) / 4;
-      xR = Math.round(lerp(CUT_X + 2, CUT_X, u));
+      const uTip = (y - (tipY - 4)) / 4;
+      xR = Math.round(lerp(CUT_X + 1, CUT_X, uTip));
     }
 
     for (let x = xL; x <= xR; x++) {
@@ -542,21 +536,21 @@ function tekenMes(v, S, st) {
       const span = Math.max(1, xR - xL);
       const f = (x - xL) / span;
       let col;
-      if (f < 0.22) col = K.staalL;
-      else if (f < 0.48) col = K.staalM;
-      else if (f < 0.76) col = K.staal;
+      if (f < 0.16) col = K.staalL;
+      else if (f < 0.44) col = K.staalM;
+      else if (f < 0.74) col = K.staal;
       else col = K.staalD;
-      // Crisp diagonal metallic sheen across the broad upper blade
+      // Diagonal brushed metallic sheen across the broad steel cheek
       if (span > 10) {
-        const sheen = Math.abs((y - topBladeY - 22) - (x - xL) * 1.9);
-        if (sheen < 6.5) col = meng(col, K.staalL, 0.48);
-        else if (Math.abs(sheen - 10) < 2) col = meng(col, K.wit, 0.35);
+        const sheen = Math.abs((y - topBladeY - 24) - (x - xL) * 1.65);
+        if (sheen < 7) col = meng(col, K.staalL, 0.48);
+        else if (Math.abs(sheen - 11) < 2) col = meng(col, K.wit, 0.35);
       } else if (!S.cut && y < tipY - 6 && (y % 14 < 4) && x === CUT_X - 2) {
         col = K.wit;
       }
-      // Coherent wet crimson blood coating rising smoothly from tip (no candy-cane stripes!)
+      // Coherent wet crimson blood coating rising smoothly from tip
       if (smear > 0 && y <= tipY - 1) {
-        const bloodTop = 356 - 14 * smear + 2.5 * Math.sin(x * 1.1);
+        const bloodTop = 356 - 16 * smear + 2.5 * Math.sin(x * 1.1);
         if (y >= bloodTop) {
           const depth = klem((y - bloodTop) / 6);
           col = f < 0.32 ? K.bloedH : f < 0.68 ? K.bloed : K.bloedD;
@@ -567,17 +561,17 @@ function tekenMes(v, S, st) {
     }
   }
 
-  // Stainless steel bolster collar joining blade smoothly to handle
-  v.veelhoek([[198, topBladeY + 8], [218, topBladeY - 2], [224, topBladeY + 24], [204, topBladeY + 34]], K.staalR);
-  v.veelhoek([[200, topBladeY + 9], [216, topBladeY], [222, topBladeY + 23], [206, topBladeY + 32]], K.staal);
-  v.lijn(202, topBladeY + 10, 216, topBladeY + 2, K.staalL, 2);
+  // Stainless steel bolster collar joining the 50 wp blade heel smoothly to the handle
+  v.veelhoek([[216, topBladeY + 8], [236, topBladeY - 2], [242, topBladeY + 24], [222, topBladeY + 34]], K.staalR);
+  v.veelhoek([[218, topBladeY + 9], [235, topBladeY], [240, topBladeY + 23], [223, topBladeY + 32]], K.staal);
+  v.lijn(220, topBladeY + 10, 235, topBladeY + 2, K.staalL, 2);
 
-  // A few small clean blood droplets higher on the blade face after impact
+  // Small clean blood droplets spattered on the broad steel cheek after impact
   if (S.cut > 0 && st < 100) {
     const sp = glad(tussen(st, 0.56, 0.90));
-    const drops = [[192, 318, 2], [198, 294, 2], [190, 276, 1], [202, 268, 2]];
+    const drops = [[192, 316, 2], [202, 292, 2], [194, 274, 2], [210, 266, 2]];
     drops.forEach(([dx, dy, sz], i) => {
-      if (i / drops.length < sp && dy < edgeLockY + 18) {
+      if (i / drops.length < sp && dy > heelY + 8 && dy < tipY - 40) {
         v.blok(dx, dy, sz, sz, i % 2 ? K.bloed : K.bloedH);
       }
     });
