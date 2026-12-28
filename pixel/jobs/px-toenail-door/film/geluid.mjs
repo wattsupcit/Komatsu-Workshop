@@ -147,13 +147,13 @@ function effecten() {
   const creak = (t, d, v = 0.2) => toon({ t, duur: d, f0: 150, f1: 430, vorm: "drie", vol: v, krom: 1.6, vib: 13, vibD: 0.03, zwel: (u) => 0.3 + 0.7 * u });
   const hit = (t) => { ruis({ t, duur: 0.07, vol: 0.34, r0: 16000, r1: 5000, verval: 30 }); toon({ t, duur: 0.13, f0: 2200, f1: 240, duty: 0.125, vol: 0.3, krom: 0.6 }); thud(t); };
   creak(0.5, 0.28, 0.12); hit(0.82);
-  stem("aaagh", 1.04, { hoogte: 1.04 });
+  stem("aaagh", 1.04, 0.55, 1.04);
   for (const t of [1.6, 1.95, 2.2]) thud(t, 0.22);
   toon({ t: 1.9, duur: 0.65, f0: 98, f1: 1760, duty: 0.25, vol: 0.13, krom: 2.2, trem: 30, zwel: (u) => 0.25 + 0.75 * u * u });
   ruis({ t: 3.0, duur: 0.7, vol: 0.12, r0: 2500, r1: 9000, zwel: (u) => Math.sin(Math.PI * u) });
   toon({ t: 3.05, duur: 0.6, f0: 1800, f1: 600, vorm: "sinus", vol: 0.13, trem: 34 });
   creak(5.5, 1.0); hit(6.6); creak(6.65, 0.4, 0.12);
-  stem("mmph", 7.0, { hoogte: 0.95 });
+  stem("mmph", 7.0, 0.4, 0.95);
   const zap = (t) => { for (let i = 0; i < 5; i++) toon({ t: t + i * 0.014, duur: 0.013, f0: i % 2 ? 3136 : 2349, duty: 0.25, vol: 0.08 }); };
   [7.3, 7.6, 7.9, 8.2].forEach(zap); [7.3, 7.9, 8.5].forEach((t) => thud(t, 0.24));
   hit(8.82); stem("sss", 9.0, 0.35);
