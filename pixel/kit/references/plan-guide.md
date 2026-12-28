@@ -2,8 +2,6 @@
 
 Measured on the five reels (20-12-2026, 30 fps, frame by frame from the mp4). "Original creator" = the four videos by the original creator, "ours" = our own thumbtack film. Where the two differ, a new film follows the "ours" column unless Edwin says otherwise: he made those choices.
 
-**Length is not fixed (boss, 2026-12-28).** The seconds below describe a 25 s film. For another length keep B1 to B5 as they are, stretch or shorten B6 and B7, and keep B8 2 to 5 s at the end.
-
 ## 1. The beat schema (present in all five)
 
 | Beat | What | Starts at (range over five) | Duration | Our own film |

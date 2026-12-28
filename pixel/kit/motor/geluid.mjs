@@ -56,10 +56,8 @@ function ruis(o) {
 }
 
 // ---------- music ----------
-// Whole bars at about 153.6 beats per minute for any length (16 bars at 25 s), so the music still loops.
-// Bar 2 starts exactly at 3.6 s (start of SLOW-MO).
-const BARS = Math.max(8, Math.round(DUUR / 1.5625)), LAATSTE = BARS - 1;
-const MAAT = DUUR / BARS, ACHT = MAAT / 8, BEGIN = 3.6 - 2 * MAAT;
+// 16 bars in 25 s (153.6 beats per minute). Bar 2 starts exactly at 3.6 s (start of SLOW-MO).
+const MAAT = DUUR / 16, ACHT = MAAT / 8, BEGIN = 3.6 - 2 * MAAT;
 const maat = (k) => BEGIN + k * MAAT;
 const AKKOORD = { C: [48, [60, 64, 67]], G: [43, [59, 62, 67]], Am: [45, [60, 64, 69]], F: [41, [60, 65, 69]] };
 
@@ -91,13 +89,13 @@ function drums(k, vol = 1) {
 }
 
 function muziek() {
-  // the last bar runs over the end into the start: "o-o" at the thumbtack, then three cheerful pickup notes
-  toon({ t: maat(LAATSTE) + 1 * ACHT, duur: ACHT * 1.3, f0: hz(m("F5")), duty: 0.25, vol: 0.14, verval: 2 });
-  toon({ t: maat(LAATSTE) + 3 * ACHT, duur: ACHT * 1.8, f0: hz(m("B4")), f1: hz(m("B4")) * 0.97, duty: 0.25, vol: 0.14, vib: 6, verval: 1 });
-  toon({ t: maat(LAATSTE) + 1 * ACHT, duur: ACHT * 1.3, f0: hz(43), vorm: "drie", vol: 0.26 });
-  toon({ t: maat(LAATSTE) + 3 * ACHT, duur: ACHT * 1.8, f0: hz(41), vorm: "drie", vol: 0.26 });
-  melodie(LAATSTE, [[null, 5], ["C5", 1], ["E5", 1], ["G5", 1]], 0, 0.13);
-  for (const e of [5, 6, 7]) { toon({ t: maat(LAATSTE) + e * ACHT, duur: ACHT * 0.7, f0: hz(48 + (e - 5) * 4), vorm: "drie", vol: 0.24 }); hat(maat(LAATSTE) + e * ACHT, 0.05); }
+  // bar 15 runs over the end into the start: "o-o" at the thumbtack, then three cheerful pickup notes
+  toon({ t: maat(15) + 1 * ACHT, duur: ACHT * 1.3, f0: hz(m("F5")), duty: 0.25, vol: 0.14, verval: 2 });
+  toon({ t: maat(15) + 3 * ACHT, duur: ACHT * 1.8, f0: hz(m("B4")), f1: hz(m("B4")) * 0.97, duty: 0.25, vol: 0.14, vib: 6, verval: 1 });
+  toon({ t: maat(15) + 1 * ACHT, duur: ACHT * 1.3, f0: hz(43), vorm: "drie", vol: 0.26 });
+  toon({ t: maat(15) + 3 * ACHT, duur: ACHT * 1.8, f0: hz(41), vorm: "drie", vol: 0.26 });
+  melodie(15, [[null, 5], ["C5", 1], ["E5", 1], ["G5", 1]], 0, 0.13);
+  for (const e of [5, 6, 7]) { toon({ t: maat(15) + e * ACHT, duur: ACHT * 0.7, f0: hz(48 + (e - 5) * 4), vorm: "drie", vol: 0.24 }); hat(maat(15) + e * ACHT, 0.05); }
 
   // bar 0: the step. One cheerful note, then the pitch sags when the thumbtack hits (0.64 s).
   toon({ t: maat(0), duur: 0.165, f0: hz(m("C6")), duty: 0.25, vol: 0.13 });
@@ -109,7 +107,7 @@ function muziek() {
   // bar 1 (second half): drum roll during the rewind, runs out onto the first beat of the tune
   // (the drum roll under the rewind is gone: in the original you only hear the tape sound there)
 
-  // bar 2 up to the last bar: the tune, repeated or shortened to fit. Calm first (slow motion), from bar 5 with drums added.
+  // bars 2 to 12: the tune. Calm first (slow motion), from bar 5 with drums added.
   const DEUN = [
     ["C", [["E5", 2], ["G5", 2], ["C6", 3], ["G5", 1]]],
     ["G", [["B5", 2], ["A5", 1], ["G5", 1], ["D5", 2], ["G5", 2]]],
@@ -126,15 +124,12 @@ function muziek() {
     ["C", [["C6", 2], ["G5", 1], ["E5", 1], ["C6", 4]]],
     ["F", [["A5", 2], ["C6", 2], ["B5", 2], ["D6", 2]]],
   ];
-  // the last two entries are the ending; the ones before it fill the rest of the film
-  const hoofd = DEUN.slice(0, -2), n = BARS - 3;
-  const lied = [...Array.from({ length: n - 2 }, (_, i) => hoofd[i % hoofd.length]), ...DEUN.slice(-2)];
-  lied.forEach(([akk, noten], i) => {
+  DEUN.forEach(([akk, noten], i) => {
     const k = i + 2, rustig = k < 5;
     melodie(k, noten, rustig ? -1 : 0, rustig ? 0.14 : 0.12);
     bas(k, akk, 0.26);
     arp(k, akk, rustig ? 0.035 : 0.05);
-    if (!rustig) drums(k, k === LAATSTE - 1 ? 0.8 : 1);
+    if (!rustig) drums(k, k === 14 ? 0.8 : 1);
     else for (let e = 0; e < 8; e += 2) hat(maat(k) + e * ACHT, 0.04);
   });
 }

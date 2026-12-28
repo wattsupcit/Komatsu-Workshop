@@ -68,7 +68,7 @@ ffmpeg -y -loglevel error -framerate 30 -i drafts/frames/f%04d.png -i drafts/gel
 
 ## 6. Known pitfalls
 
-- A length other than 25 s: change only `DUUR` (the length) in `film/draaiboek.js`; `render.mjs` and `geluid.mjs` read it from there.
+- A length other than 25 s: change `DUUR` (the length) in `film/draaiboek.js` and also in `film/render.mjs` (it is fixed at 25 there).
 - Always draw text in the engine, never afterwards with ffmpeg `drawtext` (that hung on the first film).
 - Still names get a suffix with `--bare` and `--safe`; mind that when you pass them to ffmpeg.
 - True peak: keep it at or below -1 dBTP (the first film was at -0.4).

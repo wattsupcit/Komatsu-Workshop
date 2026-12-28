@@ -74,6 +74,3 @@ Edwin: "that's good like this, can you render it in 4K, is that possible?" Final
 
 ### 2026-12-20 · cloning with the niche-cloner
 Five reference reels (four by the original creator, one our own). No judging by a fresh agent was done: the own film counts as a reference. Measured values of the own film against the four by the original creator are in `style-bible.md` (columns original creator and ours).
-
-### 2026-12-28 · length is no longer locked (boss)
-  Rule: each video's length follows its story; this replaces "length equal to the reference reels". The hit and the dive keep their timing; extra or less time goes to slow motion and healing. The look does not change.
