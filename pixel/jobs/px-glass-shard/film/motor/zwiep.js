@@ -9,3 +9,6 @@ export function bewegingen(shots, min = 0.2) {
   }
   return uit;
 }
+
+// move, hold, move: hold(list) turns [from, to, x, y, zoom] holds into camera keys (a full stop on each hold)
+export const hold = (l) => l.flatMap(([a, b, x, y, zoom]) => [{ t: a, x, y, zoom }, { t: b, x, y, zoom }]);

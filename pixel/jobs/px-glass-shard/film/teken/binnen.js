@@ -103,9 +103,9 @@ const krimp = (s) => G(s, 17.3, 21.3);                    // wound floor rises a
 
 function glas(v, t) {
   const x = CX;
-  v.veelhoek([[x, t - 3], [x + 10, t + 34], [x + 25, t + 96], [x + 30, t + 190], [x - 24, t + 190], [x - 21, t + 110], [x - 11, t + 44]], C.lijn);
-  v.veelhoek([[x, t], [x + 8, t + 34], [x + 23, t + 96], [x + 27, t + 190], [x - 21, t + 190], [x - 18, t + 108], [x - 8, t + 44]], C.glas);
-  v.veelhoek([[x, t + 4], [x + 4, t + 60], [x + 1, t + 190], [x + 27, t + 190], [x + 23, t + 96], [x + 8, t + 34]], C.glasD);
+  v.veelhoek([[x, t - 3], [x + 10, t + 34], [x + 25, t + 96], [x + 30, t + 420], [x - 24, t + 420], [x - 21, t + 110], [x - 11, t + 44]], C.lijn);
+  v.veelhoek([[x, t], [x + 8, t + 34], [x + 23, t + 96], [x + 27, t + 420], [x - 21, t + 420], [x - 18, t + 108], [x - 8, t + 44]], C.glas);
+  v.veelhoek([[x, t + 4], [x + 4, t + 60], [x + 1, t + 420], [x + 27, t + 420], [x + 23, t + 96], [x + 8, t + 34]], C.glasD);
   v.lijn(x - 2, t + 14, x - 14, t + 110, C.glasL, 2); v.lijn(x + 12, t + 80, x + 17, t + 130, C.glasL, 1);
 }
 
@@ -120,9 +120,9 @@ const BG = { v: null }; const veld = new Veld(B, H);
 function teken(ctx, s, f) {
   if (!BG.v) BG.v = achtergrond();
   const v = veld; v.kopie(BG.v);
-  const heel = G(s, 21.0, 22.2);
+  const heel = G(s, 21.3, 21.95);
   const snij = s > 4.4 && heel < 1;
-  const gat = snij && s < 18.5 ? 20 : 0;
+  const gat = s > 5.6 && s < 18.5 ? 20 : 0;
 
   vat(v, ADER, C.ader, 4, f, 0);
   vat(v, SLAG, C.vat, s > 8.6 && s < 12 ? 3 : 5, f, gat);
@@ -216,7 +216,7 @@ function teken(ctx, s, f) {
     const a = G(s, 19.4, 21.0), w = 24;
     for (const k of [-1, 1]) for (let d = 0; d < w * a; d++) {
       const x = CX + k * (w - d);
-      for (let y = Math.floor(yEpi(x)); y < 494; y++) v.zet(x, y, y < yHoorn(x) ? ((x % 9 === 0 || y % 7 === 0) ? C.epiD : (x % 9 > 2 && x % 9 < 6 && y % 7 > 1 && y % 7 < 5 ? C.kern : C.epi)) : (y % 6 < 2 ? C.hoornD : C.hoorn));
+      for (let y = Math.floor(yEpi(x)); y < 494; y++) v.zet(x, y, BG.v.haal(x, y));
     }
   }
   if (s > 13 && s < 21.6) {

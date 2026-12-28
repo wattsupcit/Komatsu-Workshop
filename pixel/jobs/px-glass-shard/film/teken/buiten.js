@@ -82,10 +82,10 @@ function lijst(v, f) {
 }
 
 function scherf(v, f) {
-  om(v, [[190, 449], [204, 440], [214, 416], [221, 434], [229, 430], [240, 449], [216, 453]], C.glas);
-  v.veelhoek([[214, 420], [220, 436], [228, 433], [238, 448], [217, 451]], C.glasD);
-  v.lijn(212, 424, 201, 445, C.glasL, 2);
-  if (f % 42 < 8) { v.blok(207, 416, 15, 2, C.glasL); v.blok(213, 409, 2, 16, C.glasL); }
+  om(v, [[184, 450], [200, 436], [214, 404], [222, 430], [233, 424], [248, 450], [216, 455]], C.glas);
+  v.veelhoek([[214, 409], [220, 434], [232, 429], [246, 449], [218, 452]], C.glasD);
+  v.lijn(211, 414, 196, 444, C.glasL, 3);
+  if (f % 42 < 9) { v.blok(206, 404, 17, 2, C.glasL); v.blok(213, 396, 2, 18, C.glasL); }
 }
 
 // pose as a function of story time: lift above the pressed position and tilt (positive = toes up)
@@ -100,24 +100,27 @@ function houding(s, f) {
   return { lift: 92 * a + Math.sin(f * 2.3) * 2.5 * tril, hoek: -0.17 * a };
 }
 
-const VOET = [[-4, 0], [16, -4], [29, -18], [30, -36], [22, -58], [20, -84], [-24, -84], [-28, -64], [-44, -48], [-74, -34], [-104, -26], [-122, -22], [-128, -12], [-112, -2], [-88, 0], [-66, -10], [-40, -10], [-18, -2]];
+const VOET = [[-4, 0], [16, -4], [29, -18], [30, -36], [22, -58], [20, -84], [-24, -84], [-28, -64], [-44, -48], [-74, -34], [-102, -24], [-115, -26], [-128, -21], [-134, -10], [-129, -2], [-117, 0], [-106, -4], [-97, 0], [-86, 0], [-66, -10], [-40, -10], [-18, -2]];
 const draai = (p, h, y0) => p.map(([x, y]) => [PX + x * Math.cos(h) - y * Math.sin(h), y0 + x * Math.sin(h) + y * Math.cos(h)]);
 
 function voet(v, s, f) {
   const { lift, hoek } = houding(s, f), y0 = PY - lift, T = (p) => draai(p, hoek, y0);
   // shadow gets smaller as the foot rises
   const r = 70 - lift * 0.35;
-  for (let y = 446; y < 462; y++) for (let x = PX - 50 - r; x < PX - 50 + r; x++) { const d = ((x - PX + 50) / r) ** 2 + ((y - 454) / 8) ** 2; if (d < 1 && raster(x, y, 0.65)) v.mengZet(x | 0, y, C.lijn, 0.45); }
+  for (let y = 446; y < 462; y++) for (let x = PX - 50 - r; x < PX - 50 + r; x++) { const d = ((x - PX + 50) / r) ** 2 + ((y - 454) / 8) ** 2; if (d < 1) v.mengZet(x | 0, y, C.lijn, d < 0.5 ? 0.4 : 0.22); }
   // other leg stands behind
   om(v, [[268, 0], [310, 0], [302, 250], [296, 380], [274, 380], [270, 250]], C.jeansD);
   om(v, [[274, 380], [296, 380], [298, 398], [306, 406], [304, 414], [262, 414], [258, 406], [274, 398]], C.huidD);
   om(v, T(VOET), C.huid);
   v.veelhoek(T([[10, -10], [24, -22], [25, -40], [17, -60], [15, -80], [6, -80], [8, -40]]), C.huidD);
   v.veelhoek(T([[-20, -78], [-10, -78], [-14, -54], [-46, -40], [-88, -26], [-44, -46], [-26, -62]]), C.huidL);
-  // toes and nails; they clench when it hurts
-  const knijp = s < 100 ? G(s, 0.85, 1.2) * 6 : 0;
-  for (const [x, y, r] of [[-98, -8, 9], [-110, -10, 9], [-123, -14, 10]]) { const [p] = T([[x, y + knijp]]); v.schijf(p[0], p[1], r + 1.5, C.lijn); v.schijf(p[0], p[1], r, C.huid); }
-  v.veelhoek(T([[-132, -20 + knijp], [-122, -25 + knijp], [-118, -18 + knijp], [-129, -13 + knijp]]), C.nagel);
+  // toes: creases, nail and a ball-of-foot highlight; they clench when it hurts
+  const knijp = s < 100 ? G(s, 0.85, 1.2) * 5 : 0;
+  v.pad(T([[-116, -1], [-115, -10 + knijp], [-108, -16 + knijp]]), C.lijn, 2);
+  v.pad(T([[-104, -3], [-102, -12 + knijp], [-94, -17]]), C.lijn, 2);
+  v.pad(T([[-92, -1], [-90, -9 + knijp], [-83, -13]]), C.huidD, 2);
+  v.veelhoek(T([[-130, -19], [-121, -23], [-117, -17], [-127, -13]]), C.nagel);
+  v.pad(T([[-8, -68], [-2, -64], [-2, -57], [-8, -54]]), C.huidD, 2);
   v.pad(T([[14, -50], [8, -42], [6, -30]]), C.huidD, 2);
   // trouser leg
   om(v, T([[-32, -80], [28, -80], [38, -150], [46, -250], [62, -520], [-2, -520], [-20, -250], [-28, -150]]), C.jeans);

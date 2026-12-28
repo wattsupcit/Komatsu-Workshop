@@ -1,10 +1,9 @@
 // Storyboard: glass shard underfoot. Times are film seconds; st = story time.
+import { hold } from "./motor/zwiep.js";
 export const FPS = 30;
 export const DUUR = 28;
 export const SCHERM = { b: 360, h: 640, schaal: 3 };
 
-// move, hold, move: hold(list) turns [from, to, x, y, zoom] holds into camera keys
-const hold = (l) => l.flatMap(([a, b, x, y, zoom]) => [{ t: a, x, y, zoom }, { t: b, x, y, zoom }]);
 export const BASIS = { x: 200, y: 350, zoom: 1.1 };
 const PLEK = { x: 216, y: 428 };
 const IN = hold([[2.6, 3.6, 240, 400, 1.5]]);
@@ -15,7 +14,7 @@ export const SHOTS = [
     camera: [{ t: 0, ...BASIS }, { t: 1.2, ...BASIS }] },
   { naam: "raak", scene: "buiten", van: 1.2, tot: 2.6, st: [1.2, 2.6], vaart: { van: 1.95, tot: 2.56 },
     camera: [{ t: 1.2, ...BASIS }, { t: 1.6, x: PLEK.x, y: 405, zoom: 2.1 }, { t: 1.95, x: PLEK.x, y: 405, zoom: 2.1 },
-      { t: 2.55, x: PLEK.x, y: PLEK.y - 40, zoom: 9, ease: "in" }, { t: 2.95, x: PLEK.x, y: PLEK.y - 40, zoom: 9 }] },
+      { t: 2.55, x: PLEK.x, y: 345, zoom: 9, ease: "in" }, { t: 2.95, x: PLEK.x, y: 345, zoom: 9 }] },
   { naam: "flits", scene: "binnen", van: 2.6, tot: 3.0, st: [8.3, 8.4], meng: 0.3, camera: IN },
   { naam: "terugspoelen", scene: "binnen", van: 3.0, tot: 3.6, st: [8.4, 3.6], effect: "rewind", camera: IN },
   { naam: "doorsnede", scene: "binnen", van: 3.6, tot: 23.8, st: [3.6, 23.8], vaart: { van: 23.3, tot: 23.77 },
@@ -26,7 +25,7 @@ export const SHOTS = [
       [22.2, 23.1, 240, 410, 1.5],
     ]).concat([{ t: 23.77, x: 240, y: 480, zoom: 4.2, ease: "in" }, { t: 24.1, x: 240, y: 480, zoom: 4.2 }]) },
   { naam: "later", scene: "buiten", van: 23.8, tot: 28, st: [100, 104.2], meng: 0.3, lijn: 0.5, vaart: { van: 24.1, tot: 24.7 },
-    camera: [{ t: 23.8, x: PLEK.x, y: PLEK.y - 40, zoom: 9 }, { t: 24.1, x: PLEK.x, y: PLEK.y - 40, zoom: 9 },
+    camera: [{ t: 23.8, x: PLEK.x, y: 378, zoom: 9 }, { t: 24.1, x: PLEK.x, y: 378, zoom: 9 },
       { t: 24.7, x: PLEK.x, y: 390, zoom: 2.1 }, { t: 25.6, x: PLEK.x, y: 390, zoom: 2.1 },
       { t: 26.2, ...BASIS }, { t: 28, ...BASIS }] },
 ];
