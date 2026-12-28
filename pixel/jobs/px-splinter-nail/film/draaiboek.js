@@ -27,7 +27,7 @@ export const SHOTS = [
   { naam: "doorsnede", scene: "snede", van: 3.6, tot: 26.0, st: [3.6, 26.0], vaart: { van: 25.45, tot: 25.97 },
     schok: [{ t: 6.3, kracht: 4, duur: 0.3 }], flits: [{ t: 6.3, duur: 0.1, sterkte: 0.3 }, { t: 7.7, duur: 0.2, sterkte: 0.15, kleur: "#ff2a44" }, { t: 8.1, duur: 0.2, sterkte: 0.12, kleur: "#ff2a44" }],
     camera: [
-      { t: 3.6, x: 420, y: 330, zoom: 1.6 }, { t: 5.6, x: 388, y: 318, zoom: 2.0 }, { t: 7.2, x: 362, y: 314, zoom: 2.2 },
+      { t: 3.6, x: 420, y: 330, zoom: 1.6 }, { t: 4.6, x: 424, y: 322, zoom: 1.8 }, { t: 5.6, x: 392, y: 318, zoom: 2.0 }, { t: 7.2, x: 362, y: 314, zoom: 2.2 },
       { t: 9.6, x: 345, y: 330, zoom: 1.7 }, { t: 11.0, x: 362, y: 298, zoom: 3.0 }, { t: 12.8, x: 366, y: 298, zoom: 3.1 },
       { t: 13.5, x: 350, y: 312, zoom: 2.2 }, { t: 14.6, x: 358, y: 298, zoom: 3.1 }, { t: 16.6, x: 364, y: 300, zoom: 3.3 },
       { t: 17.8, x: 408, y: 316, zoom: 1.6 }, { t: 20.6, x: 424, y: 318, zoom: 1.6 }, { t: 22.4, x: 368, y: 300, zoom: 2.1 },

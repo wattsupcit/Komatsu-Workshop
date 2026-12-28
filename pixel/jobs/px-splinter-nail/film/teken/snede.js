@@ -115,7 +115,7 @@ for (let x = 0; x < NAGELEND; x++) {
 // ---------------- timeline ----------------
 const lijnY = (x) => 312 + (x - 432) * 0.21;            // the sliver enters under the free edge at 12 degrees
 function stand(st) {
-  let tip = st < 4.6 ? lerp(560, 488, gladTussen(st, 3.6, 4.6)) : st < 5.6 ? lerp(488, 450, tussen(st, 4.6, 5.6)) : lerp(450, 300, Math.pow(tussen(st, 5.6, 7.0), 0.8));
+  let tip = st < 4.6 ? lerp(505, 462, gladTussen(st, 3.6, 4.6)) : st < 5.6 ? lerp(462, 444, tussen(st, 4.6, 5.6)) : lerp(444, 300, Math.pow(tussen(st, 5.6, 7.0), 0.8));
   const trek = gladTussen(st, 19.3, 21.0);
   return { tip, trek, uit: 190 * trek, gat: 432 - klem(tip, 300, 432),
     bloed: gladTussen(st, 7.0, 9.6), stol: gladTussen(st, 10.2, 12.8), heel: gladTussen(st, 20.6, 23.0),
@@ -199,7 +199,7 @@ function teken(ctx, st) {
 function anker(naam, st) {
   const S = stand(st);
   switch (naam) {
-    case "splinter": return { x: Math.min(470, S.tip + 40), y: lijnY(Math.min(470, S.tip + 40)) };
+    case "splinter": return { x: S.tip + 14, y: lijnY(S.tip + 14) };
     case "pijn": return { x: 250, y: 343 };
     case "plaatjes": return { x: 330, y: lijnY(330) };
     case "afweer": return { x: 346, y: 297 };
