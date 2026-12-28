@@ -120,7 +120,7 @@ function behandeling(st) {
   for (let i = 0; i < 6; i++) {
     const a = 18.8 + i * 0.35; if (st < a || st > 27) continue;
     const x = 272 + i * 22, y = bedY(x), t = g(st, a, a + 0.3);
-    v.pad([[x - 6, y + 9], [x - 3, y - 4], [x - 3 + 12 * t, y - 4], [x - 3 + 12 * t, y + 9 * t]], WIT, 2);
+    v.pad([[x - 6, y + 9], [x - 3, y - 4], [x - 3 + 12 * t, y - 4], [x - 3 + 12 * t, y + 9 * t]], WIT, 1);
   }
   if (st > 18.7 && st < 21) { const x = 278 + (st - 18.8) * 62, y = bedY(x) - 10; v.pad([[x, y], [x + 10, y - 9], [x + 22, y - 10]], STAAL, 3); v.lijn(x + 22, y - 10, x + 90, y - 80, STAALD, 5); v.lijn(x + 18, y - 18, x + 78, y - 90, STAAL, 4); }
 }
@@ -146,8 +146,8 @@ function deur(st) {
   let x = st < 5.4 ? lerp(460, 420, g(st, 3.8, 5.4)) : st < 6.1 ? 420 - 3 * g(st, 5.4, 6.1) : lerp(417, 385, g(st, 6.1, 7.1));
   x -= 6 * (g(st, 8.8, 8.95) - g(st, 8.95, 9.3)); x = lerp(x, 560, g(st, 9.3, 10.2));
   const y = 271;
-  v.blok(x, 90, 130, y - 90, DEUR); v.blok(x, 90, 5, y - 90, WIT); v.blok(x, y - 14, 130, 14, MESS); v.blok(x, y - 2, 130, 2, DEURD);
-  for (let i = 100; i < y - 30; i += 34) v.blok(x + 16, i, 110, 2, DEURD);
+  v.blok(x, 90, 130, y - 90, rgb("#8c4c22")); v.blok(x, 90, 7, y - 90, rgb("#c98446")); v.blok(x, y - 14, 130, 14, MESS); v.blok(x, y - 2, 130, 2, DEURD);
+  for (let i = 100; i < y - 30; i += 34) v.blok(x + 16, i, 110, 3, rgb("#6b3718"));
   v.pad([[x, 90], [x, y], [x + 130, y]], LIJN, 2);
 }
 export default {
