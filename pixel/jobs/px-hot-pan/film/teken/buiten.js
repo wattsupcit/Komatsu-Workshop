@@ -104,7 +104,7 @@ function pan(st) {
 
 // Finger offset (up and right) over story time.
 export function hand(st) {
-  if (st >= 100) return [26, -34];
+  if (st >= 100) { const k = glad(tussen(st, 101.5, 103.8)); return [lerp(26, 14, k), lerp(-34, -26, k)]; }
   if (st < 0.7) { const u = 1 - glad(tussen(st, 0, 0.7)); return [14 * u, -26 * u]; }
   const t = glad(tussen(st, 0.8, 1.12)); return [34 * t, -52 * t];
 }

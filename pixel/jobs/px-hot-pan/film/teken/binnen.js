@@ -11,7 +11,7 @@ const bel = (x) => Math.max(0, 1 - ((x - X) / 92) ** 2);                    // b
 const blaar = (st) => gladTussen(st, 11.2, 13.6) * (1 - 0.92 * gladTussen(st, 18.2, 20.4));
 const onderrand = (x, st) => HUIDY + Math.round(Math.sin(x / 47) * 2 + Math.sqrt(bel(x)) * 34 * blaar(st)); // outer surface
 const papil = (x) => HUIDY - 34 + Math.round(Math.abs(Math.sin(x / 15)) * 8);   // dermis / epidermis border
-const panTop = (st) => st < 6.3 ? 540 : st < 6.9 ? lerp(540, HUIDY + 2, tussen(st, 6.3, 6.9)) : lerp(HUIDY + 2, 640, tussen(st, 7.5, 8.2));
+const panTop = (st) => st < 6.3 ? 468 : st < 6.9 ? lerp(468, HUIDY + 2, tussen(st, 6.3, 6.9)) : lerp(HUIDY + 2, 640, tussen(st, 7.5, 8.2));
 
 function weefsel(st) {
   const warm = st >= 6.9 ? 1 - tussen(st, 15, 19) : 0;
