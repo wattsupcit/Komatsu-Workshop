@@ -28,8 +28,8 @@ export const SHOTS = [
     schok: [{ t: 0.67, kracht: 5, duur: 0.36 }],
     flits: [{ t: 0.67, duur: 0.12, sterkte: 0.65 }],
     camera: [
-      { t: 0.0, x: 195, y: 360, zoom: 1.15 },
-      { t: 1.0, x: 192, y: 356, zoom: 1.22 },
+      { t: 0.0, x: 206, y: 360, zoom: 1.15 },
+      { t: 1.0, x: 200, y: 356, zoom: 1.22 },
     ],
   },
   // Bleeding finger twitches in ~100 ms withdrawal reflex; corner bracket locks on, then fast dive inward.
@@ -42,7 +42,7 @@ export const SHOTS = [
     st: [0.78, 1.60],
     vaart: { van: 1.70, tot: 2.56 },
     camera: [
-      { t: 1.0, x: 192, y: 356, zoom: 1.22 },
+      { t: 1.0, x: 200, y: 356, zoom: 1.22 },
       { t: 1.6, x: 189, y: 355, zoom: 1.45 },
       { t: 2.53, x: 186, y: 352.8, zoom: 10.0, ease: "in" },
       { t: 2.95, x: 186, y: 352.8, zoom: 10.0 },
@@ -126,9 +126,9 @@ export const SHOTS = [
       { t: 24.0, x: 186, y: 352.8, zoom: 10.0 },
       { t: 24.3, x: 186, y: 352.8, zoom: 10.0 },
       { t: 24.8, x: 189, y: 356, zoom: 3.2 },
-      { t: 25.4, x: 193, y: 358, zoom: 1.50 },
-      { t: 26.2, x: 195, y: 360, zoom: 1.15 },
-      { t: 28.0, x: 195, y: 360, zoom: 1.15 },
+      { t: 25.4, x: 201, y: 358, zoom: 1.50 },
+      { t: 26.2, x: 206, y: 360, zoom: 1.15 },
+      { t: 28.0, x: 206, y: 360, zoom: 1.15 },
     ],
   },
 ];

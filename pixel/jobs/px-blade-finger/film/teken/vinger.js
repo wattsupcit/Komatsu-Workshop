@@ -254,13 +254,13 @@ const FINGER_BASE = kromme([
 
 // Anatomical knuckle bumps/creases [x, y, rx, ry, height]
 const BULTS = [
-  [68, 362, 24, 18, 8],    // MCP knuckle mass
-  [142, 364, 14, 12, 5.5], // PIP joint
-  [222, 367, 11, 10, 4],   // DIP joint
-  [184, 386, 28, 22, 3],   // middle phalanx cylinder
-  [258, 396, 24, 18, 5],   // fingertip pad fullness
-  [146, 414, 14, 7, -2.5], // PIP palmar crease dent
-  [225, 413, 10, 6, -2.2], // DIP palmar crease dent
+  [68, 362, 24, 18, 4.2],  // MCP knuckle mass
+  [142, 364, 14, 12, 3.2], // PIP joint
+  [222, 367, 11, 10, 3.0], // DIP joint
+  [184, 386, 28, 22, 2.5], // middle phalanx cylinder
+  [258, 396, 24, 18, 4.5], // fingertip pad fullness
+  [146, 414, 14, 7, -2.0], // PIP palmar crease dent
+  [225, 413, 10, 6, -1.8], // DIP palmar crease dent
 ];
 
 function state(st) {
@@ -412,11 +412,11 @@ function tekenHand(v, st, S, W) {
       if (ny < -0.58 && d1[i] < 2.5 && ly < 372 && raster(x, y, 0.7)) {
         col = meng(col, K.rand, 0.35);
       }
-      // Subtle crimson inflammation halo right around the gash during acute injury
+      // Smooth crimson inflammation halo right around the gash (no checkerboard at zoom 10!)
       if (S.cut > 0) {
         const q = ((lx - CUT_X) / 28) ** 2 + ((ly - 368) / 24) ** 2;
-        if (q < 1 && raster(x, y, (1 - q) * 0.9 * S.cut * (0.82 + 0.22 * Math.sin(st * 28)))) {
-          col = meng(col, K.bloedH, 0.55);
+        if (q < 1) {
+          col = meng(col, K.bloedH, (1 - q) * 0.28 * S.cut * (0.88 + 0.16 * Math.sin(st * 28)));
         }
       }
       v.d[i] = col;
@@ -469,124 +469,118 @@ function tekenHand(v, st, S, W) {
 // At zoom = 10.0, that is 60 sp = 180 output px — exact match to snede.js (20 wp at zoom = 3.0)!
 function tekenMes(v, S, st) {
   const tipY = Math.round(S.knifeY);
-  const topBladeY = tipY - 196;
+  const topBladeY = tipY - 166;
 
-  // Handle & stainless bolster extending cleanly up-right (out of top-left safe UI area!)
-  const hx0 = 232, hy0 = topBladeY + 12;
+  // Handle angled cleanly up-right (x = 212..395, clear of top safe-zone notch)
+  const hx0 = 212, hy0 = topBladeY + 14;
   const hPts = [
     [hx0 - 8, hy0 + 18],
-    [hx0 + 12, hy0 - 6],
-    [hx0 + 118, hy0 - 60],
-    [hx0 + 132, hy0 - 44],
-    [hx0 + 126, hy0 - 26],
-    [hx0 + 18, hy0 + 30],
-    [hx0 - 2, hy0 + 34],
+    [hx0 + 4, hy0 - 10],
+    [hx0 + 180, hy0 - 86],
+    [hx0 + 190, hy0 - 68],
+    [hx0 + 182, hy0 - 50],
+    [hx0 + 14, hy0 + 28],
+    [hx0 - 6, hy0 + 34],
   ];
   const hMask = new Uint8Array(B * H);
   vul(hPts, hMask);
-  for (let y = Math.max(0, hy0 - 70); y < Math.min(H, hy0 + 48); y++) {
-    for (let x = Math.max(0, hx0 - 14); x < Math.min(B, hx0 + 140); x++) {
+  for (let y = Math.max(0, hy0 - 94); y < Math.min(H, hy0 + 42); y++) {
+    for (let x = Math.max(0, hx0 - 12); x < Math.min(B, hx0 + 194); x++) {
       const i = y * B + x;
       if (!hMask[i]) continue;
       if (y === 0 || x === 0 || x === B - 1 || !hMask[i - 1] || !hMask[i + 1] || !hMask[i - B] || !hMask[i + B]) {
         v.d[i] = K.greepR;
         continue;
       }
-      const rel = (x - hx0) / 130;
-      const band = ((y - hy0) + (x - hx0) * 0.45);
+      const band = (y - hy0) + (x - hx0) * 0.44;
       v.d[i] = band < 1 ? K.greepL : band < 9 ? K.greep : band < 19 ? K.greepD : K.greepR;
-      if (rel < 0.04) v.d[i] = K.staalD;
     }
   }
   // Three classic steel rivets on the chef's knife handle
-  for (const [rx, ry] of [[hx0 + 34, hy0 + 2], [hx0 + 68, hy0 - 16], [hx0 + 102, hy0 - 33]]) {
+  for (const [rx, ry] of [[hx0 + 42, hy0 - 4], [hx0 + 92, hy0 - 26], [hx0 + 142, hy0 - 48]]) {
     v.schijf(rx, ry, 3.2, K.greepR);
     v.schijf(rx, ry, 2.2, K.klink);
     v.zet(rx - 1, ry - 1, K.wit);
   }
 
-  // Broad 3/4 chef's knife steel blade cheek rising up-right from straight vertical wedge above y = 320.
-  const cheekTop = tipY - 190;
-  const cheekBot = Math.min(tipY - 68, 320);
-  if (cheekBot > cheekTop) {
-    for (let y = Math.max(0, cheekTop); y <= cheekBot; y++) {
-      const u = (y - cheekTop) / Math.max(1, cheekBot - cheekTop); // 0 = bolster/spine, 1 = narrowing to edge
-      const xL = CUT_X - 3;
-      const xR = Math.round(lerp(244, CUT_X + 3, Math.pow(u, 0.85)));
-      for (let x = xL; x <= xR; x++) {
-        if (x < 0 || x >= B) continue;
-        if (x === xL || x === xR || y === cheekTop) { v.zet(x, y, K.staalR); continue; }
-        const f = (x - xL) / Math.max(1, xR - xL);
-        let col;
-        if (f < 0.14) col = K.staalL;
-        else if (f < 0.42) col = K.staalM;
-        else if (f < 0.72) col = K.staal;
-        else col = K.staalD;
-        // Brushed vertical satin grain
-        if (f > 0.18 && hash2(Math.floor(x / 2), Math.floor(y / 6)) > 0.82) {
-          col = meng(col, K.wit, 0.25);
-        }
-        // Subtle specular diagonal sheen across the broad blade face
-        const sheen = Math.abs((y - cheekTop - 16) - (x - xL) * 1.45);
-        if (sheen < 6) col = meng(col, K.staalL, 0.45);
-        v.zet(x, y, col);
-      }
+  // ONE continuous solid chef's knife blade from curved spine crest down to tipY.
+  // Lower edge holds exact width 6 wp (x = 183..188, centered at CUT_X = 186) so zoom-10 matches snede.js!
+  const edgeLockY = tipY - 62; // straight vertical wedge runs from edgeLockY..tipY-4
+  const heelY = topBladeY + 28;
+  const smear = S.cut > 0 ? glad(tussen(st, 0.52, 0.85)) : 0;
+
+  for (let y = Math.max(0, topBladeY); y <= tipY; y++) {
+    let xL, xR;
+    if (y < topBladeY + 16) {
+      // Smooth curved spine crest arching from bolster left toward the front edge
+      const u = (y - topBladeY) / 16;
+      xL = Math.round(lerp(202, CUT_X - 3, Math.sqrt(u)));
+    } else if (y <= tipY - 4) {
+      xL = CUT_X - 3;
+    } else {
+      const u = (y - (tipY - 4)) / 4;
+      xL = Math.round(lerp(CUT_X - 3, CUT_X - 1, u));
     }
-    // Stainless bolster collar joining blade to handle
-    v.veelhoek([[224, hy0 + 8], [244, hy0 - 2], [250, hy0 + 18], [230, hy0 + 28]], K.staalR);
-    v.veelhoek([[226, hy0 + 9], [243, hy0], [248, hy0 + 17], [231, hy0 + 26]], K.staal);
-    v.lijn(228, hy0 + 9, 243, hy0 + 1, K.staalL, 2);
+
+    if (y < heelY) {
+      xR = 214;
+    } else if (y < edgeLockY) {
+      // Graceful continuous convex chef's knife belly curving seamlessly into the 6 wp edge
+      const t = (y - heelY) / Math.max(1, edgeLockY - heelY);
+      xR = Math.round(lerp(214, CUT_X + 2, Math.pow(t, 0.82)));
+    } else if (y <= tipY - 4) {
+      xR = CUT_X + 2;
+    } else {
+      const u = (y - (tipY - 4)) / 4;
+      xR = Math.round(lerp(CUT_X + 2, CUT_X, u));
+    }
+
+    for (let x = xL; x <= xR; x++) {
+      if (x < 0 || x >= B) continue;
+      const isEdge = x === xL || x === xR || y === topBladeY || y === tipY;
+      if (isEdge) { v.zet(x, y, K.staalR); continue; }
+      const span = Math.max(1, xR - xL);
+      const f = (x - xL) / span;
+      let col;
+      if (f < 0.22) col = K.staalL;
+      else if (f < 0.48) col = K.staalM;
+      else if (f < 0.76) col = K.staal;
+      else col = K.staalD;
+      // Crisp diagonal metallic sheen across the broad upper blade
+      if (span > 10) {
+        const sheen = Math.abs((y - topBladeY - 22) - (x - xL) * 1.9);
+        if (sheen < 6.5) col = meng(col, K.staalL, 0.48);
+        else if (Math.abs(sheen - 10) < 2) col = meng(col, K.wit, 0.35);
+      } else if (!S.cut && y < tipY - 6 && (y % 14 < 4) && x === CUT_X - 2) {
+        col = K.wit;
+      }
+      // Coherent wet crimson blood coating rising smoothly from tip (no candy-cane stripes!)
+      if (smear > 0 && y <= tipY - 1) {
+        const bloodTop = 356 - 14 * smear + 2.5 * Math.sin(x * 1.1);
+        if (y >= bloodTop) {
+          const depth = klem((y - bloodTop) / 6);
+          col = f < 0.32 ? K.bloedH : f < 0.68 ? K.bloed : K.bloedD;
+          if (depth < 0.35 && f < 0.45) col = K.bloedL;
+        }
+      }
+      v.zet(x, y, col);
+    }
   }
 
-  // Razor-sharp straight vertical cutting wedge centered at CUT_X = 186, exact width 6 wp (x = 183..188)!
-  // Matches snede.js blade width pixel-for-pixel across the zoom-10 / zoom-3 wipe at y = 356!
-  const wedgeTop = Math.max(0, tipY - 92);
-  for (let y = wedgeTop; y <= tipY; y++) {
-    // Only narrow right at the extreme tip buried inside the deep gash
-    const belowTip = tipY - y;
-    if (belowTip === 0) {
-      v.blok(CUT_X - 1, y, 2, 1, K.staalR);
-    } else if (belowTip <= 3) {
-      v.zet(CUT_X - 2, y, K.staalR);
-      v.zet(CUT_X - 1, y, K.staalL);
-      v.zet(CUT_X, y, K.staal);
-      v.zet(CUT_X + 1, y, K.staalR);
-    } else {
-      v.zet(CUT_X - 3, y, K.staalR);
-      v.zet(CUT_X - 2, y, K.staalL);
-      v.zet(CUT_X - 1, y, K.staalM);
-      v.zet(CUT_X, y, K.staal);
-      v.zet(CUT_X + 1, y, K.staalD);
-      v.zet(CUT_X + 2, y, K.staalR);
-    }
-    // Crisp specular edge streak when clean
-    if (!S.cut && y < tipY - 6 && (y % 13 < 4)) {
-      v.zet(CUT_X - 2, y, K.wit);
-    }
-    // Crimson blood smeared on the steel blade after impact
-    if (S.cut > 0 && y >= 338 && y <= tipY - 2) {
-      const smear = glad(tussen(st, 0.52, 0.85));
-      if (y > 356 - 16 * smear) {
-        if (y > 354 || hash2(CUT_X, y * 3) > 0.3) {
-          v.zet(CUT_X - 2, y, hash2(1, y) > 0.5 ? K.bloedH : K.bloed);
-          v.zet(CUT_X - 1, y, K.bloedH);
-          v.zet(CUT_X, y, hash2(2, y) > 0.4 ? K.bloed : K.bloedD);
-          v.zet(CUT_X + 1, y, K.bloedD);
-        }
-      }
-    }
-  }
-  // Extra blood spatter flecks on the broader upper blade after slicing
+  // Stainless steel bolster collar joining blade smoothly to handle
+  v.veelhoek([[198, topBladeY + 8], [218, topBladeY - 2], [224, topBladeY + 24], [204, topBladeY + 34]], K.staalR);
+  v.veelhoek([[200, topBladeY + 9], [216, topBladeY], [222, topBladeY + 23], [206, topBladeY + 32]], K.staal);
+  v.lijn(202, topBladeY + 10, 216, topBladeY + 2, K.staalL, 2);
+
+  // A few small clean blood droplets higher on the blade face after impact
   if (S.cut > 0 && st < 100) {
-    const sp = glad(tussen(st, 0.54, 0.90));
-    for (let i = 0; i < 9; i++) {
-      if (i / 9 > sp) break;
-      const sx = CUT_X + 4 + Math.floor(hash(i * 7 + 3) * 24);
-      const sy = 258 + Math.floor(hash(i * 11 + 5) * 48);
-      if (v.haal(sx, sy) !== K.staalR && sy < cheekBot) {
-        v.blok(sx, sy, 2 + (i % 2), 2, i % 3 ? K.bloed : K.bloedH);
+    const sp = glad(tussen(st, 0.56, 0.90));
+    const drops = [[192, 318, 2], [198, 294, 2], [190, 276, 1], [202, 268, 2]];
+    drops.forEach(([dx, dy, sz], i) => {
+      if (i / drops.length < sp && dy < edgeLockY + 18) {
+        v.blok(dx, dy, sz, sz, i % 2 ? K.bloed : K.bloedH);
       }
-    }
+    });
   }
 }
 

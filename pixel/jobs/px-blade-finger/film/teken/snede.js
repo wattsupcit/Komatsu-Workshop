@@ -361,7 +361,7 @@ function stand(st) {
     // new epidermal cells slide shut from left & right cut walls
     epiClose: gladTussen(st, 17.4, 20.2),
     hoornClose: gladTussen(st, 20.8, 22.4),
-    rijp: gladTussen(st, 21.2, 23.4),
+    rijp: gladTussen(st, 19.6, 22.4),
     los: st >= 21.1,
   };
 }
@@ -407,13 +407,13 @@ function wond(x, y, st, S) {
     return rnd < 0.85 ? K.granR : hash(id + 1) > 0.5 ? K.gran2 : K.gran;
   }
 
-  // New skin sliding shut from both edges right under the scab
+  // New skin sliding shut from both edges strictly inside the epidermis (never into dermis!)
   const korstDeel = d < 14 && r < 0.92 && !S.los;
-  if (st > 17.3 && !korstDeel && (r >= 1 - S.epiClose || S.los)) {
+  if (st > 17.3 && y < ybA[x] + 3 && !korstDeel && (r >= 1 - S.epiClose || S.los)) {
     wKlasse = 4;
     if (S.hoornClose > 0 && d < HL * S.hoornClose) return hoornKleur(x, d, true);
     if (S.rijp > 0 && raster(x, y, S.rijp)) {
-      return y < ybA[x] ? epiKleur(x, y, 5, false) : dermKleur(x, y, y - ybA[x]);
+      return epiKleur(x, y, 5, false);
     }
     if (y - S.gy > -3 && y < Y_FAT) return K.basaalR;
     if (ax < w * (1 - S.epiClose) + 2.5 && S.epiClose < 1) {
@@ -671,14 +671,50 @@ function teken(ctx, st) {
     }
   }
 
-  // Regrown tiny nerve twigs once skin matures
+  // Re-bridge severed deep digital artery & vein once granulation fills the gap (st > 19.4)
+  if (st > 19.4) {
+    const vb = gladTussen(st, 19.4, 21.4);
+    for (let x = CX - WMAX - 2; x <= CX + WMAX + 2; x++) {
+      const ys = Math.round(yDiepSlag(x));
+      const ya = Math.round(yDiepAder(x));
+      if (raster(x, ys, vb)) {
+        v.blok(x, ys - 1, 1, 14, K.vatR);
+        v.blok(x, ys, 1, 12, K.lumen);
+        v.blok(x, ys, 1, 2, K.slag);
+        v.blok(x, ys + 10, 1, 2, K.slagD);
+      }
+      if (raster(x, ya, vb)) {
+        v.blok(x, ya - 1, 1, 12, K.aderR);
+        v.blok(x, ya, 1, 10, K.aderD);
+        v.blok(x, ya, 1, 2, K.ader);
+        v.blok(x, ya + 8, 1, 2, K.aderR);
+      }
+    }
+  }
+
+  // Organic wavy regrown nerve twigs once skin matures
   if (st > 21.8) {
     const g = gladTussen(st, 21.8, 23.2);
-    for (const [x0, x1] of [[CX - 8, CX - 3], [CX + 8, CX + 3]]) {
-      const ex = lerp(x0, x1, g), ey = lerp(266, 238, g);
-      v.lijn(x0, 266, ex, ey, K.zenuwD, 3);
-      v.lijn(x0, 266, ex, ey, K.zenuw, 1);
-      v.blok(Math.round(ex) - 1, Math.round(ey) - 1, 2, 2, K.zenuwL);
+    for (const [x0, amp, phase] of [[CX - 8, 2.2, 0.4], [CX + 8, -2.0, 2.1]]) {
+      const steps = Math.max(1, Math.round(28 * g));
+      let px = x0, py = 266;
+      const pts = [[px, py]];
+      for (let s = 1; s <= steps; s++) {
+        const yy = 266 - s;
+        const xx = x0 + Math.sin(s * 0.24 + phase) * amp + (x0 < CX ? 1 : -1) * (s * 0.14);
+        pts.push([xx, yy]);
+        px = xx; py = yy;
+      }
+      v.pad(pts, K.zenuwD, 3);
+      v.pad(pts, K.zenuw, 1);
+      if (g > 0.65) {
+        const tipX = Math.round(px), tipY = Math.round(py);
+        v.zet(tipX - 2, tipY - 2, K.zenuwL);
+        v.zet(tipX, tipY - 3, K.zenuwL);
+        v.zet(tipX + 2, tipY - 1, K.zenuwL);
+      } else {
+        v.blok(Math.round(px) - 1, Math.round(py) - 1, 2, 2, K.zenuwL);
+      }
     }
   }
 
@@ -800,6 +836,16 @@ function teken(ctx, st) {
         v.blok(Math.round(q[0]) - 2, Math.round(q[1]) - 2, 5, 5, K.wit);
       }
     }
+    // Bright pulsing glow right on ZENUW[3] (left of the steel blade, target of Label 2!)
+    if (st > 6.7 && st < 9.8) {
+      const pu = ((st - 6.7) * 2.2) % 1;
+      const qx = 278, qy = Math.round(lerp(334, 290, pu));
+      v.blok(274, 308, 9, 9, K.zenuw);
+      v.blok(275, 309, 7, 7, K.zenuwL);
+      v.blok(276, 310, 5, 5, K.wit);
+      v.blok(qx - 3, qy - 3, 7, 7, K.zenuwL);
+      v.blok(qx - 2, qy - 2, 5, 5, K.wit);
+    }
     // Deep digital nerve trunk shock pulse during bone hit!
     if (st > 6.75 && st < 9.6) {
       const pu = ((st - 6.75) * 1.5) % 1;
@@ -831,9 +877,15 @@ function teken(ctx, st) {
         else if (dx < hw * 0.28) col = K.staalM;
         else if (dx < hw * 0.62) col = K.staal;
         else col = K.staalD;
-        // Blood smear coating steel edge once blade cuts into dermis/artery
-        if (st > 6.1 && y > TOP + 16 && e < 120 && Math.abs(dx) < hw - 1 && hash2(dx + 10, Math.floor(y / 3)) > 0.36) {
-          col = dx < 0 ? K.bloedH : K.bloed;
+        // Coherent vertical crimson blood coating & 3 organic trailing streaks (zero TV static!)
+        if (st > 6.3 && Math.abs(dx) < hw - 1) {
+          const streakTop = 350 + 25 * Math.sin(dx * 0.65);
+          if (e < 64 || (y > streakTop && y > TOP + 40 && e < 145)) {
+            if (Math.abs(dx) > hw - 2.4) col = K.bloedD;
+            else if (dx < -2) col = K.bloedH;
+            else if (dx === -2 && e % 18 < 6) col = K.bloedL;
+            else col = K.bloed;
+          }
         }
         v.zet(CX + dx, y, col);
       }
@@ -870,11 +922,7 @@ function anker(naam, st) {
   const S = stand(st);
   switch (naam) {
     case "lemmet": return { x: CX + 4, y: Math.min(S.punt + S.duw - 22, 460) };
-    case "zenuw": {
-      const s = STOMP[0];
-      const p = s ? ZENUW[s.n].pts[s.j] : [CX - 10, 290];
-      return { x: p[0], y: p[1] };
-    }
+    case "zenuw": return { x: 278, y: 312 };
     case "plaatjes": return { x: CX - 2, y: 368 };
     case "afweer": {
       const [x0, y0, g] = NEUTROS[0];
