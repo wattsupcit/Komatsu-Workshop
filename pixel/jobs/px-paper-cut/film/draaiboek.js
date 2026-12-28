@@ -4,7 +4,7 @@ export const FPS = 30;
 export const DUUR = 25;
 export const SCHERM = { b: 360, h: 640, schaal: 3 };
 
-export const BASIS = { x: 200, y: 350, zoom: 1.1 };
+export const BASIS = { x: 204, y: 388, zoom: 1.35 };
 const PLEK = { x: 200, y: 364 };
 const IN = hold([[2.6, 3.6, 240, 440, 1.6]]);
 

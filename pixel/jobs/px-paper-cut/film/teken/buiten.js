@@ -60,32 +60,35 @@ function decor(v, f) {
   // swaying pendant lamp
   const lx = 236 + Math.sin(u * Math.PI * 2 * 5) * 5;
   v.lijn(236, 0, lx, 104, C.lijn, 2); om(v, [[lx - 9, 104], [lx + 9, 104], [lx + 22, 126], [lx - 22, 126]], C.pot); v.ellips(lx, 129, 9, 4, C.geel);
-  // mug with steam
-  vak(v, 292, 468, 30, 34, C.blauw); v.blok(296, 472, 4, 26, C.lucht2); v.pad([[324, 474], [334, 476], [334, 492], [324, 494]], C.lijn, 4);
-  for (let i = 0; i < 5; i++) { const s = (u * 14 + i / 5) % 1, x = 307 + Math.sin(s * 7 + i) * 5, y = 462 - s * 46; v.schijf(x, y, 2 + s * 3, s < 0.6 ? C.wolk : C.lucht2); }
+  // mug with steam, left of the letter so nothing drifts under the hand
+  vak(v, 78, 478, 24, 34, C.blauw); v.blok(82, 482, 4, 26, C.lucht2); v.pad([[76, 484], [68, 486], [68, 502], [76, 504]], C.lijn, 4);
+  for (let i = 0; i < 5; i++) { const s = (u * 14 + i / 5) % 1, x = 90 + Math.sin(s * 7 + i) * 4, y = 472 - s * 40; v.schijf(x, y, 1 + s * 2, s < 0.6 ? C.wolk : C.lucht2); }
 }
 
 function lijst(v, f) {
   const u = f / 750, w = Math.sin(u * Math.PI * 2 * 6) * 3;
-  // desk lamp arm (left) and plant (right) frame the shot
-  v.lijn(52, 505, 30, 400, C.lijn, 9); v.lijn(52, 505, 30, 400, C.metaalL, 5); v.lijn(30, 400, 58, 322, C.lijn, 9); v.lijn(30, 400, 58, 322, C.metaalL, 5);
-  om(v, [[46, 308], [72, 312], [92, 346], [48, 344]], C.metaal); v.ellips(70, 345, 18, 4, C.geel); vak(v, 30, 500, 46, 12, C.metaal);
-  om(v, [[340, 500], [384, 500], [376, 556], [348, 556]], C.pot); vak(v, 336, 494, 52, 9, C.potD);
+  // plant (right) frames the shot; the pendant lamp and window frame the top
+  om(v, [[308, 500], [352, 500], [344, 556], [316, 556]], C.pot); vak(v, 304, 494, 52, 9, C.potD);
   for (const [dx, dy, i] of [[-20, -48, 0], [-4, -72, 1], [16, -58, 2], [26, -30, 3]]) {
-    const x = 362 + dx + w * (i % 2 ? 1 : -0.6), y = 494 + dy;
-    v.lijn(362, 496, x, y, C.groenD, 3); om(v, [[x, y - 14], [x + 9, y - 2], [x, y + 10], [x - 9, y - 2]], i % 2 ? C.groen : C.groenL); v.lijn(x, y - 10, x, y + 7, C.groenD);
+    const x = 330 + dx + w * (i % 2 ? 1 : -0.6), y = 494 + dy;
+    v.lijn(330, 496, x, y, C.groenD, 3); om(v, [[x, y - 14], [x + 9, y - 2], [x, y + 10], [x - 9, y - 2]], i % 2 ? C.groen : C.groenL); v.lijn(x, y - 10, x, y + 7, C.groenD);
   }
+  // curtain swaying at the left edge
+  for (let y = 0; y < 470; y++) { const r = 88 + Math.round(Math.sin(y / 34 + u * Math.PI * 2 * 4) * 4 - (y > 300 && y < 340 ? 12 * Math.sin(Math.PI * (y - 300) / 40) : 0));
+    v.blok(40, y, r - 40, 1, y > 312 && y < 328 ? C.geel : (Math.floor((y / 34 + 1) % 2) ? C.trui : C.truiD)); for (let x = 52; x < r - 6; x += 13) v.blok(x, y, 3, 1, C.truiL); v.blok(r, y, 2, 1, C.lijn); }
+  v.blok(40, 468, 46, 3, C.lijn);
 }
 
 function brief(v, f) {
   // shadow, envelopes behind, the letter with its top edge at RAND_Y, wooden holder in front
-  for (let y = 536; y < 556; y++) for (let x = 90; x < 270; x++) if (((x - 180) / 90) ** 2 + ((y - 545) / 9) ** 2 < 1) v.mengZet(x, y, C.lijn, 0.35);
-  om(v, [[118, 448], [256, 444], [258, 520], [118, 522]], C.envD);
-  om(v, [[106, RAND_Y], [250, RAND_Y], [252, 524], [104, 524]], C.wit);
-  v.blok(107, RAND_Y, 143, 2, C.wit); v.blok(108, RAND_Y + 3, 141, 2, C.schaduw);
-  for (let i = 0; i < 6; i++) v.blok(122, 440 + i * 11, 96 - (i % 3) * 18, 2, C.vezel);
-  om(v, [[96, 494], [262, 494], [266, 540], [92, 540]], C.houtL); v.blok(100, 499, 158, 4, C.env); v.blok(100, 522, 158, 3, C.houtD);
-  for (const x of [130, 226]) { v.schijf(x, 514, 5, C.geel); v.schijf(x, 514, 2, C.lijn); }
+  for (let y = 544; y < 562; y++) for (let x = 90; x < 270; x++) if (((x - 180) / 90) ** 2 + ((y - 552) / 9) ** 2 < 1) v.mengZet(x, y, C.lijn, 0.35);
+  om(v, [[122, 446], [262, 436], [268, 530], [128, 534]], C.envD);
+  om(v, [[104, RAND_Y], [252, RAND_Y], [254, 536], [102, 536]], C.wit);
+  v.blok(103, RAND_Y - 1, 151, 3, C.wolk); v.blok(106, RAND_Y + 4, 145, 2, C.schaduw);
+  v.veelhoek([[228, RAND_Y + 6], [250, RAND_Y + 28], [228, RAND_Y + 28]], C.schaduw); v.pad([[228, RAND_Y + 6], [250, RAND_Y + 28], [228, RAND_Y + 28], [228, RAND_Y + 6]], C.vezel, 1);
+  for (let i = 0; i < 7; i++) v.blok(118, 444 + i * 10, 96 - (i % 3) * 18, 2, C.vezel);
+  om(v, [[108, 516], [250, 516], [256, 548], [102, 548]], C.houtL); v.blok(112, 520, 134, 3, C.env); v.blok(110, 540, 140, 3, C.houtD);
+  for (const x of [132, 226]) { v.schijf(x, 532, 4, C.geel); v.schijf(x, 532, 1.5, C.lijn); }
   if (f % 45 < 8) { v.blok(113, RAND_Y, 17, 2, C.wolk); v.blok(120, RAND_Y - 7, 2, 15, C.wolk); }
 }
 

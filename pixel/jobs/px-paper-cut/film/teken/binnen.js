@@ -175,15 +175,19 @@ function teken(ctx, s, f) {
   // new skin: keratinocytes slide in from both walls, deepest rows first
   if (s > 16.4 && s < 20.2) for (let r = 0; r < 10; r++) {
     const y = DIEP + 8 + r * 12, a = G(s, 16.4 + r * 0.24, 17.2 + r * 0.24);
-    if (a <= 0 || y > 528) continue;
+    if (a <= 0 || y > yHoorn(CX) - 4) continue;
     for (const k of [-1, 1]) {
       const x = CX + k * lerp(22, 5, a), c = meng(y > yHoorn(CX) ? C.hoornL : C.epiL, BG.v.haal(Math.round(x), y), heel);
       v.ellips(x, y, 7, 6.5, meng(C.epiD, c, heel)); v.ellips(x, y, 5.6, 5, c); v.ellips(x + k, y, 2.2, 2, meng(C.kern, c, G(s, 19, 19.8)));
     }
   }
+  // the horny layer seals over last, from both edges inward
+  const sluit = G(s, 18.2, 19.2);
+  if (sluit > 0 && heel < 1) for (let y = Math.floor(yHoorn(CX) - 2); y < yHuid(CX) + 2; y++) for (let x = CX - 22; x <= CX + 22; x++)
+    if (Math.abs(x - CX) >= 22 * (1 - sluit)) v.zet(x, y, BG.v.haal(x, y));
   if (heel > 0) {
     for (let y = 390; y < 545; y++) for (let x = CX - 34; x <= CX + 34; x++) if (raster(x, y, heel * klem(1.4 - Math.abs(x - CX) / 34))) v.zet(x, y, BG.v.haal(x, y));
-    TAKKEN.forEach((p) => { for (const [x, y] of p) if (Math.abs(x - CX) <= 34 && y > 390) v.zet(x, y, C.zenuw); });
+    TAKKEN.forEach((p) => { const q = p.filter(([x, y]) => Math.abs(x - CX) <= 36 && y > 385); for (const [x, y] of q) v.schijf(x, y, 1.8, C.zenuwD); for (const [x, y] of q) v.zet(x, y, C.zenuw); });
     for (let i = 0; i < 8; i++) if ((f + i * 5) % 24 < 8 && s < 20.6) { const x = CX - 40 + hash(i + 90) * 80, y = 440 + hash(i + 95) * 80; v.blok(x - 3, y, 7, 1, C.wit); v.blok(x, y - 3, 1, 7, C.wit); }
   }
   v.naarCtx(ctx);
