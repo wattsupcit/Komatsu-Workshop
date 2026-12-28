@@ -9,3 +9,5 @@ If my message is exactly "Done": make sure I've saved the MP4, then follow the D
 You are running in Antigravity, not Claude. Each chat is a fresh cloud machine that does not keep files. Work inside the GitHub clone, in jobs/<slug>/ (Pixel: pixel/jobs/<slug>/). Follow office note save_and_anchor_rule: push after every small piece, verify it, and update the anchor. Where the notes mention tappable choices, give numbered choices. Where they say to send me a file, attach it or give me its link. Use account_label "antigravity".
 
 The repos are public: never commit tokens, keys or private info. Never print the GitHub token. Never touch or open my Supabase project "Facebook-Automation".
+
+Git identity: sign every commit as wattsupcit <348741950+wattsupcit@users.noreply.github.com>. Never use any other name or email.

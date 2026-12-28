@@ -41,8 +41,8 @@ def main():
         d = a[0] if a else "Komatsu-Workshop"
         if os.path.isdir(d + "/.git"): git("-C", d, "pull", "-q", "--ff-only")
         else: git("clone", "-q", f"https://github.com/{REPO}.git", d)
-        subprocess.run(["git", "-C", d, "config", "user.email", "claude@users.noreply.github.com"])
-        subprocess.run(["git", "-C", d, "config", "user.name", "Claude"]); print("ready:", d)
+        subprocess.run(["git", "-C", d, "config", "user.email", "348741950+wattsupcit@users.noreply.github.com"])
+        subprocess.run(["git", "-C", d, "config", "user.name", "wattsupcit"]); print("ready:", d)
     elif c == "save":
         slug = a[0]; msg = a[1] if len(a) > 1 else f"save {slug}"
         root = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
