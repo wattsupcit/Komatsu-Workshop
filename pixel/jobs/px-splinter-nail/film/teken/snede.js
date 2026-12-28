@@ -56,6 +56,7 @@ const dHuid = afstandsveld(buiten, B, H), dBot = afstandsveld(bot.d.map((v) => (
 const basis = new Veld(B, H), beeld = new Veld(B, H);
 const LUCHT = [K.leeg, K.lucht1, K.lucht2, K.lucht3], EPI = [K.epi0, K.epi1, K.epi2, K.epi3], DERM = [K.derm0, K.derm1, K.derm2, K.derm3, K.derm4], HOORN = [K.hoorn3, K.hoorn2, K.hoorn, K.hoornL];
 const NAGEL = ["#c26a7e", "#de8c98", "#f2adb0", "#fcccc6", "#ffe6dc"].map(rgb);
+const BOTK = ['#e6e3d6', '#c4c0b0', '#d8b9a0', '#6e6a5e'].map(rgb);
 const lucht = (x, y) => (hash2(x * 3 + 1, y * 7) > 0.9988 ? K.stof : toon(LUCHT, x, y, klem(1 - Math.abs(y - 300) / 420)));
 const epi = (x, y, o, nieuw) => {
   const [id, rnd, d1, ox, oy] = vor(x, y, 9, 3);
@@ -79,8 +80,8 @@ for (let y = 0; y < H; y++) for (let x = 0; x < B; x++) {
     if (bed) k = epi(x, y, 0.25 + 0.6 * (y - 276) / 30, false);
     else if (y >= 296 && d < 18 && (y > 322 || x > 440)) k = d < 1.6 ? K.huidR : (Math.floor(d) % 5 === 0 ? K.hoornS : toon(HOORN, x, y, 0.95 - d / 30 + (hash2(Math.floor((x + y) / 14), Math.floor(d / 5)) - 0.5) * 0.4));
     else if (y > 318 && d < 44 + g) k = d > 40 + g ? K.membraan : epi(x, y, 0.2 + (d - 18) / 34, false);
-    else if (bot.d[i]) { const [id, rnd, d1] = vor(x, y, 13, 55); k = x < 372 && y > 372 && y < 414 && d1 < 4 ? (d1 < 2.4 ? K.hoornW : K.hoornS) : rnd < 1.3 ? K.hoornS : d1 < 1.5 ? K.hoornR : hash(id) > 0.6 ? K.hoornL : K.hoorn; }
-    else if (dBot[i] < 7) k = dBot[i] < 2 ? K.hoornW : dBot[i] < 5 ? K.meis : K.meisD;
+    else if (bot.d[i]) { const [id, rnd, d1] = vor(x, y, 13, 55); const merg = x < 340 && y > 372 && y < 414; k = merg ? (rnd < 2.6 ? BOTK[1] : d1 < 2 ? BOTK[3] : BOTK[2]) : d1 < 1.7 ? BOTK[3] : hash2(x, y) > 0.9 || (y % 8 === 0 && hash(id) > 0.4) ? BOTK[1] : BOTK[0]; }
+    else if (dBot[i] < 7) k = dBot[i] < 3 ? BOTK[3] : dBot[i] < 5 ? K.derm4 : K.derm3;
     else if (y > 440 && d > 92 + 8 * Math.sin(x * 0.04) && dBot[i] > 24) k = vet(x, y);
     else k = derm(x, y);
     if (d < 1.6 && y > 320) k = K.huidR;

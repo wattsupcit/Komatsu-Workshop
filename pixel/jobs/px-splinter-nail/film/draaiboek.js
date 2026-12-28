@@ -18,9 +18,9 @@ const P = { x: 239, y: 397 };
 export const SHOTS = [
   { naam: "stap", scene: "buiten", van: 0.0, tot: 1.2, st: [0.0, 1.0],
     schok: [{ t: 0.86, kracht: 4, duur: 0.3 }], flits: [{ t: 0.86, duur: 0.12, sterkte: 0.6 }],
-    camera: [{ t: 0.0, x: 184, y: 368, zoom: 1.3 }, { t: 1.2, x: 190, y: 366, zoom: 1.36 }] },
+    camera: [{ t: 0.0, x: 190, y: 392, zoom: 1.6 }, { t: 1.2, x: 192, y: 391, zoom: 1.68 }] },
   { naam: "raak", scene: "buiten", van: 1.2, tot: 2.8, st: [1.0, 2.0], vaart: { van: 1.9, tot: 2.76 },
-    camera: [{ t: 1.2, x: 190, y: 366, zoom: 1.36 }, { t: 1.8, x: 200, y: 376, zoom: 1.7 },
+    camera: [{ t: 1.2, x: 192, y: 391, zoom: 1.68 }, { t: 1.8, x: 204, y: 386, zoom: 2.1 },
       { t: 2.73, x: 214, y: 381, zoom: 10.0, ease: "in" }, { t: 3.15, x: 214, y: 381, zoom: 10.0 }] },
   { naam: "flits", scene: "snede", van: 2.8, tot: 3.1, st: [8.9, 9.0], meng: 0.3, camera: IN },
   { naam: "terugspoelen", scene: "snede", van: 3.1, tot: 3.6, st: [9.0, 3.6], effect: "rewind", camera: IN },
@@ -35,8 +35,8 @@ export const SHOTS = [
       { t: 25.94, x: 432, y: 301.3, zoom: 3.0, ease: "in" }, { t: 26.35, x: 432, y: 301.3, zoom: 3.0 },
     ] },
   { naam: "weken-later", scene: "buiten", van: 26.0, tot: 30.0, st: [100.0, 104.0], meng: 0.3, lijn: 0.55, spil: 0.55, vaart: { van: 26.3, tot: 26.95 },
-    camera: [{ t: 26.0, x: 175, y: 381, zoom: 10.0 }, { t: 26.3, x: 175, y: 381, zoom: 10.0 }, { t: 26.6, x: 178, y: 380, zoom: 3.6 },
-      { t: 27.2, x: 182, y: 374, zoom: 2.0 }, { t: 28.4, x: 184, y: 368, zoom: 1.3 }, { t: 30.0, x: 184, y: 368, zoom: 1.3 }] },
+    camera: [{ t: 26.0, x: 199, y: 393, zoom: 10.0 }, { t: 26.3, x: 199, y: 393, zoom: 10.0 }, { t: 26.6, x: 199, y: 392, zoom: 3.6 },
+      { t: 27.2, x: 198, y: 392, zoom: 2.2 }, { t: 28.4, x: 190, y: 392, zoom: 1.6 }, { t: 30.0, x: 190, y: 392, zoom: 1.6 }] },
 ];
 
 export const KADERS = [

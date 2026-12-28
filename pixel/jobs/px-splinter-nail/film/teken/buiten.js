@@ -45,24 +45,20 @@ function vorm(pts, T, licht, tx, ty, rot = true) {
 }
 const VINGER = [[-250, -86], [-175, -70], [-140, -56], [-112, -58], [-94, -52], [-70, -45], [-40, -36], [-10, -20], [3, -7], [2, 5], [-6, 16], [-18, 25], [-38, 32], [-62, 31], [-86, 24], [-98, 23], [-116, 32], [-142, 38], [-175, 52], [-250, 62]];
 const KROM = (dx, dy) => [[-250, -10], [-170, 0], [-128, 16], [-108, 40], [-112, 66], [-134, 74], [-154, 62], [-168, 48], [-250, 40]].map(([x, y]) => [x + dx, y + dy]);
-const MOUW = [[-360, -112], [-186, -84], [-170, -20], [-182, 84], [-360, 130]];
+const MOUW = [[-360, -116], [-210, -96], [-188, -84], [-178, -56], [-174, -10], [-180, 40], [-190, 70], [-212, 82], [-360, 128]];
 
 function stand(st) {
   const heel = st >= 99;
-  let dx = -54 * (1 - gladTussen(st, 0.05, 0.7)) - 10, dy = 0, diep = 0, vast = false;
-  if (heel) { dx = -64; }
+  let dx = -30 * (1 - gladTussen(st, 0.05, 0.7)) - 10, dy = 0, diep = 0, vast = false;
+  if (heel) { dx = -40; }
   else if (st >= 0.62) { dx = lerp(-12, 20, gladTussen(st, 0.62, 0.74)); diep = klem(dx + 6, 0, 26); vast = st >= 0.86;
     if (st > 0.86) { dx = lerp(20, -26, gladTussen(st, 0.86, 1.0)); dy = -14 * gladTussen(st, 0.86, 1.0); } }
   return { dx, dy, diep, vast, heel, tx: PX + dx, ty: PY + dy };
 }
 const punt = (s, x, y) => [s.tx + x * C - y * S, s.ty + x * S + y * C];
-// the sliver: straight at 12 degrees, then curling down into the bench
-function splinter(a, b, dik, kl) { beeld.lijn(a[0], a[1], b[0], b[1], K.splD, dik + 2); beeld.lijn(a[0], a[1], b[0], b[1], kl, dik); beeld.lijn(a[0], a[1] - 1, b[0], b[1] - 1, K.splL, 1); }
-
 function teken(ctx, st) {
   const v = beeld, s = stand(st);
   v.kopie(basis);
-  const sx = PX + 6 + s.dx * 0;
   for (let y = BANK - 4; y < BANK + 12; y++) for (let x = PX - 130 + s.dx; x < PX + s.dx + 10; x++) v.mengZet(Math.round(x), y, K.ijzer, 0.3 * klem(1 - Math.abs((x - PX - s.dx + 55) / 70)) * klem(1 - Math.abs(y - BANK - 3) / 9));
   vorm(KROM(-6, 6), HUID, 0.42, s.tx, s.ty);
   vorm(KROM(20, -16), HUID, 0.52, s.tx, s.ty);
@@ -77,18 +73,19 @@ function teken(ctx, st) {
   vorm(MOUW, TRUI, 0.6, s.tx, s.ty);
   for (let n = 0; n < 9; n++) { const p = punt(s, -186 + (n % 2), -76 + n * 19), q = punt(s, -216, -80 + n * 20); v.lijn(p[0], p[1], q[0], q[1], TRUI[1], 3); v.lijn(p[0], p[1] - 3, q[0], q[1] - 3, TRUI[4]); }
 
-  const basisPunt = [PX + 62, BANK + 2], knik = [PX + 36, PY + 11];
+  const basisPunt = [PX + 48, BANK + 2], knik = [PX + 28, PY + 10];
+  const spaan = (a, b, w0, w1) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d, P = [[a[0] + nx * w0, a[1] + ny * w0], [b[0] + nx * w1, b[1] + ny * w1], [b[0] - nx * w1, b[1] - ny * w1], [a[0] - nx * w0, a[1] - ny * w0]]; v.veelhoek(P, K.spl); v.pad([...P, P[0]], K.splD); v.lijn(a[0], a[1] - 1, b[0], b[1], K.splL); };
   if (!s.vast) {
     const tip = [PX + 6 - s.diep, PY + 5 - s.diep * 0.21];
-    splinter(basisPunt, knik, 6, K.spl);
-    if (s.diep > 0) { const mond = punt(s, 3, -1); splinter(knik, mond, 5, K.spl); for (let q = 0; q <= 1; q += 0.04) { const x = Math.round(lerp(mond[0], mond[0] - s.diep, q)), y = Math.round(lerp(mond[1], mond[1] - s.diep * 0.21, q)); for (let k = -2; k <= 1; k++) v.mengZet(x, y + k, K.onder, q > 0.85 ? 0.5 : 0.72); } }
-    else splinter(knik, tip, 5, K.spl);
+    spaan(basisPunt, knik, 4, 3);
+    if (s.diep > 0) { const mond = punt(s, 3, -1); spaan(knik, mond, 3, 2); for (let q = 0; q <= 1; q += 0.04) { const x = Math.round(lerp(mond[0], mond[0] - s.diep, q)), y = Math.round(lerp(mond[1], mond[1] - s.diep * 0.21, q)); for (let k = -2; k <= 1; k++) v.mengZet(x, y + k, K.onder, q > 0.85 ? 0.5 : 0.72); } }
+    else spaan(knik, tip, 3, 0.5);
   } else {
-    splinter(basisPunt, knik, 6, K.spl); splinter(knik, [PX + 26, PY + 9], 4, K.spl);
-    const a = punt(s, 14, 1), b = punt(s, 3, -1); splinter(a, b, 4, K.spl);
-    for (let q = 0; q <= 1; q += 0.03) { const x = Math.round(lerp(b[0], b[0] - 28, q)), y = Math.round(lerp(b[1], b[1] - 6, q)); for (let k = -2; k <= 1; k++) v.mengZet(x, y + k, K.onder, 0.7); }
+    spaan(basisPunt, knik, 4, 3); spaan(knik, [PX + 19, PY + 7], 3, 0.5);
+    const a = punt(s, 12, 1), b = punt(s, 3, -1); spaan(a, b, 0.8, 2);
+    for (let q = 0; q <= 1; q += 0.03) { const x = Math.round(lerp(b[0], b[0] - 28, q)), y = Math.round(lerp(b[1], b[1] - 6, q)), h = q > 0.8 ? 0 : 1; for (let k = -1 - h; k <= h; k++) v.mengZet(x, y + k, K.onder, 0.7); }
     for (let n = 0; n < 9; n++) { const p = punt(s, -4 - n * 2.4, -4 - n * 0.7); v.mengZet(Math.round(p[0]), Math.round(p[1]), rgb("#a4142c"), 0.65); }
-    if (st < 3) for (const [x0, y0, x1, y1] of [[14, -26, 24, -40], [24, -10, 42, -16], [-6, -34, -8, -48]]) { const p = punt(s, x0, y0), q = punt(s, x1, y1); v.lijn(p[0], p[1], q[0], q[1], K.rand, 2); }
+    if (st < 1.3) for (const [x0, y0, x1, y1] of [[14, -26, 24, -40], [24, -10, 42, -16], [-6, -34, -8, -48]]) { const p = punt(s, x0, y0), q = punt(s, x1, y1); v.lijn(p[0], p[1], q[0], q[1], K.rand, 2); }
   }
   v.naarCtx(ctx);
 }
