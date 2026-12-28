@@ -1,5 +1,5 @@
 # Birdshot to the Shin (px-birdshot-shin)
-Status: DRAFT storyboard, waiting for the boss's OK. Length 40 s (DUUR 40, 1200 frames).
+Status: storyboard approved 2026-12-28. Art and sound built; 6 s preview sent, waiting for the OK. Length 40 s (DUUR 40, 1200 frames).
 
 ## Image
 A stray birdshot pellet from far off is about to hit an adult's bare shin in a field. Shooter never shown. Not gory.

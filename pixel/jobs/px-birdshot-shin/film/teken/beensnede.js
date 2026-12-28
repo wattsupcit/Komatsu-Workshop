@@ -379,9 +379,9 @@ function teken(ctx, st, f) {
   }
   // the pellet
   const px = Math.round(S.px), py = Math.round(S.py);
-  if ((st < 5.0) || (st >= 5.45 && st < 5.56)) for (let n = 0; n < 7; n++) {
-    const x = px - 27 + n * 9, len = 30 + Math.floor(hash(n * 3 + (f >> 1)) * 60);
-    v.blok(x, py - R - 8 - len, 2, len, n % 2 ? K.stof : rgb("#8fb4b4"));
+  if ((st < 4.8) || (st >= 5.45 && st < 5.56)) for (let n = 0; n < 5; n++) {
+    const x = px - 22 + n * 11, len = 14 + Math.floor(hash(n * 3 + (f >> 1)) * 26);
+    v.blok(x, py - R - 3 - len - (n % 2 ? 0 : 6), 1, len, n % 2 ? rgb("#8fb4b4") : K.stof);
   }
   pellet(v, px, py);
   // flakes of skin where it breaks through

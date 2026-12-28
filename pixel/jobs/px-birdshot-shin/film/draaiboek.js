@@ -4,7 +4,7 @@ export const DUUR = 40;
 export const SCHERM = { b: 360, h: 640, schaal: 3 };
 
 // Where the pellet hits in the outside scene (world pixels of teken/been.js).
-export const RAAK = { x: 196, y: 384 };
+export const RAAK = { x: 186, y: 383 };
 
 const K = (t, x, y, zoom, ease) => ({ t, x, y, zoom, ...(ease ? { ease } : {}) });
 const IN = [K(2.6, 300, 330, 1.1), K(3.6, 300, 320, 1.1)];
@@ -13,11 +13,11 @@ export const SHOTS = [
   // pellets already in frame, one slows just short of the shin (fake pause) and snaps in
   { naam: "stap", scene: "been", van: 0.0, tot: 1.0, st: [0.0, 1.0],
     schok: [{ t: 0.7, kracht: 4, duur: 0.3 }], flits: [{ t: 0.7, duur: 0.1, sterkte: 0.6 }],
-    camera: [K(0, 196, 372, 1.22), K(1.0, 197, 374, 1.34)] },
+    camera: [K(0, 202, 362, 1.4), K(1.0, 200, 368, 1.52)] },
   // delayed reflex jerk, corner bracket, dive
   { naam: "raak", scene: "been", van: 1.0, tot: 2.6, st: [1.0, 1.6], vaart: { van: 1.8, tot: 2.56 },
     schok: [{ t: 1.05, kracht: 3, duur: 0.22 }],
-    camera: [K(1.0, 197, 374, 1.34), K(1.7, S.x, S.y - 4, 1.6), K(2.53, S.x, S.y + 12, 10, "in"), K(2.95, S.x, S.y + 12, 10)] },
+    camera: [K(1.0, 200, 368, 1.52), K(1.7, S.x, S.y - 4, 1.75), K(2.53, S.x, S.y + 12, 10, "in"), K(2.95, S.x, S.y + 12, 10)] },
   { naam: "flits", scene: "beensnede", van: 2.6, tot: 3.0, st: [8.3, 8.4], meng: 0.3, lijn: 0.32, camera: IN },
   { naam: "terugspoelen", scene: "beensnede", van: 3.0, tot: 3.6, st: [8.4, 3.6], effect: "rewind", camera: IN },
   { naam: "doorsnede", scene: "beensnede", van: 3.6, tot: 35.0, st: [3.6, 35.0], vaart: { van: 34.4, tot: 34.97 },
@@ -31,7 +31,7 @@ export const SHOTS = [
       K(34.94, 300, 224, 3.0, "in"), K(35.35, 300, 224, 3.0)] },
   // back outside: healed, one spent pellet lies on the log; ends on the first frame's view
   { naam: "weken-later", scene: "been", van: 35.0, tot: 40.0, st: [100.0, 105.0], meng: 0.3, lijn: 0.5, spil: 0.5, vaart: { van: 35.3, tot: 35.9 },
-    camera: [K(35.0, S.x, S.y, 10), K(35.3, S.x, S.y, 10), K(35.8, S.x, S.y + 2, 3.0), K(36.7, 196, 372, 1.22), K(40.0, 196, 372, 1.22)] },
+    camera: [K(35.0, S.x, S.y, 10), K(35.3, S.x, S.y, 10), K(35.8, S.x, S.y + 2, 3.0), K(36.7, 202, 362, 1.4), K(40.0, 202, 362, 1.4)] },
 ];
 export const KADERS = [
   { shot: "raak", van: 1.3, tot: 2.6, anker: "plek", maat: 15, dy: 0 },
