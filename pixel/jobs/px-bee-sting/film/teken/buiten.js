@@ -36,9 +36,6 @@ function decor(v, f) {
   }
   const w = Math.sin(u * Math.PI * 2 * 6) * 3;
   bloem(v, 90, 382, C.rood, w); bloem(v, 118, 398, C.wolk, -w); bloem(v, 318, 366, C.wolk, w); bloem(v, 294, 384, C.rood, -w);
-  // table props: lemonade glass and a plate with a sandwich
-  om(v, [[92, 500], [124, 500], [119, 548], [97, 548]], K("#dff4ff")); v.veelhoek([[95, 512], [121, 512], [117, 545], [99, 545]], K("#ffe066")); v.lijn(112, 516, 126 + w, 480, C.rood, 3);
-  v.ellips(296, 532, 40, 13, C.lijn); v.ellips(296, 531, 38, 11, C.wolk); om(v, [[272, 530], [318, 530], [296, 505]], C.hek, C.hout); v.blok(280, 524, 32, 3, C.groenL);
   // leaves framing the top corners
   for (let i = 0; i < 22; i++) { const x = (i % 2 ? 66 : 334) + (hash(i + 40) - 0.5) * 70 + w, y = 130 + hash(i + 60) * 80; v.ellips(x, y, 15, 8, C.lijn); v.ellips(x, y, 13, 6, i % 3 ? C.groenD : C.groen); }
 }
@@ -85,7 +82,7 @@ export default {
       v.ellips(PX, PY + 3, 4 + 9 * G(s, 1.2, 2.2), 2 + 2 * G(s, 1.2, 2.2), C.bult);
       angel(v, PX, PY + 4, 0.16, Math.max(0, Math.sin(f * 0.6)));
     }
-    if (s >= 100 && s < 103) angel(v, 250, 522, 0.16);
+    if (s >= 100 && s < 103) angel(v, 252, 416, 0.16);
     const b = bijPlek(s, f);
     if (!b.weg) bij(v, b.x, b.y, f, !b.los);
     if (s >= 0.6 && s < 1.05) for (let i = 0; i < 9; i++) { const a = Math.PI * (1.05 + i / 8 * 0.9), r = 24 + (s - 0.6) * 80; v.lijn(PX + Math.cos(a) * r, PY + Math.sin(a) * r * 0.8, PX + Math.cos(a) * (r + 17), PY + Math.sin(a) * (r + 17) * 0.8, i % 2 ? C.geel : C.wolk, 3); }
