@@ -1,7 +1,7 @@
 // Sound of the film, entirely in code: 8-bit music and sound effects.
 // Usage (from film\):  node geluid.mjs   ->  ..\drafts\geluid.wav
 // Options: --muziek (music only), --effecten (effects only)
-// All times are film time in seconds and belong to draaiboek.js. The music is exactly DUUR long and loops.
+// All times are film time in seconds and belong to draaiboek.js. The music is exactly 25 s and loops.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,9 +56,8 @@ function ruis(o) {
 }
 
 // ---------- music ----------
-// About 1.5625 s per bar at any length (153.6 beats per minute, 16 bars in 25 s). Bar 2 starts exactly at 3.6 s (start of SLOW-MO).
-const BARS = Math.max(6, Math.round(DUUR / (25 / 16))), SLOT = BARS - 1;
-const MAAT = DUUR / BARS, ACHT = MAAT / 8, BEGIN = 3.6 - 2 * MAAT;
+// 16 bars in 25 s (153.6 beats per minute). Bar 2 starts exactly at 3.6 s (start of SLOW-MO).
+const MAAT = DUUR / 16, ACHT = MAAT / 8, BEGIN = 3.6 - 2 * MAAT;
 const maat = (k) => BEGIN + k * MAAT;
 const AKKOORD = { C: [48, [60, 64, 67]], G: [43, [59, 62, 67]], Am: [45, [60, 64, 69]], F: [41, [60, 65, 69]] };
 
@@ -91,12 +90,12 @@ function drums(k, vol = 1) {
 
 function muziek() {
   // bar 15 runs over the end into the start: "o-o" at the thumbtack, then three cheerful pickup notes
-  toon({ t: maat(SLOT) + 1 * ACHT, duur: ACHT * 1.3, f0: hz(m("F5")), duty: 0.25, vol: 0.14, verval: 2 });
-  toon({ t: maat(SLOT) + 3 * ACHT, duur: ACHT * 1.8, f0: hz(m("B4")), f1: hz(m("B4")) * 0.97, duty: 0.25, vol: 0.14, vib: 6, verval: 1 });
-  toon({ t: maat(SLOT) + 1 * ACHT, duur: ACHT * 1.3, f0: hz(43), vorm: "drie", vol: 0.26 });
-  toon({ t: maat(SLOT) + 3 * ACHT, duur: ACHT * 1.8, f0: hz(41), vorm: "drie", vol: 0.26 });
-  melodie(SLOT, [[null, 5], ["C5", 1], ["E5", 1], ["G5", 1]], 0, 0.13);
-  for (const e of [5, 6, 7]) { toon({ t: maat(SLOT) + e * ACHT, duur: ACHT * 0.7, f0: hz(48 + (e - 5) * 4), vorm: "drie", vol: 0.24 }); hat(maat(SLOT) + e * ACHT, 0.05); }
+  toon({ t: maat(15) + 1 * ACHT, duur: ACHT * 1.3, f0: hz(m("F5")), duty: 0.25, vol: 0.14, verval: 2 });
+  toon({ t: maat(15) + 3 * ACHT, duur: ACHT * 1.8, f0: hz(m("B4")), f1: hz(m("B4")) * 0.97, duty: 0.25, vol: 0.14, vib: 6, verval: 1 });
+  toon({ t: maat(15) + 1 * ACHT, duur: ACHT * 1.3, f0: hz(43), vorm: "drie", vol: 0.26 });
+  toon({ t: maat(15) + 3 * ACHT, duur: ACHT * 1.8, f0: hz(41), vorm: "drie", vol: 0.26 });
+  melodie(15, [[null, 5], ["C5", 1], ["E5", 1], ["G5", 1]], 0, 0.13);
+  for (const e of [5, 6, 7]) { toon({ t: maat(15) + e * ACHT, duur: ACHT * 0.7, f0: hz(48 + (e - 5) * 4), vorm: "drie", vol: 0.24 }); hat(maat(15) + e * ACHT, 0.05); }
 
   // bar 0: the step. One cheerful note, then the pitch sags when the thumbtack hits (0.64 s).
   toon({ t: maat(0), duur: 0.165, f0: hz(m("C6")), duty: 0.25, vol: 0.13 });
@@ -125,15 +124,12 @@ function muziek() {
     ["C", [["C6", 2], ["G5", 1], ["E5", 1], ["C6", 4]]],
     ["F", [["A5", 2], ["C6", 2], ["B5", 2], ["D6", 2]]],
   ];
-  // the middle of the tune repeats as often as needed; its last two bars are always the ending
-  const midden = DEUN.slice(0, -2), slot = DEUN.slice(-2);
-  const lied = Array.from({ length: SLOT - 2 }, (_, i) => (i >= SLOT - 4 ? slot[i - (SLOT - 4)] : midden[i % midden.length]));
-  lied.forEach(([akk, noten], i) => {
+  DEUN.forEach(([akk, noten], i) => {
     const k = i + 2, rustig = k < 5;
     melodie(k, noten, rustig ? -1 : 0, rustig ? 0.14 : 0.12);
     bas(k, akk, 0.26);
     arp(k, akk, rustig ? 0.035 : 0.05);
-    if (!rustig) drums(k, k === SLOT - 1 ? 0.8 : 1);
+    if (!rustig) drums(k, k === 14 ? 0.8 : 1);
     else for (let e = 0; e < 8; e += 2) hat(maat(k) + e * ACHT, 0.04);
   });
 }
@@ -264,7 +260,7 @@ if (alleen !== "muziek") effecten();
 const STERKTE = 1.9;
 let piek = 0;
 for (let i = 0; i < N; i++) { L[i] = Math.tanh(L[i] * STERKTE); R[i] = Math.tanh(R[i] * STERKTE); piek = Math.max(piek, Math.abs(L[i]), Math.abs(R[i])); }
-const schaal = Math.min(1, 0.75 / piek);
+const schaal = Math.min(1, 0.84 / piek);
 const buf = Buffer.alloc(44 + N * 4);
 buf.write("RIFF", 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write("WAVEfmt ", 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22);
 buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(N * 4, 40);

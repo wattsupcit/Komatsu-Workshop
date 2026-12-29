@@ -62,7 +62,7 @@ function ruis(o) {
 // ---------- music ----------
 // About 1.5625 s per bar at any length (153.6 beats per minute, 16 bars in 25 s). Bar 2 starts exactly at 3.6 s (start of SLOW-MO).
 const BARS = Math.max(6, Math.round(DUUR / (25 / 16))), SLOT = BARS - 1;
-const MAAT = DUUR / BARS, ACHT = MAAT / 8, BEGIN = 3.6 - 2 * MAAT;
+const MAAT = DUUR / BARS, ACHT = MAAT / 8, BEGIN = 4.0 - 2 * MAAT;
 const maat = (k) => BEGIN + k * MAAT;
 const AKKOORD = { C: [48, [60, 64, 67]], G: [43, [59, 62, 67]], Am: [45, [60, 64, 69]], F: [41, [60, 65, 69]] };
 
@@ -144,36 +144,21 @@ function muziek() {
 
 // ---------- sound effects ----------
 function effecten() {
-  // soft swoosh on every real camera move, under the impacts and the music
   for (const b of bewegingen(SHOTS)) ruis({ t: b.t, duur: b.duur, vol: 0.085, r0: b.in ? 900 : 7000, r1: b.in ? 7000 : 900, zwel: (u) => Math.sin(Math.PI * u) ** 2 });
-  // heel lands on the glass: crunch, thud, yelp
-  ruis({ t: 0.6, duur: 0.22, vol: 0.34, r0: 16000, r1: 4000, verval: 12 });
-  for (const [d, f] of [[0, 3520], [0.04, 4186], [0.09, 2794]]) toon({ t: 0.6 + d, duur: 0.07, f0: f, duty: 0.125, vol: 0.14, verval: 20 });
-  toon({ t: 0.6, duur: 0.18, f0: 150, f1: 50, vorm: "drie", vol: 0.46, krom: 0.5 });
+  toon({ t: 0.05, duur: 0.5, f0: 1400, f1: 300, vorm: "sinus", vol: 0.1 });          // the drop
+  ruis({ t: 0.6, duur: 0.22, vol: 0.32, r0: 12000, r1: 3000, verval: 12 });
   toon({ t: 0.86, duur: 0.34, f0: 880, f1: 1480, duty: 0.25, vol: 0.13, trem: 24, zwel: (u) => 1 - u * 0.7 });
-  // drop hits the floor, bracket, dive
-  toon({ t: 1.95, duur: 0.09, f0: 900, f1: 320, vorm: "sinus", vol: 0.2 });
-  for (const [t, f] of [[1.32, 1976], [1.42, 2637]]) toon({ t, duur: 0.06, f0: f, duty: 0.5, vol: 0.12 });
-  toon({ t: 2.62, duur: 0.2, f0: 120, f1: 46, vorm: "drie", vol: 0.4, krom: 0.5 });
-  // rewind
-  toon({ t: 3.0, duur: 0.32, f0: 600, f1: 2600, vorm: "sinus", vol: 0.18, trem: 34 });
-  toon({ t: 3.33, duur: 0.22, f0: 1170, f1: 500, vorm: "sinus", vol: 0.18 });
-  // glass pushes in, nerves fire, glass slides out
-  toon({ t: 4.4, duur: 1.9, f0: 180, f1: 520, vorm: "drie", vol: 0.12, krom: 1.6 });
-  ruis({ t: 5.6, duur: 0.5, vol: 0.26, r0: 14000, r1: 5000, verval: 6 });
-  toon({ t: 6.3, duur: 0.3, f0: 95, f1: 38, vorm: "drie", vol: 0.45, krom: 0.5 });
-  for (let t = 6.4; t < 8.5; t += 0.17) for (let i = 0; i < 4; i++) toon({ t: t + i * 0.014, duur: 0.013, f0: i % 2 ? 3136 : 2349, duty: 0.25, vol: 0.07 });
-  toon({ t: 6.9, duur: 1.3, f0: 500, f1: 170, vorm: "drie", vol: 0.14 });
-  // platelets click into place
-  for (let i = 0; i < 18; i++) toon({ t: 9.2 + i * 0.12, duur: 0.035, f0: 700 + (i % 5) * 110, vorm: "drie", vol: 0.14 });
-  // germs wriggle
-  toon({ t: 11.9, duur: 1.7, f0: 130, f1: 115, duty: 0.125, vol: 0.09, vib: 13, vibD: 0.09 });
-  // white blood cells gulp
-  for (let i = 0; i < 9; i++) { const t = 14.6 + i * 0.26; toon({ t, duur: 0.07, f0: 392, f1: 784, duty: 0.5, vol: 0.09 }); toon({ t: t + 0.08, duur: 0.07, f0: 784, f1: 392, duty: 0.5, vol: 0.09 }); }
-  // collagen knits, skin closes, scab drops
-  for (let i = 0; i < 14; i++) toon({ t: 17.4 + i * 0.14, duur: 0.05, f0: 1200 + (i % 3) * 190, vorm: "drie", vol: 0.1 });
-  [72, 76, 79, 84, 79, 84, 88, 91].forEach((n, i) => toon({ t: 19.6 + i * 0.18, duur: 0.16, f0: hz(n + 12), vorm: "sinus", vol: 0.1, verval: 16 }));
-  toon({ t: 21.1, duur: 0.14, f0: 520, f1: 210, vorm: "drie", vol: 0.18 });
+  toon({ t: 3.4, duur: 0.32, f0: 600, f1: 2600, vorm: "sinus", vol: 0.18, trem: 34 });
+  toon({ t: 3.73, duur: 0.22, f0: 1170, f1: 500, vorm: "sinus", vol: 0.18 });
+  toon({ t: 4.4, duur: 3.8, f0: 140, f1: 480, vorm: "drie", vol: 0.1, krom: 1.6 });
+  for (let t = 10.0; t < 11.6; t += 0.2) for (let i = 0; i < 4; i++) toon({ t: t + i * 0.014, duur: 0.013, f0: i % 2 ? 3136 : 2349, duty: 0.25, vol: 0.06 });
+  toon({ t: 14.0, duur: 1.6, f0: 620, f1: 240, vorm: "sinus", vol: 0.14 });           // nail slides out
+  for (let i = 0; i < 14; i++) toon({ t: 15.8 + i * 0.12, duur: 0.035, f0: 700 + (i % 5) * 110, vorm: "drie", vol: 0.14 });
+  toon({ t: 18.4, duur: 2.2, f0: 110, f1: 150, duty: 0.125, vol: 0.1, vib: 13, vibD: 0.09 });
+  for (let t = 21.4; t < 24.4; t += 0.42) toon({ t, duur: 0.08, f0: 392, f1: 784, duty: 0.5, vol: 0.09 });
+  [72, 76, 79, 84].forEach((n, i) => toon({ t: 24.2 + i * 0.09, duur: 0.2, f0: hz(n), duty: 0.25, vol: 0.12 }));
+  for (let t = 25.2; t < 28.2; t += 0.5) { toon({ t, duur: 0.25, f0: 1800, f1: 400, vorm: "sinus", vol: 0.09 }); ruis({ t: t + 0.25, duur: 0.12, vol: 0.14, r0: 4000, r1: 900, verval: 20 }); }
+  [72, 76, 79, 84, 79, 84, 88, 91].forEach((n, i) => toon({ t: 29.0 + i * 0.17, duur: 0.16, f0: hz(n + 12), vorm: "sinus", vol: 0.1, verval: 16 }));
   // labels and time steps
   for (const l of LABELS) [...l.tekst, ...(l.onder || "")].forEach((c, i) => { if (c !== " ") toon({ t: l.van + i / 28, duur: 0.014, f0: i % 2 ? 2093 : 1865, duty: 0.5, vol: 0.05 }); });
   for (const tb of TIJDBALK) if (tb.icoon === "ff") {
@@ -181,7 +166,7 @@ function effecten() {
     else toon({ t: tb.van, duur: 0.03, f0: 2637, duty: 0.25, vol: 0.07 });
   }
   // healed
-  [84, 88, 91, 96].forEach((n, i) => toon({ t: 25.5 + i * 0.07, duur: 0.22, f0: hz(n), vorm: "sinus", vol: 0.12, verval: 10 }));
+  [84, 88, 91, 96].forEach((n, i) => toon({ t: 32.2 + i * 0.07, duur: 0.22, f0: hz(n), vorm: "sinus", vol: 0.12, verval: 10 }));
 }
 
 // the music sits under the effects: softer, and the whole film equally loud
