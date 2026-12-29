@@ -113,3 +113,13 @@ Each layer resists before it gives: touch, push and bend, tremble and creep, sna
 - Layers follow the real injury: crack a bone only if the facts say this injury can reach and break it.
 - Sound: a rising creak while it resists, a sharp crack or pop when it gives.
 - Reference for feel and timing only: `references/resist-hit-approved.mp4`. Draw every video's art fresh.
+
+### The three stages (required; this is what the owner means by the order above)
+1. **Accident, outside.** The hit is animated as it happens.
+2. **Zoomed-out cutaway, inside.** Time goes back to just before contact and the SAME accident plays again,
+   seen inside. The object starts OUTSIDE the body, touches, pushes (layers resist), goes in and does its damage,
+   with the same direction as stage 1, in slow motion. At least 4 s. A cutaway that opens with the object already
+   in the body, or is only a diagram, fails.
+3. **Close slow-motion view** (then treatment, defence, healing), then back to the first frame for the loop.
+
+Before the OK, send three stills of stage 2: not yet touching, layer bending, gone through.
