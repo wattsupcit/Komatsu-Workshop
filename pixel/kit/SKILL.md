@@ -96,3 +96,20 @@ Three topics in the spirit of this style (suggestions, the user chooses): splint
 | `kaal`, `veilig` | bare (no time chip or labels), safe (safe zone overlay) |
 | `van`, `tot`, `uit` | from, to, out |
 | `bron-…`, `eigen-…` (reel IDs) | a source reel by the original creator, our own film |
+
+## Resist hit and cutaway (owner approved, 2026-12-29; every video where something pushes into the body)
+
+Order around the main injury: **actual outside view → zoomed-out colour cutaway → close slow-motion inside view**.
+The cutaway shows the whole body part in the same colour pixel style as the close view (skin, muscle, fat,
+vessels, nerves, bone with marrow), not an X-ray look. It joins by a camera move, never a cut.
+
+Each layer resists before it gives: touch, push and bend, tremble and creep, snap, spring back.
+- Engine: `motor/teken/weerstand.js`. `weerstand(st, lagen, {eind})` gives the tip distance, each layer's bend,
+  open state and crack amount, the shake and the flash. `buig(v, {...})` bends the drawn tissue.
+- Drive the object from `diepte`, warp the tissue with `buig` before drawing the object, then draw the object
+  dimmed where it is inside flesh and mostly covered where it is inside bone, so it reads as going THROUGH.
+- Split, blood and chips only once that layer's `open` (cracks follow `barst`).
+- Time the `shot.klap` hits from the moments the layers open.
+- Layers follow the real injury: crack a bone only if the facts say this injury can reach and break it.
+- Sound: a rising creak while it resists, a sharp crack or pop when it gives.
+- Reference for feel and timing only: `references/resist-hit-approved.mp4`. Draw every video's art fresh.
