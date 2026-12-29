@@ -1,4 +1,4 @@
-import { alive, talk, sit, pickUp, surprise, laugh, notice, travel, bounce } from './motion.js';
+import { alive, talk, sit, pickUp, surprise, laugh, notice, travel, bounce, screenDir } from './motion.js';
 // Shot plan for "The Soldier Who Never Left" — timed to voice.mp3 (19.72 s, 30 fps).
 // Phrase times (s): 0.00-2.61 "A Roman soldier stood guard at a bridge for 30 years," | 2.95-4.22 "refusing to leave his post." |
 // 5.01-7.03 "Even when the empire collapsed, he stayed." | 7.50-8.91 "People called him crazy." |
@@ -51,7 +51,7 @@ const card = (T, who, o, x, z, air = 0) => { o = round(o); return { key: who + J
 export const actorsAt = (f, T) => {
   // girl: walks in, talks, picks up a bag, laughs
   const w = travel(f, 6, 70, -1.6, -0.42), g = { ...alive(f, 2), seed: 51, expr: 'e_happy' };
-  if (w.amt > 0) Object.assign(g, { gait: w.gait, dir: w.dir, amt: w.amt, bob: g.bob + bounce(w.gait, w.amt) });
+  if (w.amt > 0) Object.assign(g, { gait: w.gait, dir: screenDir(camAt(f), [-17, -1.6], [-17, -0.42]), facing: screenDir(camAt(f), [-17, -1.6], [-17, -0.42]), amt: w.amt, bob: g.bob + bounce(w.gait, w.amt) });
   Object.assign(g, talk(f, 84, 145, 0), f >= 150 && f < 225 ? notice(f, 150, 1) : {}, pickUp(f, 232));
   // man: looks over, gets surprised, talks, sits down, laughs
   const m = { ...alive(f, 5), seed: 52, expr: 'e_happy' };

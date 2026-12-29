@@ -139,3 +139,8 @@ export const pickUp = (f, f0) => {
   return t < 20 ? { ...o, R: 'down', from: ['hang', 'hang'], k: M.smooth(ramp(t, 0, 18)) }
     : { ...o, R: 'hang', bag: true, from: ['hang', 'down'], k: M.smooth(ramp(t, 23, 44)) };
 };
+
+/** Which way a walk looks on screen: +1 right, -1 left, for a move from [x,z] to [x,z] seen by camera C = camAt(f).
+ *  travel().dir only knows the world axis it was given, so ALWAYS pass this as dir (and facing) or the character
+ *  moonwalks. There is no walk toward/away from the camera yet: keep walks mostly across the screen. */
+export const screenDir = (C, from, to) => Math.sign((to[0] - from[0]) * -(C.look[2] - C.pos[2]) + (to[1] - from[1]) * (C.look[0] - C.pos[0])) || 1;
