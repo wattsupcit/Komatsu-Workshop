@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>proef</title>
+<style>html,body{margin:0;background:#222}canvas{image-rendering:pixelated;display:block;float:left;margin:0 2px 2px 0}</style>
+<body><pre id=fout style="position:absolute;margin:0;color:#fff;font:14px monospace;white-space:pre-wrap"></pre><script type="module">
+window.addEventListener("error", (e) => { document.getElementById("fout").textContent += e.message + " @" + e.filename + ":" + e.lineno + "\n"; });
+window.addEventListener("unhandledrejection", (e) => { document.getElementById("fout").textContent += (e.reason && e.reason.stack || e.reason) + "\n"; });
+// Test sheet for the artwork: ?scene=doorsnede&st=4,8,12&crop=140,60,320,460&schaal=2
+const q = new URLSearchParams(location.search);
+const scene = (await import("./" + (q.get("scene") || "doorsnede") + ".js")).default;
+const [cx, cy, cb, ch] = (q.get("crop") || `0,0,${scene.breed},${scene.hoog}`).split(",").map(Number);
+const z = Number(q.get("schaal") || 2);
+const wereld = document.createElement("canvas"); wereld.width = scene.breed; wereld.height = scene.hoog;
+const wctx = wereld.getContext("2d");
+let ms = 0;
+for (const st of (q.get("st") || "4").split(",").map(Number)) {
+  const t0 = performance.now(); scene.teken(wctx, st, Math.round(st * 30)); ms += performance.now() - t0;
+  const c = document.createElement("canvas"); c.width = cb * z; c.height = ch * z;
+  const k = c.getContext("2d"); k.imageSmoothingEnabled = false;
+  k.drawImage(wereld, cx, cy, cb, ch, 0, 0, cb * z, ch * z);
+  document.body.appendChild(c);
+}
+console.log("ms per frame", ms);
+document.title = "klaar";
+</script>
