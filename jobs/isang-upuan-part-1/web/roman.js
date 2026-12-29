@@ -546,3 +546,9 @@ Object.assign(OUTFITS, {
   jun: { ...C.mPolo, tunic: "#f4f5f7", trim: "#4f8fc4", pants: "#e9ebee", shoes: "#f7f7f7", skin: "#cf9a72", build: 1.02, brow: "thick" },
   anak: { ...C.mJacket, sex: "f", build: 1.25, tunic: "#5b6b4a", inner: "#f2b8c2", pants: "#4a5578", shoes: "#c94f5f", skin: "#d6a079", hair: "#1d1412", style: "pony", top: undefined, brow: "thin", eyeS: 1.3, blush: true, lashes: true },
 });
+Object.assign(OUTFITS, {
+  beaBata: { ...OUTFITS.bea, style: "pony", build: 0.95, eyeS: 1.3 },
+  kapit1: { ...OUTFITS.fBlouse, tunic: "#b58ad0", skirt: "#5a4634", style: "bun" },
+  kapit2: { ...OUTFITS.mStripes, tunic: "#6fa3a0", trim: "#264a48" },
+  kapit3: { ...OUTFITS.mSando, tunic: "#e8d5a8", shorts: "#3d4f7a" },
+});
