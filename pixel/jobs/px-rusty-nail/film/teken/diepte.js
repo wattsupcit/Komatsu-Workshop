@@ -55,3 +55,32 @@ export function voorgrond(v, f, plekken) {
     }
   }
 }
+
+// Real-looking bone above the line onder(x): curved edge, periosteum, dense shell, spongy inside with marrow.
+export function bot(v, onder, boven = 0) {
+  const schil = ["#9c8560", "#cbb68a", "#e6d6ac", "#f8eecd"].map(K);
+  for (let x = 0; x < v.b; x++) {
+    const e = Math.floor(onder(x));
+    for (let y = boven; y <= e; y++) {
+      const d = e - y;
+      let k;
+      if (d < 3) k = K("#5a2a3a");                                       // edge
+      else if (d < 9) k = d % 3 ? K("#d98c86") : K("#f0b4a6");            // periosteum
+      else if (d < 34) {                                                  // dense shell with canals
+        k = toon(schil, klem(0.95 - (d - 9) / 40 + 0.12 * (hash2(x >> 2, y >> 1) - 0.5)), x, y);
+        const cx = Math.floor(x / 19), cy = Math.floor(y / 11);
+        const r = Math.hypot(x - (cx + 0.5) * 19, (y - (cy + 0.5) * 11) * 1.5);
+        if (hash2(cx, cy) > 0.62) k = r < 1.8 ? K("#8a3a44") : r < 4 ? K("#b9a57c") : k;
+      } else {                                                            // spongy bone: struts round marrow holes
+        const gx = Math.floor(x / 20), gy = Math.floor(y / 17); let a = 1e9, b = 1e9;
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+          const r = Math.hypot(x - (gx + i + 0.15 + 0.7 * hash2(gx + i, gy + j)) * 20, y - (gy + j + 0.15 + 0.7 * hash2(gy + j + 5, gx + i)) * 17);
+          if (r < a) { b = a; a = r; } else if (r < b) b = r;
+        }
+        const w = b - a;
+        k = w < 4.5 ? toon(schil, klem(0.35 + w / 7), x, y) : w < 6.5 ? K("#5c1f2c") : toon(["#7e2436", "#a8374a", "#c9606a"].map(K), klem(1 - a / 11), x, y);
+      }
+      v.zet(x, y, k);
+    }
+  }
+}

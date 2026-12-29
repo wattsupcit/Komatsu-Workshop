@@ -1,6 +1,6 @@
 // Inside: cross-section of the heel. Sole points down, the glass comes from below.
 import { Veld, rgb, meng, hash, hash2, ruis2, klem, lerp, gladTussen as G, raster } from "./pix.js";
-import { bolCel, toon, schaduw, jiggle, voorgrond, TDER, TSEPT } from "./diepte.js";
+import { bot, bolCel, toon, schaduw, jiggle, voorgrond, TDER, TSEPT } from "./diepte.js";
 import { spijker, omtrek } from "./nail.js";
 import { held } from "./cast.js";
 
@@ -69,6 +69,12 @@ function achtergrond() {
     }
     v.zet(x, y, k);
   }
+  const botOnder = (x) => 232 - 46 * Math.pow(Math.abs(x - CX) / 200, 2) + 4 * Math.sin(x / 29);
+  for (let x = 0; x < B; x++) for (let y = Math.floor(botOnder(x)); y < botOnder(x) + 24; y++) {
+    const g = Math.sin((y - botOnder(x)) * 1.5 + 2.5 * ruis2(x / 24, y / 5));
+    v.zet(x, y, y > botOnder(x) + 21 ? C.lijn : g > 0.35 ? rgb("#f4ead8") : g > -0.45 ? rgb("#d6c2b4") : rgb("#a98c90"));
+  }
+  bot(v, botOnder, 0);
   // Pacinian corpuscles (onion rings) deep in the fat
   for (const [x, y] of [[128, 282], [368, 252]]) for (let i = 5; i >= 0; i--) v.ellips(x, y, 3 + i * 3, 2 + i * 2, i % 2 ? C.sept : K("#f7c6c0"));
   // sweat glands: coil in the deep dermis, spiral duct through to the surface
