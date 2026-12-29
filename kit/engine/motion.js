@@ -144,3 +144,12 @@ export const pickUp = (f, f0) => {
  *  travel().dir only knows the world axis it was given, so ALWAYS pass this as dir (and facing) or the character
  *  moonwalks. There is no walk toward/away from the camera yet: keep walks mostly across the screen. */
 export const screenDir = (C, from, to) => Math.sign((to[0] - from[0]) * -(C.look[2] - C.pos[2]) + (to[1] - from[1]) * (C.look[0] - C.pos[0])) || 1;
+
+/** ONE-TAKE CAMERA (owner approved 2026-12-29), use this instead of glideTrack for new videos.
+ *  keys = [{ f, pos, look, fov }]: f is the first frame of a new line = the frame the move LANDS on.
+ *  Between moves the camera is completely still. Returns camAt(f). Push in more often than out. */
+export const oneTake = (keys, move = 32) => (f) => {
+  let i = 0; while (i + 1 < keys.length && f >= keys[i + 1].f) i++;
+  const a = keys[i], b = keys[i + 1] || a, t = b === a ? 0 : M.smooth(ramp(f, Math.max(a.f, b.f - (b.move ?? move)), b.f));
+  return { pos: lerp3(a.pos, b.pos, t), look: lerp3(a.look, b.look, t), fov: lerp(a.fov, b.fov, t), roll: 0, flash: 0 };
+};
