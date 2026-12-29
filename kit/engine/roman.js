@@ -24,6 +24,10 @@ const backHair = (p, O, H, cx, hc, light, ow, u, facing, stage) => {
   const st = O.style, col = O.hair, a = H.a, b = H.b, f = facing || 1, ink = "#241a26";
   if (stage === "late" && O.bald) { for (const sd of [-1, 1]) p.ell(cx + sd * 1.0 * a, hc + 0.02 * b, 0.17 * a, 0.28 * b, O.bald, 3 * u); return; }
   if (!col) return;
+  if (st === "flow") { if (stage !== "early") return; // smooth, even long hair (new outfits only)
+    const P = [...ellPts(cx, hc - 0.05 * b, 1.2 * a, 1.2 * b, 180, 360, 0, 28)];
+    for (const [x, y] of [[1.26, 0.6], [1.3, 1.15], [1.18, 1.5], [0.9, 1.66], [0.55, 1.52], [0, 1.3], [-0.55, 1.52], [-0.9, 1.66], [-1.18, 1.5], [-1.3, 1.15], [-1.26, 0.6]]) P.push([cx + x * a, hc + y * b]);
+    p.poly(P, col, ow); return; }
   if ((st === "long" || st === "bob") !== (stage === "early")) return;
   if (st === "bob") { const P = [...ellPts(cx, hc - 0.05 * b, 1.24 * a, 1.2 * b, 180, 360, 0, 28), [cx + 1.3 * a, hc + 0.78 * b], [cx + 0.85 * a, hc + 1.0 * b], [cx, hc + 0.7 * b], [cx - 0.85 * a, hc + 1.0 * b], [cx - 1.3 * a, hc + 0.78 * b]]; p.poly(P, col, ow); return; }
   if (st === "long") {
@@ -231,6 +235,7 @@ export const romanFront = (p, key, opts = {}) => {
     const legPts = st ? curve([hx, hipY], [st.knee[0] + so, st.knee[1]], [st.foot[0] + so, st.foot[1]]) : curve([hx, hipY], [(hx + fx) / 2 + knee, (hipY + fy) / 2], [fx, fy]);
     if (modern) p.stroke(legPts, 9.2 * u + 3, INK);
     p.stroke(legPts, modern ? 9.2 * u : 5.8 * u, legCol);
+    if (O.shorts) { const s2 = legPts.slice(0, Math.ceil(legPts.length * 0.52)); p.stroke(s2, 11.5 * u + 3, INK); p.stroke(s2, 11.5 * u, O.shorts); }
     const sandal = modern ? (O.shoes ?? "#1c1a1a") : O.helmet ? LEATHER : "#5a3b2a", sw = modern ? 10.5 * u : 7.5 * u, sl = modern ? 15 : 13;
     const toe = st ? 1 : walking && amt > 0.3 ? dir : side, ex0 = st ? st.foot[0] + so : fx, ey0 = st ? st.foot[1] : fy;
     p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw + 3, INK);
@@ -241,7 +246,11 @@ export const romanFront = (p, key, opts = {}) => {
   const lean = tilt + (walking ? dir * 3 * amt : 0);
   p.rot = lean || sway ? [rad(lean), cx, hipY, sway * 7 * u, 0] : null;
   const T = { a: (0.4 * W) / 1.06 * (O.stout ? 1.12 : 1) * (O.build ?? 1), b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.6, egg: O.stout ? 0.17 : 0.12, asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
-  const tcx = cx + 3 * u * facing, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
+  const tcx = cx + 3 * u * facing, tcy = torsoBot - T.b;
+  const shape = (pts) => { const top = chin - 0.06 * HH, h = torsoBot - top, at = ([x, y]) => [tcx + x * T.a, top + y * h]; const half = pts.map(at); return [...half, ...pts.slice().reverse().map(([x, y]) => at([-x, y]))]; };
+  const tp = !O.wear ? blobPts(tcx, tcy, T)
+    : O.sex === "f" ? shape(O.wear === "crop" ? [[0.3, 0], [0.86, 0.14], [0.8, 0.42], [0.6, 0.66], [0.82, 0.88], [0.9, 1.04]] : [[0.3, 0], [0.86, 0.14], [0.8, 0.42], [0.6, 0.66], [0.66, 0.84], [0.66, 0.96]])
+    : shape([[0.42, 0], [1.14, 0.13], [1.06, 0.45], [0.88, 0.75], [0.86, 1.04]]);
   const S = (side) => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
   const arm = (side, pose) => {
     const s = S(side), X = (k) => tcx + side * (T.a * 1.1 + k * u);
@@ -273,12 +282,16 @@ export const romanFront = (p, key, opts = {}) => {
     const a = arm(side, from[i]), pts = b.pts.map((q, j) => [a.pts[j][0] + (q[0] - a.pts[j][0]) * k, a.pts[j][1] + (q[1] - a.pts[j][1]) * k]);
     return { ...(k < 0.5 ? a : b), pts };
   };
+  const W2 = O.wear, shade = (c) => mul(c, [0.72, 0.7, 0.8]);
   const arms = [blendArm(-1, L, 0), blendArm(1, R, 1)];
   const drawArm = (a) => {
     const [hx, hy] = a.pts[2], cv = curve(a.pts[0], a.pts[1], a.pts[2]);
     if (modern) { // sleeve with an ink outline and a skin-coloured hand (no bare grey stick)
       const sl = O.sleeve ?? O.tunic;
-      p.stroke(cv, 8.6 * u + 3, INK); p.stroke(cv, 8.6 * u, sl);
+      if (O.arm) { const top = cv.slice(0, Math.ceil(cv.length * 0.45));
+        p.stroke(cv, 7 * u + 3, INK); p.stroke(cv, 7 * u, skin);
+        if (O.arm === "short") { p.stroke(top, 8.8 * u + 3, INK); p.stroke(top, 8.8 * u, sl); p.stroke(cv.slice(Math.ceil(cv.length * 0.36), Math.ceil(cv.length * 0.55)), 7 * u, skin); }
+      } else { p.stroke(cv, 8.6 * u + 3, INK); p.stroke(cv, 8.6 * u, sl); }
       p.ell(hx, hy, 5.6 * u, 5.6 * u, skin, 2.2 * u);
     } else {
       p.stroke(cv, 5.2 * u, armCol);
@@ -340,6 +353,26 @@ export const romanFront = (p, key, opts = {}) => {
     p.stroke([[tcx + 0.2 * T.a, chin + 0.3 * HH], [tcx + 0.34 * T.a, torsoBot + 0.3 * HH]], 1.4 * u, mul(O.cape, [0.55, 0.55, 0.65]));
     p.ell(tcx, chin + 0.01 * HH, 0.36 * T.a, 0.06 * HH, mul(O.cape, [0.8, 0.8, 0.88]), 2 * u);
   }
+  if (O.wear) {
+    const top = chin - 0.06 * HH, h = torsoBot - top, X = (k) => tcx + k * T.a, Y = (k) => top + k * h;
+    const poly = (pts, c, w = 2 * u) => p.poly(pts.map(([x, y]) => [X(x), Y(y)]), c, w);
+    const line = (pts, c = INK, w = 1.6 * u) => p.stroke(pts.map(([x, y]) => [X(x), Y(y)]), w, c);
+    const buttons = (n, y0, y1) => { for (let i = 0; i < n; i++) p.dot(X(0), Y(y0 + (y1 - y0) * i / (n - 1)), 1.8 * u, INK); };
+    const collar = (c) => { poly([[-0.42, 0], [-0.04, 0.06], [-0.3, 0.26]], c); poly([[0.42, 0], [0.04, 0.06], [0.3, 0.26]], c); };
+    const skirt = (c, len, flare, pleats) => {
+      const w0 = O.wear === "duster" ? 0.62 : 0.7, y1 = torsoBot + len * HH, sk = [[X(-w0), Y(0.72)], [X(w0), Y(0.72)], [X(flare), y1], [X(flare * 0.4), y1 + 0.06 * HH], [X(-flare * 0.4), y1 + 0.02 * HH], [X(-flare), y1]];
+      p.gradFill(sk, c, shade(c), light); p.poly(sk, null, ow * 0.8);
+      for (const k of pleats ? [-0.6, -0.2, 0.2, 0.6] : [-0.4, 0.4]) p.stroke([[X(k * w0), Y(0.88)], [X(k * flare), y1 - 0.02 * HH]], 1.3 * u, shade(c));
+    };
+    if (O.wear === "polo") { collar(O.trim); line([[0, 0.08], [0, 0.98]]); buttons(4, 0.3, 0.86); poly([[0.3, 0.38], [0.68, 0.38], [0.66, 0.58], [0.32, 0.58]], null, 1.6 * u); }
+    if (O.wear === "stripes") { p.clip(tp, () => { for (const y of [0.36, 0.56, 0.76]) line([[-1.3, y], [1.3, y]], O.trim, 0.09 * h); }); line([[-0.34, 0], [0, 0.14], [0.34, 0]], INK, 2.4 * u); }
+    if (O.wear === "jacket") { poly([[-0.34, 0], [0.34, 0], [0.16, 1.02], [-0.16, 1.02]], O.inner); collar(O.tunic); line([[-0.34, 0.02], [-0.16, 1.02]]); line([[0.34, 0.02], [0.16, 1.02]]); for (const s of [-1, 1]) line([[s * 0.4, 0.68], [s * 0.76, 0.66]]); }
+    if (O.wear === "sando") { for (const s of [-1, 1]) poly([[s * 0.5, -0.02], [s * 1.2, 0.1], [s * 1.0, 0.44], [s * 0.66, 0.26]], skin); line([[-0.5, 0], [0, 0.26], [0.5, 0]], INK, 2.2 * u); }
+    if (O.wear === "blouse") { skirt(O.skirt, 0.55, 1.12); line([[-0.36, 0.01], [0, 0.24], [0.36, 0.01]], O.trim, 3.2 * u); line([[-0.62, 0.7], [0.62, 0.7]], O.trim, 0.07 * h); buttons(3, 0.34, 0.58); }
+    if (O.wear === "uniform") { skirt(O.skirt, 0.62, 1.1, true); collar(O.trim); poly([[0, 0.14], [-0.26, 0.06], [-0.24, 0.3]], O.ribbon); poly([[0, 0.14], [0.26, 0.06], [0.24, 0.3]], O.ribbon); poly([[0, 0.14], [0.16, 0.46], [0, 0.4], [-0.16, 0.46]], O.ribbon); }
+    if (O.wear === "duster") { skirt(O.tunic, 0.82, 1.2); line([[-0.34, 0.01], [0, 0.18], [0.34, 0.01]], O.trim, 3 * u); for (const [x, y] of [[-0.4, 0.4], [0.36, 0.34], [0.02, 0.6], [-0.3, 0.86], [0.42, 0.82], [-0.55, 1.18], [0.12, 1.1], [0.62, 1.22], [-0.08, 1.34]]) p.ell(X(x), Y(y), 3 * u, 3 * u, O.trim, 0); }
+    if (O.wear === "crop") { collar(O.trim); line([[-0.66, 0.8], [0.66, 0.8]], O.trim, 0.08 * h); poly([[0.24, 0.4], [0.56, 0.4], [0.54, 0.56], [0.26, 0.56]], null, 1.6 * u); }
+  }
   if (O.armor) for (const s of [-1, 1]) { // shoulder plates
     const sp = ellPts(tcx + s * 0.72 * T.a, chin + 0.1 * HH, 0.42 * T.a, 0.13 * HH, 180, 360, s * 8, 20);
     p.poly(sp, old ? "#9a9384" : "#c5ccd3", 1.8 * u);
@@ -381,6 +414,12 @@ export const romanFront = (p, key, opts = {}) => {
     cheeks(p, H, cx, hc, light, ow, old, u);
   } else if (O.cap) hatOn(p, { hat: "cap", cap: O.cap, jacket: O.tunic }, hp, H, cx, hc, light, seed, facing, false);
   else if (O.hair) modernHair(p, O.hair, hp, H, cx, hc, light, seed, facing);
+  if (O.top && !helmet) { // extra men's hair shapes (new outfits only)
+    const at = ([x, y]) => [cx + x * H.a, hc + y * H.b];
+    if (O.top === "spiky") p.poly([[-0.9, -0.56], [-0.98, -1.12], [-0.6, -0.98], [-0.46, -1.42], [-0.14, -1.08], [0.1, -1.5], [0.32, -1.08], [0.66, -1.36], [0.66, -0.94], [1.02, -1.02], [0.9, -0.56], [0.45, -0.8], [-0.45, -0.8]].map(at), O.hair, ow * 0.8);
+    if (O.top === "quiff") { p.poly([[-0.93, -0.52], [-0.96, -0.82], [-0.8, -1.03], [-0.55, -1.15], [-0.25, -1.19], [0.0, -1.27], [0.25, -1.36], [0.5, -1.37], [0.72, -1.27], [0.82, -1.12], [0.9, -0.92], [0.93, -0.55], [0.6, -0.82], [0.0, -0.9], [-0.6, -0.8]].map(at), O.hair, ow * 0.8); p.stroke([[-0.45, -0.93], [-0.15, -1.08], [0.15, -1.18], [0.45, -1.2]].map(at), 1.4 * u, "#6a5a52"); }
+    if (O.top === "crew") p.poly([[-0.92, -0.55], [-0.86, -1.02], [-0.4, -1.14], [0.4, -1.14], [0.86, -1.02], [0.92, -0.55], [0.5, -0.82], [-0.5, -0.82]].map(at), O.hair, ow * 0.8);
+  }
   else if (O.helmet && nohelmet) { // bald old head with white side tufts
     for (const s of [-1, 1]) p.ell(cx + s * 0.9 * H.a, hc - 0.1 * H.b, 0.22 * H.a, 0.3 * H.b, "#f4f1ea", 3 * u);
   }
@@ -482,3 +521,17 @@ export const rideCard = (p, name, outfit, opts = {}, { spin = 0, color = "#1f9b7
   romanFront(p, outfit, { facing: 1, look: 1, tilt: 7, ...opts, seat: { knee: L(seat.knee), foot: L(seat.foot), foot2: seat.foot2 && L(seat.foot2), hand: L(seat.hand) } });
   g.restore(); p.rot = null;
 };
+
+// ---------------- gendered outfits and men's hair (owner approved 2026-12-29) ----------------
+const F = { sex: "f", modern: true, build: 0.86, lashes: true, brow: "thin", blush: true };
+const Mn = { sex: "m", modern: true, build: 1.12, brow: "thick" };
+Object.assign(OUTFITS, {
+  fBlouse: { ...F, wear: "blouse", arm: "short", tunic: "#e8657f", trim: "#fff1e8", skirt: "#3d4a7a", skin: "#e2b58a", pants: "#e2b58a", shoes: "#8a2f4a", hair: "#3a2418", style: "flow" },
+  fUniform: { ...F, wear: "uniform", arm: "short", tunic: "#f6f4ee", trim: "#dfe6f2", ribbon: "#c0302c", skirt: "#2f4e86", skin: "#f1c59b", pants: "#f1c59b", shoes: "#1a1717", hair: "#1d1716", style: "pony" },
+  fDuster: { ...F, wear: "duster", arm: "short", tunic: "#7a58a8", trim: "#ffd9e6", skin: "#c99067", pants: "#c99067", shoes: "#4a2a2a", hair: "#2a1a14", style: "bun" },
+  fCasual: { ...F, wear: "crop", arm: "short", tunic: "#2f9a8c", trim: "#f6f4ee", skin: "#e2b58a", pants: "#3a4a6a", shoes: "#f2f2f2", hair: "#5a3b2a", style: "bob" },
+  mPolo: { ...Mn, top: "quiff", wear: "polo", arm: "short", tunic: "#3f7fc0", trim: "#f2f4f8", skin: "#d9a77c", pants: "#3a3f4a", shoes: "#241c18", hair: "#1d1a1a" },
+  mStripes: { ...Mn, style: "curly", wear: "stripes", arm: "short", tunic: "#d9a441", trim: "#7a3b2a", skin: "#f5c9a0", pants: "#4a5a3a", shoes: "#2a1a10", hair: "#5a3b2a" },
+  mJacket: { ...Mn, top: "spiky", wear: "jacket", tunic: "#3d5a46", inner: "#eae6dc", skin: "#8d5a3a", pants: "#2b2f3a", shoes: "#f2f2f2", hair: "#16110f" },
+  mSando: { ...Mn, top: "crew", wear: "sando", arm: "bare", tunic: "#f3f1ea", shorts: "#9c4a3c", skin: "#c99067", pants: "#c99067", shoes: "#2e2118", hair: "#1e1714" },
+});
