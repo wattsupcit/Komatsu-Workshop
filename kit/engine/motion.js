@@ -105,3 +105,36 @@ export const glideTrack = (stops, total, { move = 27, push = 0.05, kicks = [] } 
   });
   return (f) => camFromKeys(keys, f, { creep: 0, kicks });
 };
+
+// ---------- livelier acting (new, opt-in; spread into romanFront opts over alive()) ----------
+const on = (f, f0, d = 8) => M.smooth(ramp(f, f0, f0 + d));
+/** Cheer: two hops with arms up. air lifts the card: y + 0.2 * air. */
+export const cheer = (f, f0) => { const t = f - f0, hop = t >= 6 && t < 38 ? Math.abs(Math.sin((t - 6) / 16 * Math.PI)) : 0, dip = t >= 0 && t < 6 ? Math.sin(t / 6 * Math.PI) : 0;
+  return { air: hop, bob: -0.07 * dip, headTilt: 4 * Math.sin(t * 0.3) * on(f, f0) }; };
+/** Cry: head drops, shoulders shudder. Use with expr 'e_crying' and arms 'cheek'. */
+export const cry = (f, f0) => { const k = on(f, f0, 14), sob = k * Math.max(0, Math.sin((f - f0) * 0.55)) * (Math.sin((f - f0) * 0.09) > -0.3 ? 1 : 0); return { bob: -0.035 * k - 0.025 * sob, headTilt: 9 * k + 2 * sob, tilt: 2.5 * k }; };
+/** Angry: lean in and tremble, with a stamp at the start. Use with expr 'e_angry'. */
+export const angry = (f, f0) => { const k = on(f, f0, 6), t = f - f0, stamp = t >= 4 && t < 12 ? Math.sin((t - 4) / 8 * Math.PI) : 0; return { bob: -0.06 * stamp + 0.006 * k * Math.sin(t * 2.4), tilt: -3 * k + 1.1 * k * Math.sin(t * 2.1), headTilt: -4 * k }; };
+/** Nod (yes) and head shake (no), about one second each. */
+export const nod = (f, f0) => { const t = ramp(f, f0, f0 + 28); return { bob: -0.03 * Math.abs(Math.sin(t * Math.PI * 2)), headTilt: 5 * Math.sin(t * Math.PI * 4) * (1 - t) }; };
+export const shakeNo = (f, f0) => { const t = ramp(f, f0, f0 + 30), w = Math.sin(t * Math.PI * 5) * Math.sin(t * Math.PI); return { look: w, headTilt: 6 * w }; };
+/** Extra spring in a walk: add to bob while travel() is moving. */
+export const bounce = (gait, amt = 1) => 0.035 * amt * Math.abs(Math.sin(gait * Math.PI * 2));
+
+// ---------- talking, sitting, picking up (opt-in; spread into romanFront opts over alive()) ----------
+/** Talking with the hands between f0 and f1: gestures change every ~0.8 s, head bobs along. */
+export const talk = (f, f0, f1, seed = 1) => {
+  if (f < f0 || f >= f1) return {};
+  const beats = [['hang', 'talk'], ['talk', 'talk'], ['talk', 'hang'], ['hang', 'point']], keys = [[f0 - 99, 'hang', 'hang']];
+  for (let t = f0, i = seed; t < f1 - 12; t += 24, i++) keys.push([t, ...beats[i % beats.length]]);
+  return { ...gesture(f, keys), wv: f * 0.35, headTilt: 3 * Math.sin((f - f0) * 0.22), bob: 0.012 * Math.abs(Math.sin((f - f0) * 0.2)) };
+};
+/** Sit down starting at f0 (with a small settle). Pass stool: true for a seat. */
+export const sit = (f, f0, stool = true) => ({ sit: M.back(ramp(f, f0, f0 + 22), 0.9), stool });
+/** Crouch, grab at f0 + 18, stand up holding. Draw the object on the floor only while f < f0 + 18. */
+export const pickUp = (f, f0) => {
+  const t = f - f0; if (t < 0) return {};
+  const down = M.smooth(ramp(t, 0, 16)) * (1 - M.smooth(ramp(t, 22, 40)));
+  return t < 22 ? { sit: 0.85 * down, R: 'down', from: ['hang', 'hang'], k: M.smooth(ramp(t, 0, 14)) }
+    : { sit: 0.85 * down, L: 'hold', R: 'hold', bag: true, from: ['hang', 'down'], k: M.smooth(ramp(t, 22, 36)) };
+};

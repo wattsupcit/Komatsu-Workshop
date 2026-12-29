@@ -207,7 +207,8 @@ export const romanFront = (p, key, opts = {}) => {
   const H = headBlob(seed, 118, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const torsoL = O.stout ? 1.12 : 1.08, legsL = 1.38, sole = 975;
   const gbob = walking ? amt * (0.035 * Math.abs(Math.sin(2 * Math.PI * gait)) - 0.02) : 0; // body highest as the legs pass
-  const torsoBot = sole - legsL * HH - (bob + gbob) * HH, chin = torsoBot - torsoL * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
+  const sit = opts.sit || 0; // 0..1: opt-in sitting / crouching
+  const torsoBot = sole - legsL * HH - (bob + gbob - 0.55 * sit) * HH, chin = torsoBot - torsoL * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u, cx = 300;
   const modern = !!O.modern; // modern outfit: no Roman skirt block, real trousers, shoes
   const legCol = modern ? (O.pants ?? "#34404d") : mix(O.tunic, INK, 0.62), armCol = mix(O.tunic, INK, 0.5);
@@ -226,13 +227,17 @@ export const romanFront = (p, key, opts = {}) => {
   }
   // ---- legs ----
   const dress = !!O.dress;
+  if (opts.stool && sit > 0.6) { const y = hipY + 0.17 * HH, w = 0.72 * W;
+    for (const x of [-0.8, 0.8]) p.stroke([[cx + x * w, y], [cx + x * w * 1.05, sole]], 6 * u, "#6b4426");
+    p.poly([[cx - w, y], [cx + w, y], [cx + w, y + 0.12 * HH], [cx - w, y + 0.12 * HH]], "#9a6a3c", ow * 0.7); }
   for (const side of [-1, 1]) {
     const up = Math.max(0, Math.sin(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0)))) * 30 * (step ? 1 : 0);
     const ft = walking ? footAt(side) : null, hx = cx + side * 16 * u;
     const fx = cx + side * (ft ? 22 - 8 * amt : 22) * u + (ft ? dir * ft.x * 60 * amt : 0), fy = sole - 4 * u - (ft ? ft.lift * 30 * amt : up);
     const knee = ft ? dir * (6 + 24 * ft.lift) * amt : side * 2 * u;
     const st = opts.seat && { ...opts.seat, foot: side < 0 && opts.seat.foot2 ? opts.seat.foot2 : opts.seat.foot }, so = side < 0 ? -14 : 0;
-    const legPts = st ? curve([hx, hipY], [st.knee[0] + so, st.knee[1]], [st.foot[0] + so, st.foot[1]]) : curve([hx, hipY], [(hx + fx) / 2 + knee, (hipY + fy) / 2], [fx, fy]);
+    const kn = [hx + side * 30 * u * sit, hipY + 0.14 * HH], ftS = [hx + side * 24 * u * sit, fy];
+    const legPts = sit > 0 && !st ? [...curve([hx, hipY], [(hx + kn[0]) / 2, (hipY + kn[1]) / 2], kn), ...curve(kn, [(kn[0] + ftS[0]) / 2 + side * 3 * u, (kn[1] + ftS[1]) / 2], ftS)] : st ? curve([hx, hipY], [st.knee[0] + so, st.knee[1]], [st.foot[0] + so, st.foot[1]]) : curve([hx, hipY], [(hx + fx) / 2 + knee, (hipY + fy) / 2], [fx, fy]);
     if (modern) p.stroke(legPts, 9.2 * u + 3, INK);
     p.stroke(legPts, modern ? 9.2 * u : 5.8 * u, legCol);
     if (O.shorts) { const s2 = legPts.slice(0, Math.ceil(legPts.length * 0.52)); p.stroke(s2, 11.5 * u + 3, INK); p.stroke(s2, 11.5 * u, O.shorts); }
@@ -269,6 +274,9 @@ export const romanFront = (p, key, opts = {}) => {
       case "cross": return { pts: [s, [X(2), s[1] + 0.38 * HH], [tcx - side * 0.45 * T.a, s[1] + 0.32 * HH]], front: true };
       case "reach": { const lf = (opts.lift || 0) * 0.62 * HH; return { pts: [s, [X(42), s[1] - 0.12 * HH - lf * 0.6], [X(82), s[1] - 0.5 * HH - lf]], front: false }; }
       case "cheek": return { pts: [s, [X(16), s[1] + 0.05 * HH], [cx + side * (H.a + 2 * u), hc + 0.25 * H.b]], front: false };
+      case "down": return { pts: [s, [X(24), s[1] + 0.55 * HH], [X(16), sole - 0.22 * HH]], front: true };
+      case "talk": return { pts: [s, [X(20), s[1] + 0.42 * HH], [X(36 + 7 * Math.sin((opts.wv || 0) * 0.7)), s[1] + (0.2 + 0.07 * Math.sin(opts.wv || 0)) * HH]], front: true };
+      case "hold": return { pts: [s, [X(12), s[1] + 0.48 * HH], [tcx + side * 0.55 * T.a, torsoBot - 0.3 * HH]], front: true };
       case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], front: false, thumb: true };
       default: { // hanging arms swing against the legs while walking
         const sw = walking ? dir * footAt(-side).x * 26 * amt : 0;
@@ -379,6 +387,9 @@ export const romanFront = (p, key, opts = {}) => {
   }
   if (O.moss) {/* reserved */}
   for (const a of arms) if (a.front || dress) drawArm(a);
+  if (opts.bag) { const x = (arms[0].pts[2][0] + arms[1].pts[2][0]) / 2, y = Math.max(arms[0].pts[2][1], arms[1].pts[2][1]) + 6 * u; // bag carried in both hands
+    p.stroke([[x - 16 * u, y], [x - 12 * u, y - 16 * u], [x + 12 * u, y - 16 * u], [x + 16 * u, y]], 3.5 * u, "#5a2018");
+    p.poly([[x - 26 * u, y], [x + 26 * u, y], [x + 32 * u, y + 40 * u], [x - 32 * u, y + 40 * u]], "#b5483a", ow * 0.7); }
   // shield in front, held by the left hand
   if (O.shield && L === "shield") {
     const sx = tcx - 0.55 * T.a, sy = torsoBot + 0.05 * HH, sw = 0.36 * W, sh = 0.78 * HH;
