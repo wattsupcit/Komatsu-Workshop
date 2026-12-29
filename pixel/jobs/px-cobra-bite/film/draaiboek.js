@@ -1,122 +1,42 @@
-// Storyboard of "What happens when you step on a thumbtack?". Data only, no artwork.
-// Owner: direction (Fable). The engine reads this, the artwork modules only read `st` (story time).
-//
-// Sizes: the screen is 360 x 640 "screen pixels" (sp). Output = 3x: 1080 x 1920.
-// World pixels (wp): the unit a scene is drawn in. At zoom 1, 1 wp = 1 sp.
-// Times are seconds of film time. st = story time that the scene receives.
-
+// Cobra bite on a rice farmer's hand. st = film time in every shot.
 export const FPS = 30;
-export const DUUR = 25;
+export const DUUR = 34;
 export const SCHERM = { b: 360, h: 640, schaal: 3 };
-
-// Each shot: scene, film time from/to, story time st (linear from st[0] to st[1]),
-// camera keys {t (film time), x, y (centre of the frame in wp), zoom}, and optionally an effect.
-// meng (blend) = seconds in which this shot flows smoothly out of the previous one (which keeps running for a moment).
-const IN = [
-  // starts zoomed in on the spot where the pin enters the sole: matches the outside shot (pin same width, head in the same place)
-  { t: 2.6, x: 300, y: 404.33, zoom: 3.0 },
-  { t: 3.0, x: 300, y: 404.33, zoom: 3.0 },
-  { t: 3.6, x: 290, y: 282, zoom: 1.35 },
+const c = (t, x, y, zoom) => ({ t, x, y, zoom });
+// inside: three panels stacked at y 0 (hand), 640 (nerve and muscle), 1280 (chest). Move, hold, move.
+const BINNEN = [
+  c(2.4, 180, 320, 1.0), c(3.5, 180, 320, 1.0), c(4.0, 196, 290, 2.3), c(6.9, 196, 290, 2.3),
+  c(7.4, 184, 334, 1.55), c(8.0, 184, 334, 1.55), c(8.6, 180, 960, 1.0), c(9.9, 180, 960, 1.0),
+  c(10.4, 180, 978, 1.5), c(12.7, 180, 978, 1.5), c(13.3, 180, 1600, 1.0), c(16.8, 180, 1600, 1.0),
+  c(17.4, 180, 1565, 1.04), c(20.1, 180, 1565, 1.04), c(20.7, 180, 960, 1.0), c(22.4, 180, 960, 1.0),
+  c(22.9, 180, 985, 1.55), c(24.8, 180, 985, 1.55), c(25.3, 180, 960, 1.15), c(26.2, 180, 960, 1.15),
+  c(26.8, 180, 1600, 1.0), c(28.4, 180, 1600, 1.0), c(29.3, 180, 320, 1.0),
 ];
 export const SHOTS = [
-  // foot hovers just above the ground, heel comes down, foot slaps flat onto the thumbtack
-  { naam: "stap", scene: "voet", van: 0.0, tot: 1.0, st: [0.0, 0.78],
-    schok: [{ t: 0.641, kracht: 4, duur: 0.34 }], flits: [{ t: 0.641, duur: 0.12, sterkte: 0.6 }],
-    camera: [
-      { t: 0.0, x: 190, y: 366, zoom: 1.18 },
-      { t: 1.0, x: 203, y: 352, zoom: 1.22 },
-    ] },
-  // foot stays flat; corner bracket around the spot and then the dive inward
-  { naam: "raak", scene: "voet", van: 1.0, tot: 2.6, st: [0.78, 1.6], vaart: { van: 1.7, tot: 2.56 },
-    camera: [
-      { t: 1.0, x: 203, y: 352, zoom: 1.22 },
-      { t: 1.6, x: 204, y: 384, zoom: 1.4 },
-      // the zoom comes to a stop before the line wipes (like the original); pin in the middle, puncture spot on the line (55%)
-      { t: 2.53, x: 204.5, y: 429.94, zoom: 10.0, ease: "in" },
-      { t: 2.95, x: 204.5, y: 429.94, zoom: 10.0 },
-    ] },
-  // the dive continues into the cross-section: the pin is in the same place in the frame
-  { naam: "flits", scene: "zool", van: 2.6, tot: 3.0, st: [8.3, 8.4], meng: 0.3, camera: IN },
-  { naam: "terugspoelen", scene: "zool", van: 3.0, tot: 3.6, st: [8.4, 3.6], effect: "rewind", camera: IN },
-  { naam: "doorsnede", scene: "zool", van: 3.6, tot: 21.0, st: [3.6, 21.0], vaart: { van: 20.45, tot: 20.97 },
-    schok: [{ t: 6.9, kracht: 4, duur: 0.3 }], flits: [{ t: 6.9, duur: 0.1, sterkte: 0.32 }, { t: 7.9, duur: 0.2, sterkte: 0.16, kleur: "#ff2a44" }, { t: 8.12, duur: 0.2, sterkte: 0.13, kleur: "#ff2a44" }, { t: 8.34, duur: 0.2, sterkte: 0.1, kleur: "#ff2a44" }],
-    camera: [
-      { t: 3.6, x: 290, y: 282, zoom: 1.35 },
-      { t: 4.6, x: 280, y: 366, zoom: 1.5 },
-      { t: 5.8, x: 276, y: 366, zoom: 1.6 },
-      { t: 6.9, x: 276, y: 372, zoom: 1.9 },
-      { t: 7.5, x: 276, y: 312, zoom: 1.7 },
-      { t: 8.5, x: 276, y: 306, zoom: 1.7 },
-      { t: 9.2, x: 276, y: 312, zoom: 1.6 },
-      // close-up: platelets plug the hole
-      { t: 10.3, x: 292, y: 340, zoom: 3.0 },
-      { t: 11.4, x: 296, y: 346, zoom: 3.2 },
-      { t: 12.1, x: 276, y: 322, zoom: 1.7 },
-      // close-up: white blood cells next to the bacteria
-      { t: 13.3, x: 288, y: 368, zoom: 3.0 },
-      { t: 14.6, x: 294, y: 375, zoom: 3.3 },
-      { t: 15.2, x: 276, y: 322, zoom: 1.8 },
-      { t: 18.6, x: 276, y: 326, zoom: 1.9 },
-      { t: 19.3, x: 276, y: 350, zoom: 1.6 },
-      { t: 20.4, x: 280, y: 352, zoom: 1.7 },
-      // exit: dive to the healed sole, sole line at the height of the line (72%), only then the swap
-      { t: 20.94, x: 300, y: 368, zoom: 3.0, ease: "in" },
-      { t: 21.35, x: 300, y: 368, zoom: 3.0 },
-    ] },
-  // weeks later: back outside in the same place. The foot is healed, the thumbtack is still there (matches the start).
-  { naam: "weken-later", scene: "voet", van: 21.0, tot: 25.0, st: [100.0, 104.0], meng: 0.3, lijn: 0.72, spil: 0.72, vaart: { van: 21.3, tot: 21.95 },
-    camera: [
-      // starts rotated and zoomed in on the healed spot: sole runs straight through the frame, on the line, like the cross-section
-      { t: 21.0, x: 147.1, y: 325.85, zoom: 10.0, draai: 18 },
-      { t: 21.3, x: 147.1, y: 325.85, zoom: 10.0, draai: 18 },
-      { t: 21.6, x: 152, y: 322, zoom: 3.6, draai: 0 },
-      { t: 22.15, x: 178, y: 346, zoom: 1.55 },
-      { t: 22.9, x: 190, y: 366, zoom: 1.18 },
-      { t: 25.0, x: 190, y: 366, zoom: 1.18 },
-    ] },
+  { naam: "raak", scene: "buiten", van: 0, tot: 2.4, st: [0, 2.4], vaart: { van: 1.8, tot: 2.35 },
+    klap: [{ t: 0.7, kracht: 1.1, punt: "plek", kleur: "#f2d27a" }],
+    camera: [c(0, 180, 345, 1.2), c(0.45, 180, 345, 1.2), c(0.7, 192, 372, 1.55), c(1.6, 192, 372, 1.55), { ...c(2.38, 198, 388, 6), ease: "in" }, c(2.7, 198, 388, 6)] },
+  { naam: "binnen", scene: "binnen", van: 2.4, tot: 29.3, st: [2.4, 29.3], meng: 0.3, camera: BINNEN,
+    klap: [{ t: 4.8, kracht: 0.8, punt: "tand", kleur: "#ff8f8f" }] },
+  { naam: "terug", scene: "buiten", van: 29.3, tot: 34, st: [29.3, 34], meng: 0.3,
+    camera: [c(29.3, 198, 388, 5), c(29.6, 198, 388, 5), c(30.4, 192, 372, 1.55), c(32.3, 192, 372, 1.55), c(33.3, 180, 345, 1.2), c(34, 180, 345, 1.2)] },
 ];
-
-// Corner brackets: thin, drawn by the engine. Follows the anchor of the scene and grows with the zoom.
-// maat (size) = half side in world pixels, dy = offset of the centre in world pixels.
-export const KADERS = [
-  { shot: "raak", van: 1.15, tot: 2.6, anker: "plek", maat: 15, dy: 5 },
-  { shot: "weken-later", van: 21.35, tot: 23.4, anker: "plek", maat: 8, dy: -1 },
-];
-
-// Time chip top left. icoon (icon): "play" (1 triangle), "ff" (2 triangles), "rew" (2 triangles pointing left).
-// The counter counts up like the original; groot (big) = new unit (bell in the sound).
+export const KADERS = [{ shot: "raak", van: 1.0, tot: 2.0, anker: "plek", maat: 14 }];
+const t = (van, tot, icoon, tekst, groot) => ({ van, tot, icoon, tekst, groot });
 export const TIJDBALK = [
-  { van: 3.0, tot: 3.6, icoon: "rew", tekst: "REWIND" },
-  { van: 3.6, tot: 8.6, icoon: "play", tekst: "SLOW-MO" },
-  { van: 8.6, tot: 9.3, icoon: "ff", tekst: "2 SEC", groot: true },
-  { van: 9.3, tot: 10.0, icoon: "ff", tekst: "10 SEC" },
-  { van: 10.0, tot: 10.7, icoon: "ff", tekst: "1 MIN", groot: true },
-  { van: 10.7, tot: 11.3, icoon: "ff", tekst: "5 MIN" },
-  { van: 11.3, tot: 12.1, icoon: "ff", tekst: "1 HR", groot: true },
-  { van: 12.1, tot: 13.1, icoon: "ff", tekst: "3 HR" },
-  { van: 13.1, tot: 14.1, icoon: "ff", tekst: "6 HR" },
-  { van: 14.1, tot: 15.2, icoon: "ff", tekst: "12 HR" },
-  { van: 15.2, tot: 16.1, icoon: "ff", tekst: "DAY 2", groot: true },
-  { van: 16.1, tot: 17.1, icoon: "ff", tekst: "DAY 3" },
-  { van: 17.1, tot: 18.1, icoon: "ff", tekst: "DAY 5" },
-  { van: 18.1, tot: 19.2, icoon: "ff", tekst: "DAY 7" },
-  { van: 19.2, tot: 20.1, icoon: "ff", tekst: "WEEK 2", groot: true },
-  { van: 20.1, tot: 21.0, icoon: "ff", tekst: "WEEK 3" },
-  { van: 21.0, tot: 24.4, icoon: "ff", tekst: "WEEK 4" },
+  t(2.4, 8.2, "play", "SLOW-MO"), t(8.2, 9.9, "ff", "10 MIN", true), t(9.9, 13.2, "ff", "30 MIN"), t(13.2, 17.3, "ff", "1 HR", true),
+  t(17.3, 20.5, "ff", "2 HR"), t(20.5, 25.2, "ff", "3 HR"), t(25.2, 26.6, "ff", "DAY 1", true), t(26.6, 29.3, "ff", "DAY 2"), t(29.3, 32.6, "ff", "WEEK 2", true),
 ];
-
-// Labels. One at a time, fixed place. tekst = what it is (white), onder = what it does (orange). Typed letter by letter.
-// anker (anchor) = name of a point that the scene returns via anker(naam, st) in wp.
-// Texts were checked in the fact check (see ..\notes.md).
 const P = { x: 22, y: 122 };
-// Pace like the original (bee sting: 8 labels in 32.5 s, each 1.6-3 s on screen, 1-4 s rest in between):
-// here 7 labels, each at least 1.7 s, with rest in between. Do not add more labels without removing one.
+const l = (van, tot, tekst, onder, anker) => ({ van, tot, tekst, onder, anker, pos: P });
 export const LABELS = [
-  { van: 4.5, tot: 6.3, tekst: "THUMBTACK", onder: "CARRIES GERMS IN", pos: P, anker: "penpunt" },
-  { van: 7.0, tot: 8.75, tekst: "PAIN NERVES", onder: "FIRE", pos: P, anker: "stomp" },
-  { van: 9.8, tot: 11.6, tekst: "PLATELETS", onder: "PLUG THE HOLE", pos: P, anker: "plaatjes" },
-  { van: 12.6, tot: 14.8, tekst: "WHITE BLOOD CELLS", onder: "EAT THE GERMS", pos: P, anker: "afweer" },
-  { van: 15.7, tot: 17.7, tekst: "NEW SKIN", onder: "CLOSES THE GAP", pos: P, anker: "nieuw" },
-  { van: 18.9, tot: 20.4, tekst: "SCAB", onder: "FALLS OFF", pos: P, anker: "korst" },
-  { van: 21.65, tot: 23.4, tekst: "FULLY HEALED", pos: P, anker: "plek" },
+  l(4.2, 6.6, "COBRA FANGS", "INJECT VENOM", "tand"),
+  l(6.7, 8.1, "THE WOUND", "LOOKS SMALL", "tand"),
+  l(9.0, 12.6, "NERVE SIGNAL", "BLOCKED", "receptor"),
+  l(13.5, 16.8, "BREATHING", "IS FAILING", "middenrif"),
+  l(17.5, 20.1, "RESCUE BREATHS", "KEEP HIM ALIVE", "masker"),
+  l(20.9, 24.8, "ANTIVENOM", "GRABS THE VENOM", "anti"),
+  l(25.4, 26.5, "MUSCLES", "WAKE UP", "receptor"),
+  l(26.9, 29.0, "HE BREATHES", "ON HIS OWN", "middenrif"),
+  l(30.4, 32.4, "FULLY HEALED", undefined, "plek"),
 ];
