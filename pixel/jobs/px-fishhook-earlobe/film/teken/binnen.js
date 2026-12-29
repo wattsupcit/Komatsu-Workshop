@@ -157,10 +157,13 @@ export default {
     voorgrond(d, f, [[215, 150, 26], [430, 520, 30], [300, 600, 22]]);
     // infection meter below the wound
     if (s >= 20.0 && s < 28.4) {
-      const n = klem(0.15 + 0.85 * G(s, 20.2, 24.6) - G(s, 25.8, 28.0)), x = 268, y = 420;
+      const n = klem(0.15 + 0.85 * G(s, 20.2, 24.6) - G(s, 25.8, 28.0)), x = 266, y = 382;
       d.blok(x - 3, y - 3, 110, 18, K("#14060f")); d.blok(x, y, 104, 12, K("#4a2a40"));
       d.blok(x, y, Math.round(104 * n), 12, K(n > 0.6 ? "#c8f04a" : "#7ee04a"));
       for (let i = 1; i < 8; i++) d.blok(x + i * 13, y, 1, 12, K("#14060f"));
+      const LETTERS = { I: "111010010010111", N: "101111111111101", F: "111100110100100", E: "111100110100111", C: "111100100100111", T: "111010010010010", O: "111101101101111" };
+      d.blok(x - 3, y - 12, 43, 9, K("#14060f"));
+      [..."INFECTION"].forEach((c, i) => { for (let j = 0; j < 15; j++) if (LETTERS[c][j] === "1") d.zet(x + i * 4 + (j % 3), y - 10 + ((j / 3) | 0), K("#eaf6f4")); });
     }
     this.p = { h, held0, kiem };
     d.naarCtx(ctx);

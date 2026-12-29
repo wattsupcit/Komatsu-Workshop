@@ -32,7 +32,7 @@ function maakAchter() {
 const EAR = [205, 404];
 function vlucht(u) {
   const t = klem(-u / 0.75);
-  return { x: EAR[0] - 150 * t, y: EAR[1] - 190 * Math.sin(t * Math.PI * 0.6), hoek: -1.3 * t };
+  return { x: EAR[0] - 112 * t, y: EAR[1] - 190 * Math.sin(t * Math.PI * 0.6), hoek: -1.3 * t };
 }
 
 export default {
@@ -43,11 +43,11 @@ export default {
     const raakt = !genezen && u >= 0, au = raakt ? Math.exp(-u * 1.2) : 0;
     const ruk = raakt && u < 0.5 ? Math.sin(u * 40) * 5 * (1 - u * 2) : 0;
     const trek = !genezen ? gladTussen(st, 2.1, 2.4) - gladTussen(st, 2.6, 2.9) : 0;
-    const adem = Math.round(Math.sin(f / 22) * 2), hx = Math.round(ruk), hy = adem;
+    const W = (f * 2 * Math.PI) / 1050, adem = Math.round(Math.sin(W * 8) * 2), hx = Math.round(ruk), hy = adem;
     // water glints, rising mist, two birds
-    for (let i = 0; i < 90; i++) { const y = 446 + hash(i) * 250, x = (hash(i + 50) * B + Math.sin(f / 30 + i) * 8); if ((f + i * 7) % 50 < 30) d.blok(x, y, 3 + hash(i + 9) * 9, 1, K(Math.abs(x - 380) < 45 ? "#ffe6a8" : "#8fb0c8")); }
-    for (let i = 0; i < 26; i++) { const x = ((i * 53 + f * 0.5) % 560) - 40; d.ellips(x, 446 + hash(i) * 26, 16, 2, meng(K("#dcd2e0"), d.haal(x | 0, 450), 0.4)); }
-    for (let i = 0; i < 2; i++) { const x = (90 + i * 40 + f * 0.7) % 520, y = 180 + i * 18, w = Math.round(Math.sin(f / 5 + i) * 4); d.lijn(x - 7, y - w, x, y, C.lijn); d.lijn(x, y, x + 7, y - w, C.lijn); }
+    for (let i = 0; i < 90; i++) { const y = 446 + hash(i) * 250, x = (hash(i + 50) * B + Math.sin(W * 6 + i) * 8); if ((f + i * 7) % 50 < 30) d.blok(x, y, 3 + hash(i + 9) * 9, 1, K(Math.abs(x - 380) < 45 ? "#ffe6a8" : "#8fb0c8")); }
+    for (let i = 0; i < 26; i++) { const x = ((i * 53 + f * 560 / 1050) % 560) - 40; d.ellips(x, 446 + hash(i) * 26, 16, 2, meng(K("#dcd2e0"), d.haal(x | 0, 450), 0.4)); }
+    for (let i = 0; i < 2; i++) { const x = (90 + i * 40 + f * 520 / 1050) % 520, y = 180 + i * 18, w = Math.round(Math.sin(f / 5 + i) * 4); d.lijn(x - 7, y - w, x, y, C.lijn); d.lijn(x, y, x + 7, y - w, C.lijn); }
     // jetty
     d.blok(0, 640, B, 160, C.hout);
     for (let y = 640; y < HO; y += 26) { d.blok(0, y, B, 3, C.houtD); d.blok(0, y + 3, B, 2, C.houtL); for (let x = (y * 3) % 90; x < B; x += 90) d.blok(x, y, 3, 26, C.houtD); }
@@ -67,9 +67,9 @@ export default {
     E(196, 366, 48, 74, C.haar); for (let i = 0; i < 60; i++) d.lijn(160 + hash(i) * 66 + hx, 310 + hash(i + 80) * 110 + hy, 158 + hash(i) * 66 + hx, 326 + hash(i + 80) * 110 + hy, C.haarL);
     E(232, 306, 88, 48, C.lijn); E(232, 304, 85, 45, C.muts); E(250, 290, 50, 22, C.mutsL); d.blok(146 + hx, 320 + hy, 176, 20, C.mutsD);
     for (let x = 150; x < 320; x += 9) d.blok(x + hx, 323 + hy, 3, 14, C.muts);
-    d.schijf(230 + hx, 258 + hy + Math.round(Math.sin(f / 7) * 2), 17, C.mutsL);
+    d.schijf(230 + hx, 258 + hy + Math.round(Math.sin(W * 24) * 2), 17, C.mutsL);
     // eye, brow, nose, mouth
-    const knijp = raakt && u < 2.2, knip = f % 90 < 4;
+    const knijp = raakt && u < 2.2, knip = (f + 45) % 105 < 4;
     if (knijp) { d.lijn(262 + hx, 366 + hy, 284 + hx, 374 + hy, C.oog, 3); d.lijn(284 + hx, 374 + hy, 262 + hx, 382 + hy, C.oog, 3); E(272, 402, 5, 7, meng(C.huidL, K("#8fd0ff"), 0.9)); }
     else { E(274, 374, 10, knip ? 2 : 9, C.wit); if (!knip) E(277, 375, 5, 6, C.oog); if (!knip) d.blok(274 + hx, 371 + hy, 3, 3, C.wit); }
     d.lijn(256 + hx, 356 + hy - au * 8, 290 + hx, 350 + hy + au * 8, C.haar, 5);
@@ -81,7 +81,7 @@ export default {
     E(212 + ex * 0.4, 372, 26, 34, C.lijn); E(212 + ex * 0.4, 372, 23, 31, C.huid); E(216 + ex * 0.4, 370, 14, 21, C.huidD); E(219 + ex * 0.4, 374, 8, 12, C.huid);
     E(210 + ex, 404, 15, 14, C.lijn); E(210 + ex, 403, 13, 12, meng(C.huidL, C.blos, rood)); E(206 + ex, 399, 4, 3, C.huidL);
     // rod in her hands
-    const zwaai = genezen ? gladTussen(st, 103.0, 103.7) : 0;
+    const zwaai = genezen ? gladTussen(st, 102.6, 103.2) - gladTussen(st, 103.4, 104.0) : 0;
     const hand = [330 + hx, 560 + hy], top = [lerp(440, 90, zwaai), lerp(250, 330, zwaai)];
     d.lijn(296, 628, top[0], top[1], C.lijn, 6); d.lijn(296, 628, top[0], top[1], C.hengel, 3);
     d.schijf(314, 596 + hy, 13, C.lijn); d.schijf(314, 596 + hy, 9, K("#c9d4dc"));
@@ -89,7 +89,10 @@ export default {
     // hook and line
     let p = null;
     if (!genezen) p = u < 0 ? vlucht(u) : { x: EAR[0] + hx + ex + 6, y: EAR[1] + hy, hoek: 0 };
-    else if (st > 103.3) p = vlucht(u);
+    else if (st > 103.0) {   // cast goes wrong: hook swings from the rod tip to the start point of frame 0
+      const a = gladTussen(st, 103.0, 104.3), e = vlucht(-0.75);
+      p = { x: lerp(top[0] - 8, e.x, a), y: lerp(top[1] + 120, e.y, a) - Math.sin(Math.PI * a) * 130, hoek: lerp(-Math.PI / 2, e.hoek, a) };
+    }
     else p = { x: top[0] - 8, y: top[1] + 120 + Math.sin(f / 14) * 6, hoek: -Math.PI / 2 };
     const h = haak(d, p.x, p.y, 0.3, p.hoek);
     const mx = (h.oog[0] + top[0]) / 2, my = (h.oog[1] + top[1]) / 2 + (trek > 0.5 ? 0 : 44);
@@ -101,7 +104,7 @@ export default {
     }
     // framing reeds that sway, on both sides
     for (let i = 0; i < 44; i++) {
-      const links = i < 22, x = links ? 56 + hash(i) * 48 : 390 + hash(i) * 44, len = 70 + hash(i + 40) * 170, s = Math.sin(f / 24 + i) * 8;
+      const links = i < 22, x = links ? 56 + hash(i) * 48 : 390 + hash(i) * 44, len = 70 + hash(i + 40) * 170, s = Math.sin(W * 7 + i) * 8;
       d.lijn(x, 720, x + s + (links ? -10 : 10), 720 - len, i % 3 ? C.riet : C.rietL, 3);
       if (i % 5 === 0) d.ellips(x + s + (links ? -10 : 10), 720 - len, 4, 13, C.houtD);
     }

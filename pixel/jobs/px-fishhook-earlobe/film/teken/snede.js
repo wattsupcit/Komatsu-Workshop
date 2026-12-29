@@ -27,6 +27,15 @@ function maak() {
   }
   // hollow of the ear and canal
   v.ellips(232, 325, 40, 62, K("#8a4438")); v.ellips(238, 330, 30, 50, K("#6a2e30")); v.ellips(212, 345, 13, 17, K("#1c0a14"));
+  // folds: curled rim, inner ridge, the flap in front of the canal
+  const boog = (pts, dik) => { for (const [k, o, d_] of [["#2e5a78", 2, dik + 2], ["#d8f4f2", -1, dik]]) v.pad(pts.map(([x, y]) => [x + o, y + o]), K(k), d_); };
+  boog([[182, 262], [205, 222], [255, 205], [300, 228], [322, 285], [312, 345], [286, 392]], 7);
+  boog([[212, 262], [244, 240], [276, 258], [283, 305], [270, 355], [242, 388]], 9);
+  boog([[244, 240], [236, 268], [240, 282]], 5);
+  v.ellips(188, 350, 15, 22, K("#241622")); v.ellips(187, 349, 13, 20, K("#e29c74")); v.ellips(184, 342, 6, 8, K("#fbd0a8"));
+  // hair and jaw behind, so it reads as a head
+  for (let i = 0; i < 260; i++) { const x = 40 + hash(i) * 105, y = 130 + hash(i + 300) * 260; v.lijn(x, y, x - 8, y + 26, K(i % 3 ? "#4a2a20" : "#7a4a30"), 2); }
+  v.pad([[150, 380], [132, 470], [96, 540], [50, 590]], K("#6a4658"), 4);
   return v;
 }
 const VAT = [[176, 420], [205, 450], [212, 480], [235, 505], [262, 510]], ZEN = [[186, 410], [220, 430], [250, 460], [272, 490]];
