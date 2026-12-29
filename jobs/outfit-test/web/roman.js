@@ -414,6 +414,12 @@ export const romanFront = (p, key, opts = {}) => {
     cheeks(p, H, cx, hc, light, ow, old, u);
   } else if (O.cap) hatOn(p, { hat: "cap", cap: O.cap, jacket: O.tunic }, hp, H, cx, hc, light, seed, facing, false);
   else if (O.hair) modernHair(p, O.hair, hp, H, cx, hc, light, seed, facing);
+  if (O.top && !helmet) { // extra men's hair shapes (new outfits only)
+    const at = ([x, y]) => [cx + x * H.a, hc + y * H.b];
+    if (O.top === "spiky") p.poly([[-0.9, -0.56], [-0.98, -1.12], [-0.6, -0.98], [-0.46, -1.42], [-0.14, -1.08], [0.1, -1.5], [0.32, -1.08], [0.66, -1.36], [0.66, -0.94], [1.02, -1.02], [0.9, -0.56], [0.45, -0.8], [-0.45, -0.8]].map(at), O.hair, ow * 0.8);
+    if (O.top === "quiff") { p.poly([[-0.93, -0.52], [-0.96, -0.82], [-0.8, -1.03], [-0.55, -1.15], [-0.25, -1.19], [0.0, -1.27], [0.25, -1.36], [0.5, -1.37], [0.72, -1.27], [0.82, -1.12], [0.9, -0.92], [0.93, -0.55], [0.6, -0.82], [0.0, -0.9], [-0.6, -0.8]].map(at), O.hair, ow * 0.8); p.stroke([[-0.45, -0.93], [-0.15, -1.08], [0.15, -1.18], [0.45, -1.2]].map(at), 1.4 * u, "#6a5a52"); }
+    if (O.top === "crew") p.poly([[-0.92, -0.55], [-0.86, -1.02], [-0.4, -1.14], [0.4, -1.14], [0.86, -1.02], [0.92, -0.55], [0.5, -0.82], [-0.5, -0.82]].map(at), O.hair, ow * 0.8);
+  }
   else if (O.helmet && nohelmet) { // bald old head with white side tufts
     for (const s of [-1, 1]) p.ell(cx + s * 0.9 * H.a, hc - 0.1 * H.b, 0.22 * H.a, 0.3 * H.b, "#f4f1ea", 3 * u);
   }
@@ -524,8 +530,8 @@ Object.assign(OUTFITS, {
   fUniform: { ...F, wear: "uniform", arm: "short", tunic: "#f6f4ee", trim: "#dfe6f2", ribbon: "#c0302c", skirt: "#2f4e86", skin: "#f1c59b", pants: "#f1c59b", shoes: "#1a1717", hair: "#1d1716", style: "pony" },
   fDuster: { ...F, wear: "duster", arm: "short", tunic: "#7a58a8", trim: "#ffd9e6", skin: "#c99067", pants: "#c99067", shoes: "#4a2a2a", hair: "#2a1a14", style: "bun" },
   fCasual: { ...F, wear: "crop", arm: "short", tunic: "#2f9a8c", trim: "#f6f4ee", skin: "#e2b58a", pants: "#3a4a6a", shoes: "#f2f2f2", hair: "#5a3b2a", style: "bob" },
-  mPolo: { ...Mn, wear: "polo", arm: "short", tunic: "#3f7fc0", trim: "#f2f4f8", skin: "#d9a77c", pants: "#3a3f4a", shoes: "#241c18", hair: "#1d1a1a" },
-  mStripes: { ...Mn, wear: "stripes", arm: "short", tunic: "#d9a441", trim: "#7a3b2a", skin: "#f5c9a0", pants: "#4a5a3a", shoes: "#2a1a10", hair: "#5a3b2a" },
-  mJacket: { ...Mn, wear: "jacket", tunic: "#3d5a46", inner: "#eae6dc", skin: "#8d5a3a", pants: "#2b2f3a", shoes: "#f2f2f2", hair: "#16110f" },
-  mSando: { ...Mn, wear: "sando", arm: "bare", tunic: "#f3f1ea", shorts: "#9c4a3c", skin: "#c99067", pants: "#c99067", shoes: "#2e2118", hair: "#1e1714" },
+  mPolo: { ...Mn, top: "quiff", wear: "polo", arm: "short", tunic: "#3f7fc0", trim: "#f2f4f8", skin: "#d9a77c", pants: "#3a3f4a", shoes: "#241c18", hair: "#1d1a1a" },
+  mStripes: { ...Mn, style: "curly", wear: "stripes", arm: "short", tunic: "#d9a441", trim: "#7a3b2a", skin: "#f5c9a0", pants: "#4a5a3a", shoes: "#2a1a10", hair: "#5a3b2a" },
+  mJacket: { ...Mn, top: "spiky", wear: "jacket", tunic: "#3d5a46", inner: "#eae6dc", skin: "#8d5a3a", pants: "#2b2f3a", shoes: "#f2f2f2", hair: "#16110f" },
+  mSando: { ...Mn, top: "crew", wear: "sando", arm: "bare", tunic: "#f3f1ea", shorts: "#9c4a3c", skin: "#c99067", pants: "#c99067", shoes: "#2e2118", hair: "#1e1714" },
 });
