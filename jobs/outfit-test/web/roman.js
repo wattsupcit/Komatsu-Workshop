@@ -24,6 +24,10 @@ const backHair = (p, O, H, cx, hc, light, ow, u, facing, stage) => {
   const st = O.style, col = O.hair, a = H.a, b = H.b, f = facing || 1, ink = "#241a26";
   if (stage === "late" && O.bald) { for (const sd of [-1, 1]) p.ell(cx + sd * 1.0 * a, hc + 0.02 * b, 0.17 * a, 0.28 * b, O.bald, 3 * u); return; }
   if (!col) return;
+  if (st === "flow") { if (stage !== "early") return; // smooth, even long hair (new outfits only)
+    const P = [...ellPts(cx, hc - 0.05 * b, 1.2 * a, 1.2 * b, 180, 360, 0, 28)];
+    for (const [x, y] of [[1.26, 0.6], [1.3, 1.15], [1.18, 1.5], [0.9, 1.66], [0.55, 1.52], [0, 1.3], [-0.55, 1.52], [-0.9, 1.66], [-1.18, 1.5], [-1.3, 1.15], [-1.26, 0.6]]) P.push([cx + x * a, hc + y * b]);
+    p.poly(P, col, ow); return; }
   if ((st === "long" || st === "bob") !== (stage === "early")) return;
   if (st === "bob") { const P = [...ellPts(cx, hc - 0.05 * b, 1.24 * a, 1.2 * b, 180, 360, 0, 28), [cx + 1.3 * a, hc + 0.78 * b], [cx + 0.85 * a, hc + 1.0 * b], [cx, hc + 0.7 * b], [cx - 0.85 * a, hc + 1.0 * b], [cx - 1.3 * a, hc + 0.78 * b]]; p.poly(P, col, ow); return; }
   if (st === "long") {
@@ -516,7 +520,7 @@ export const rideCard = (p, name, outfit, opts = {}, { spin = 0, color = "#1f9b7
 const F = { sex: "f", modern: true, build: 0.86, lashes: true, brow: "thin", blush: true };
 const Mn = { sex: "m", modern: true, build: 1.12, brow: "thick" };
 Object.assign(OUTFITS, {
-  fBlouse: { ...F, wear: "blouse", arm: "short", tunic: "#e8657f", trim: "#fff1e8", skirt: "#3d4a7a", skin: "#e2b58a", pants: "#e2b58a", shoes: "#8a2f4a", hair: "#3a2418", style: "long" },
+  fBlouse: { ...F, wear: "blouse", arm: "short", tunic: "#e8657f", trim: "#fff1e8", skirt: "#3d4a7a", skin: "#e2b58a", pants: "#e2b58a", shoes: "#8a2f4a", hair: "#3a2418", style: "flow" },
   fUniform: { ...F, wear: "uniform", arm: "short", tunic: "#f6f4ee", trim: "#dfe6f2", ribbon: "#c0302c", skirt: "#2f4e86", skin: "#f1c59b", pants: "#f1c59b", shoes: "#1a1717", hair: "#1d1716", style: "pony" },
   fDuster: { ...F, wear: "duster", arm: "short", tunic: "#7a58a8", trim: "#ffd9e6", skin: "#c99067", pants: "#c99067", shoes: "#4a2a2a", hair: "#2a1a14", style: "bun" },
   fCasual: { ...F, wear: "crop", arm: "short", tunic: "#2f9a8c", trim: "#f6f4ee", skin: "#e2b58a", pants: "#3a4a6a", shoes: "#f2f2f2", hair: "#5a3b2a", style: "bob" },
