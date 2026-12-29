@@ -64,7 +64,7 @@ const SH = [
   [2652, 'st', C(0.45, 1.05, 3.6), C(0.45, 1.1, 4.6), [jun(0.5, 'e_crying', { walk: [2660, 2740, 0.4, 0.9], z: -0.3 })], { mem: 1, dog: { visible: false }, bag: 'ground' }],
   [2703, 'mem', C(0.05, 1.0, 2.4, -0.6), C(0.05, 1.0, 1.8, -0.6), [], { pillow: { visible: false } }],
   [2760, 'mem', C(-0.55, 1.1, 3.6), C(-0.6, 1.15, 3.0), [old(-0.85, 'e_crying', { L: 'belly', R: 'belly' })], { pillow: { visible: false } }],
-  [2843, 'mem', C(0.1, 0.85, 1.8, -0.5), C(0.15, 0.85, 1.35, -0.5), [], { candle: { visible: false }, high: 0.8 }],
+  [2843, 'mem', C(0.05, 0.85, 2.7, -0.5), C(0.06, 0.85, 2.2, -0.5), [], { candle: { visible: false }, high: 0.8 }],
   [2944, 'mem', C(-0.6, 1.2, 2.9), C(-0.65, 1.25, 2.1), [old(-0.75, 'e_surprised', { L: 'cheek', R: 'cheek', cry: 2980 })], { candle: { visible: false } }],
   // present
   [3004, 'din', C(0, 0.65, 2.2, 0.6), C(0, 0.65, 1.7, 0.65), [], { high: 1.2 }],
@@ -129,7 +129,7 @@ export const actorsAt = (f, T) => {
     if (a.cry && f >= a.cry) Object.assign(opt, { expr: 'e_crying', blink: 0 });
     if (a.hit && f >= a.hit) { const t = M.easeOut(ramp(f, a.hit, a.hit + 8)); opt.headTilt = q(16 * t, 0); opt.expr = 'e_crying'; x += 0.12 * t; }
     const item = a.item;
-    return { key: a.who + JSON.stringify(opt) + (item || ''), draw: (p) => { T.romanFront(p, a.who, opt); if (item) { p.g.save(); p.g.translate(0, item === "plate" ? -60 : -75); ITEM[item](p); p.g.restore(); } }, x: ox + x, y: Y + y, z, s: a.s, tint: o.dark ? '#aab6ee' : o.mem ? '#ffedd0' : '#ffffff' };
+    return { key: a.who + JSON.stringify(opt) + (item || ''), draw: (p) => { T.romanFront(p, a.who, opt); if (item) { p.g.save(); p.g.translate(0, item === "plate" ? -60 : item === "envelope" ? -100 : -75); ITEM[item](p); p.g.restore(); } }, x: ox + x, y: Y + y, z, s: a.s, tint: o.dark ? '#aab6ee' : o.mem ? '#ffedd0' : '#ffffff' };
   });
 };
 export const fxAt = () => [];
