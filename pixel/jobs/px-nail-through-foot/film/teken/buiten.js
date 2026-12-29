@@ -47,7 +47,7 @@ function achter() {
 function houding(st) {
   if (st >= 100) {                                 // healed, stepping back up to the start
     const op = G(st, 102.4, 104);
-    return { h: lerp(34, 96, op), buig: 0, au: 0, heel: 1 };
+    return { h: lerp(48, 96, op), buig: 0, au: 0, heel: 1 };
   }
   const val = klem(st / 0.6); const h = 96 * (1 - val * val);
   return { h: st < 0.6 ? h : 0, buig: G(st, 0.6, 0.8), au: G(st, 0.62, 0.75), heel: 0 };
@@ -114,12 +114,11 @@ export default {
     const onder = fy + 18, spits = Math.max(TOP, 430);
     for (let y = spits; y <= 478; y++) {
       const binnen = y < onder && y > fy - 28 && st < 100;   // hidden inside the shoe
-      if (st >= 100 ? false : binnen) continue;
+      if (binnen) continue;
       if (st < 100 && st >= 0.6 && y < fy - 28) continue;
       const w = y < spits + 8 ? 1 : 3;
       v.blok(NX - w, y, w * 2 + 1, 1, C.o); v.blok(NX - w + 1, y, Math.max(1, w), 1, C.staal);
     }
-    if (st >= 100) { for (let y = 434; y <= 478; y++) { v.blok(NX - 3, y, 7, 1, C.o); v.blok(NX - 2, y, 3, 1, C.roest); } }
     if (st >= 0.66 && st < 100) {                 // tip bursts out of the top of the shoe
       const t = fy - 29 - 12 * G(st, 0.66, 0.74);
       vorm(v, [[NX - 3, fy - 26], [NX, t], [NX + 4, fy - 26]], C.staal);

@@ -72,7 +72,6 @@ export default {
     v.blok(40, 196, 400, 8, K("#243044"));
     // foot with shoe, built in place then dropped by dy
     kop.kopie(voet);
-    if (st > 24) {}                               // (healing handled below)
     // sock and shoe around the foot
     for (let x = 96; x < 386; x++) {
       const kant = klem(1 - ((x - 240) / 146) ** 6), top = rug(x) - 15, o = zoolY(x);
@@ -106,7 +105,7 @@ export default {
     }
     for (const [x, y] of [[222, 374], [268, 378], [300, 372]]) { v.schijf(x, Y(y), 5, C.o); v.schijf(x, Y(y), 3, C.zenuw); }
     // wound channel
-    const vanaf = Math.max(Math.round(rug(NX)), spitsIn), dicht = G(st, 28.5, 33);
+    const vanaf = Math.max(Math.round(rug(NX)), spitsIn), dicht = G(st, 28.4, 30.2);
     if (spitsIn < 505 && st > 5) for (let y = Math.round(Math.max(vanaf, spitsIn)); y < zoolY(NX) + 1; y++) {
       const mid = lerp(rug(NX), zoolY(NX), 0.5), open = Math.abs(y - mid) > dicht * 100;
       const w = 7 + (ruis2(y / 5, 2) * 3 | 0);
@@ -115,7 +114,7 @@ export default {
       const wb = Math.round((open ? w : 3) * (1 - dicht));
       v.blok(NX - wb, Y(y), wb * 2 + 1, 1, open ? (raster(NX, y, 0.5) ? C.bloed : C.korst) : K("#f4a8a6"));
     }
-    if (st > 15.6 && st < 33) for (const yy of [rug(NX) + 1, zoolY(NX) - 2]) {   // platelet plugs stack at both ends
+    if (st > 15.6 && st < 29.8) for (const yy of [rug(NX) + 1, zoolY(NX) - 2]) {   // platelet plugs stack at both ends
       const n = Math.round(22 * G(st, 15.6, 17.4));
       for (let i = 0; i < n; i++) { const x = NX - 9 + hash2(i, yy | 0) * 17, y = yy - 4 + hash2(yy | 0, i) * 8; v.schijf(x, Y(y), 2.4, i % 3 ? C.plaat : C.bloed); }
     }
@@ -138,7 +137,7 @@ export default {
       for (let t = 6; t < 13; t++) v.zet(x - t, y + Math.round(Math.sin(t + f / 2 + i) * 1.5), C.kiem);
     }
     // neutrophils squeeze out of the vessel; first two are outnumbered, then backup
-    if (st > 20 && st < 30) for (let i = 0; i < 7; i++) {
+    if (st > 20 && st < 28.7) for (let i = 0; i < 7; i++) {
       if (i > 1 && st < 24) continue;
       const k = G(st, (i > 1 ? 24 : 20) + i * 0.15, (i > 1 ? 25.6 : 21.6) + i * 0.15);
       const x = lerp(i % 2 ? 268 : 216, NX + [-20, 22, -26, 24, -6, 12, 0][i], k), y = lerp(308, [345, 362, 385, 398, 325, 410, 365][i], k);
@@ -155,7 +154,7 @@ export default {
     if (st >= 10 && st < 13.8) {                   // pain signal runs up the nerves
       for (const [x, y] of [[222, 374], [268, 378]]) { const r = 6 + ((f % 10)); for (let a = 0; a < 24; a++) v.zet(x + Math.cos(a / 3.82) * r, Y(y) + Math.sin(a / 3.82) * r, C.zenuw); }
     }
-    jiggle(v, st, { hits: [[5.6, 1], [6.8, 0.7], [8.2, 1]], punt: (t) => [NX, t < 6 ? 480 + zak(t) : t < 7 ? 340 : 270], stof: (x, y) => (y > 540 ? 0 : y > 420 + dy ? 1 : 0.4) });
+    jiggle(v, st, { hits: [[5.75, 1], [7.2, 0.7], [8.25, 1]], punt: () => [NX, PUNT], stof: (x, y) => (y > 540 ? 0 : y > 420 + dy ? 1 : 0.4) });
     voorgrond(v, f, [[118, 560, 17], [368, 236, 13]]);
     if (st > 18 && st < 30) {                      // infection meter under the board
       const m = G(st, 18, 23) - G(st, 25.5, 28.8);
