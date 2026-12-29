@@ -106,6 +106,9 @@ function vat(v, p, kleur, dik, f, gat) {
 
 // ---- the story in numbers ----
 const tip = (s) => s < 6.9 ? lerp(552, 362, G(s, 3.9, 6.4)) : lerp(362, 600, G(s, 6.9, 8.3));
+const DUW = 16;
+const scheur = (raakY) => { let s = 3.9; while (s < 6.4 && tip(s) > raakY - DUW) s += 1 / 300; return Math.round(s * 100) / 100; };
+export const T1 = scheur(yHuid(CX)), T2 = scheur(yEpi(CX));
 const gatHalf = (y, top) => 3 + 17 * klem((y - top) / (yHuid(CX) - top));
 const diep = (s) => (s < 6.9 ? klem(tip(s), 362, 560) : 362);
 const krimp = (s) => G(s, 17.3, 21.3);                    // wound floor rises as the gap rebuilds
@@ -129,7 +132,7 @@ const TSEPT = ["#8c3558", "#a8566a", "#c9778a"].map(K);
 function toon(t, v, x, y) { const f = v * (t.length - 1), i = Math.floor(f); return t[Math.min(t.length - 1, raster(x, y, f - i) ? i + 1 : i)]; }
 
 // jiggle: a ripple from each hit, whole pixels only, settled within 0.7 s
-const KLAPPEN = [[4.57, 1], [5.23, 1.1], [6.3, 0.8]];
+const KLAPPEN = [[T1, 1], [T2, 1.1], [6.3, 0.8]];
 const bronBuf = new Uint32Array(B * H);
 function jiggle(v, s) {
   const nu = KLAPPEN.filter(([t]) => s >= t && s < t + 0.7);
@@ -165,7 +168,7 @@ function teken(ctx, s, f) {
   if (!BG.v) BG.v = achtergrond();
   const v = veld; v.kopie(BG.v);
   const heel = G(s, 21.3, 21.95);
-  const snij = s > 4.4 && heel < 1;
+  const snij = s >= T1 && heel < 1;
   const gat = s > 5.6 && s < 18.5 ? 20 : 0;
 
   vat(v, ADER, C.ader, 4, f, 0);
@@ -211,11 +214,12 @@ function teken(ctx, s, f) {
   }
 
   // the skin bends ahead of the glass, then snaps as it tears
-  for (const breuk of [4.57, 5.23]) {
-    const bol = s < breuk ? G(s, breuk - 0.4, breuk) : 0;
-    if (bol > 0) for (let x = CX - 55; x <= CX + 55; x++) {
-      const op = Math.round(16 * bol * (1 - ((x - CX) / 55) ** 2));
-      if (op > 0) for (let y = 340; y < 560; y++) v.zet(x, y, v.haal(x, y + op));
+  // bend only while the tip is touching a surface, and exactly as far as the tip has pushed it
+  for (const [raakY, breuk, tot] of [[yHuid(CX), T1, 560], [yEpi(CX), T2, Math.floor(yEpi(CX))]]) {
+    const duw = s < breuk ? klem(raakY - tip(s), 0, DUW) : 0;
+    if (duw > 0) for (let x = CX - 55; x <= CX + 55; x++) {
+      const op = Math.round(duw * (1 - ((x - CX) / 55) ** 2));
+      if (op > 0) for (let y = 340; y < tot; y++) v.zet(x, y, v.haal(x, y + op));
     }
   }
   if (s > 3.9 && s < 8.3) {

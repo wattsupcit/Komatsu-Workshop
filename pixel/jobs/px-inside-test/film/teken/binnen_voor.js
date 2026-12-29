@@ -41,13 +41,17 @@ function achtergrond() {
         const sx = (gx + i + 0.2 + 0.6 * hash2(gx + i, gy + j)) * 17, sy = (gy + j + 0.2 + 0.6 * hash2(gy + j, gx + i + 91)) * 15;
         const d = Math.hypot(x - sx, y - sy); if (d < d1) { d2 = d1; d1 = d; px = sx; py = sy; } else if (d < d2) d2 = d;
       }
-      k = d2 - d1 < 1.6 ? C.vetD : (x - px < -2 && y - py < -2 ? C.vetL : C.vet);
+      const rr = 8.5 + 2 * hash2(Math.round(px), Math.round(py)), nx = (x - px) / rr, ny = (y - py) / rr;
+      const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+      k = d2 - d1 < 1.6 ? K("#8a5426") : toon(TVET, klem(0.12 - 0.42 * nx - 0.5 * ny + 0.62 * nz), x, y);
+      if (d2 - d1 >= 1.6 && Math.hypot(nx + 0.38, ny + 0.45) < 0.17) k = K("#fffbe6");
       const sep = Math.abs(Math.sin((x + 26 * Math.sin(y / 29)) / 27));
-      if (sep < 0.1) k = sep < 0.05 ? C.sept : C.derD;
+      if (sep < 0.12) k = toon(TSEPT, klem(1 - sep / 0.12), x, y);
     } else if (y < yEpi(x)) {
-      k = C.der; const golf = Math.sin((y + 6 * Math.sin(x / 17 + y / 41) + 3 * ruis2(x / 13, y / 9)) / 2.6);
-      if (golf > 0.72 && n > 0.35) k = C.derL; else if (golf < -0.8 && n < 0.65) k = C.derD;
-      if (h > 0.985) k = C.kern;
+      const w = ruis2(x / 23, y / 17), a = Math.sin((y + 9 * Math.sin(x / 19 + y / 37) + 14 * w) / 2.7), b = Math.sin((y * 0.8 + x * 0.35 + 12 * ruis2(x / 15, y / 21)) / 3.3);
+      const top = ruis2(x / 29 + 7, y / 19) > 0.5 ? a : b;
+      k = toon(TDER, klem(0.5 + 0.36 * top + 0.5 * (w - 0.5)), x, y);
+      if (h > 0.985) { k = C.kern; }
     } else if (y < yHoorn(x)) {
       const rij = Math.floor((y - yEpi(x)) / 7), cx = (x + rij * 4) % 9, cy = Math.floor(y - yEpi(x)) % 7;
       k = cx === 0 || cy === 0 ? C.epiD : C.epi;
@@ -60,6 +64,10 @@ function achtergrond() {
       if (y > yHuid(x) - 2) k = C.lijn;
     } else {
       k = raster(x, y, klem((y - 520) / 200)) ? K("#22304a") : C.lucht;
+    }
+    if (y < yHuid(x) - 2) {
+      for (const g of [yBot, yDer, yHoorn]) { const d = y - g(x); if (d >= 0 && d < 11) k = meng(k, K("#2a0f28"), 0.45 * (1 - d / 11)); }
+      k = meng(k, K("#1c0c24"), 0.34 * klem((Math.abs(x - CX) - 60) / 130));
     }
     v.zet(x, y, k);
   }
@@ -115,6 +123,42 @@ function cel(v, x, y, r, f, i, vul, rand, kern) {
   v.schijf(x - 1 + w, y, r * 0.38, kern); v.schijf(x + 2, y - 2 - w, r * 0.24, kern);
 }
 
+const TVET = ["#a8692c", "#cf9236", "#edb94e", "#f8d374", "#ffe9a8"].map(K);
+const TDER = ["#8c3558", "#ab4a64", "#cc6274", "#e2808a", "#f4a8a6"].map(K);
+const TSEPT = ["#8c3558", "#a8566a", "#c9778a"].map(K);
+function toon(t, v, x, y) { const f = v * (t.length - 1), i = Math.floor(f); return t[Math.min(t.length - 1, raster(x, y, f - i) ? i + 1 : i)]; }
+
+// jiggle: a ripple from each hit, whole pixels only, settled within 0.7 s
+const KLAPPEN = [[4.57, 1], [5.23, 1.1], [6.3, 0.8]];
+const bronBuf = new Uint32Array(B * H);
+function jiggle(v, s) {
+  const nu = KLAPPEN.filter(([t]) => s >= t && s < t + 0.7);
+  if (!nu.length) return;
+  bronBuf.set(v.d);
+  for (let y = 140; y < 560; y++) for (let x = 0; x < B; x++) {
+    const stof = y < yBot(x) ? 0 : y < yDer(x) ? 1 : y < yEpi(x) ? 0.65 : 0.4;
+    if (!stof) continue;
+    let dx = 0, dy = 0;
+    for (const [t, kr] of nu) {
+      const dt = s - t, ex = x - CX, ey = y - tip(t), r = Math.hypot(ex, ey) || 1;
+      const front = klem((dt * 520 - r) / 40);
+      const a = 7 * kr * stof * Math.exp(-dt * 5.5) * Math.sin(dt * 34 - r / 20) * front * klem(1.25 - r / 260);
+      dx += a * ex / r; dy += a * ey / r;
+    }
+    const sx = klem(x - Math.round(dx), 0, B - 1), sy = klem(y - Math.round(dy), 0, H - 1);
+    v.d[y * B + x] = bronBuf[sy * B + sx];
+  }
+}
+// big soft cells passing in front, slow parallax
+function voorgrond(v, f) {
+  for (const [x0, y0, r] of [[150, 300, 17], [345, 470, 21], [118, 505, 13], [330, 235, 12]]) {
+    const cx = x0 + Math.sin(f / 46 + x0) * 9, cy = y0 + Math.cos(f / 58 + y0) * 6;
+    for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+      const d = Math.hypot(x, y * 1.25) / r;
+      if (d <= 1) v.mengZet(Math.round(cx + x), Math.round(cy + y), d > 0.78 ? K("#ffd9e0") : K("#c2335a"), d > 0.78 ? 0.34 : 0.2);
+    }
+  }
+}
 const BG = { v: null }; const veld = new Veld(B, H);
 
 function teken(ctx, s, f) {
@@ -174,7 +218,11 @@ function teken(ctx, s, f) {
       if (op > 0) for (let y = 340; y < 560; y++) v.zet(x, y, v.haal(x, y + op));
     }
   }
-  if (s > 3.9 && s < 8.3) glas(v, tip(s));
+  if (s > 3.9 && s < 8.3) {
+    for (const [dx, dy, a] of [[11, 6, 0.3], [6, 3, 0.3]]) { const m = new Veld(B, H); m.veelhoek(punten(OMTREK, CX + dx, tip(s) + dy, 720), C.lijn);
+      for (let i = 0; i < m.d.length; i++) if (m.d[i]) v.d[i] = meng(v.d[i], K("#200818"), a); }
+    glas(v, tip(s));
+  }
 
   // platelets rush in from both cut ends and stack
   if (s > 8.7 && s < 17.5) for (let i = 0; i < 44; i++) {
@@ -238,6 +286,8 @@ function teken(ctx, s, f) {
     vat(v, SLAG.filter(([x]) => Math.abs(x - CX) <= 34), C.vat, 5, f, 0);
     for (let i = 0; i < 8; i++) if ((f + i * 5) % 24 < 8 && s < 23.6) { const x = CX - 40 + hash(i + 90) * 80, y = 440 + hash(i + 95) * 70; v.blok(x - 3, y, 7, 1, C.glasL); v.blok(x, y - 3, 1, 7, C.glasL); }
   }
+  jiggle(v, s);
+  voorgrond(v, f);
   v.naarCtx(ctx);
 }
 

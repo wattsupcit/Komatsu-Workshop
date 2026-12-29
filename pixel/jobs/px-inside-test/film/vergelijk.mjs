@@ -16,7 +16,7 @@ function frame(s, f) {
 }
 fs.mkdirSync("../drafts", { recursive: true });
 const ff = (args) => spawn("ffmpeg", ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", "1080x960", "-r", "30", "-i", "-", ...args], { stdio: ["pipe", "inherit", "inherit"] });
-const still = ff(["-frames:v", "1", "../drafts/before-after.png"]); still.stdin.end(Buffer.from(frame(6.0, 180)));
+const still = ff(["-frames:v", "1", "../drafts/before-after.png"]); still.stdin.end(Buffer.from(frame(4.55, 137)));
 const vid = ff(["-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "../drafts/before-after.mp4"]);
 for (let f = Math.round(3.9 * 30); f < 8.3 * 30; f++) if (!vid.stdin.write(Buffer.from(frame(f / 30, f)))) await new Promise((r) => vid.stdin.once("drain", r));
 vid.stdin.end();
