@@ -60,9 +60,9 @@ export const actorsAt = (f, T) => {
   if (f >= 150 && f < 188) { const u = surprise(f, 152); m.bob += u.bob; air = u.air; m.expr = 'e_surprised'; }
   Object.assign(m, talk(f, 188, 225, 2));
   if (f >= 302) Object.assign(m, sit(f, 302));
-  for (const [o, seed] of [[g, 1], [m, 4]]) if (f >= 378) { const l = laugh(f, 378, seed); Object.assign(o, { expr: 'laugh', L: 'belly', R: 'belly', from: null, bob: (o.bob || 0) + l.bob, headTilt: l.headTilt }); }
+  for (const [o, seed] of [[g, 1], [m, 4]]) if (f >= 378) { const l = laugh(f, 378, seed); Object.assign(o, { expr: 'laugh', L: 'belly', R: o.bag ? 'hang' : 'belly', from: null, bob: (o.bob || 0) + l.bob, headTilt: l.headTilt }); }
   const out = [card(T, 'fBlouse', g, -17, w.x), card(T, 'mPolo', m, -17, 0.42, air)];
-  if (f < 254) out.push({ key: 'bag', draw: (p) => { p.poly([[255, 900], [345, 900], [358, 975], [242, 975]], '#b5483a', 6); p.stroke([[272, 900], [280, 862], [320, 862], [328, 900]], 8, '#5a2018'); }, x: -16.8, y: DECK, z: -0.42 });
+  if (f < 252) out.push({ key: 'bag', draw: (p) => T.bagFloor(p), x: -16.99, y: DECK, z: -0.42 });
   return out;
 };
 export const fxAt = () => [];

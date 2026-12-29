@@ -131,10 +131,11 @@ export const talk = (f, f0, f1, seed = 1) => {
 };
 /** Sit down starting at f0 (with a small settle). Pass stool: true for a seat. */
 export const sit = (f, f0, stool = true) => ({ sit: M.back(ramp(f, f0, f0 + 22), 0.9), stool });
-/** Crouch, grab at f0 + 18, stand up holding. Draw the object on the floor only while f < f0 + 18. */
+/** Bend down beside a bag, grab it at f0 + 20, stand up carrying it. Until f0 + 20 draw T.bagFloor(p) on a card
+ *  at the same spot as the character. Spread over alive(); after it, keep R: 'hang' so the bag stays at the side. */
 export const pickUp = (f, f0) => {
   const t = f - f0; if (t < 0) return {};
-  const down = M.smooth(ramp(t, 0, 16)) * (1 - M.smooth(ramp(t, 22, 40)));
-  return t < 22 ? { sit: 0.85 * down, R: 'down', from: ['hang', 'hang'], k: M.smooth(ramp(t, 0, 14)) }
-    : { sit: 0.85 * down, L: 'hold', R: 'hold', bag: true, from: ['hang', 'down'], k: M.smooth(ramp(t, 22, 36)) };
+  const d = M.smooth(ramp(t, 0, 18)) * (1 - M.smooth(ramp(t, 23, 44))), o = { sit: 0.75 * d, crouch: true, tilt: 11 * d, headTilt: 5 * d, sway: 0 };
+  return t < 20 ? { ...o, R: 'down', from: ['hang', 'hang'], k: M.smooth(ramp(t, 0, 18)) }
+    : { ...o, R: 'hang', bag: true, from: ['hang', 'down'], k: M.smooth(ramp(t, 23, 44)) };
 };
