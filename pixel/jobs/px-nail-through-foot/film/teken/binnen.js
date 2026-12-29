@@ -156,9 +156,9 @@ export default {
     }
     jiggle(v, st, { hits: [[5.75, 1], [7.2, 0.7], [8.25, 1]], punt: () => [NX, PUNT], stof: (x, y) => (y > 540 ? 0 : y > 420 + dy ? 1 : 0.4) });
     voorgrond(v, f, [[118, 560, 17], [368, 236, 13]]);
-    if (st > 18 && st < 30) {                      // infection meter under the board
+    if (st > 18 && st < 30) {                      // infection meter on the shoe sole, inside the safe zone
       const m = G(st, 18, 23) - G(st, 25.5, 28.8);
-      v.blok(178, 553, 124, 16, C.o); v.blok(181, 556, 118, 10, K("#2b3b52")); v.blok(181, 556, Math.round(118 * m), 10, C.kiem);
+      v.blok(196, 462, 104, 14, C.o); v.blok(199, 465, 98, 8, K("#2b3b52")); v.blok(199, 465, Math.round(98 * m), 8, C.kiem);
     }
     v.naarCtx(ctx);
   },
