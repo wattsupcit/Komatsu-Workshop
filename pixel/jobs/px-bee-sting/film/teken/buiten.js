@@ -35,8 +35,10 @@ function decor(v, f) {
     for (const [dx, dy, s] of [[0, 0, 1], [r, -5, 0.8], [-r, 3, 0.75], [r * 2, 4, 0.6]]) v.ellips(x + dx, y + dy, r * s * 1.4, r * s * 0.8, C.wolk);
   }
   const w = Math.sin(u * Math.PI * 2 * 6) * 3;
-  bloem(v, 92, 462, C.rood, w); bloem(v, 112, 490, C.wolk, -w); bloem(v, 318, 470, C.wolk, w); bloem(v, 300, 500, C.rood, -w);
-  for (let i = 0; i < 26; i++) { const x = (i < 13 ? 40 : 330) + hash(i) * 40; v.lijn(x, 545, x + w * (i % 2 ? 1 : -1), 500 - hash(i + 9) * 34, i % 3 ? C.groen : C.groenL, 3); }
+  bloem(v, 90, 382, C.rood, w); bloem(v, 118, 398, C.wolk, -w); bloem(v, 318, 366, C.wolk, w); bloem(v, 294, 384, C.rood, -w);
+  // table props: lemonade glass and a plate with a sandwich
+  om(v, [[92, 500], [124, 500], [119, 548], [97, 548]], K("#dff4ff")); v.veelhoek([[95, 512], [121, 512], [117, 545], [99, 545]], K("#ffe066")); v.lijn(112, 516, 126 + w, 480, C.rood, 3);
+  v.ellips(296, 532, 40, 13, C.lijn); v.ellips(296, 531, 38, 11, C.wolk); om(v, [[272, 530], [318, 530], [296, 505]], C.hek, C.hout); v.blok(280, 524, 32, 3, C.groenL);
   // leaves framing the top corners
   for (let i = 0; i < 22; i++) { const x = (i % 2 ? 66 : 334) + (hash(i + 40) - 0.5) * 70 + w, y = 130 + hash(i + 60) * 80; v.ellips(x, y, 15, 8, C.lijn); v.ellips(x, y, 13, 6, i % 3 ? C.groenD : C.groen); }
 }
@@ -51,7 +53,6 @@ function arm(v, s) {
   v.pad(T([[160, 430], [214, 423], [262, 419], [330, 409]]), C.huidL, 3);
   for (const y of [458, 468]) v.pad(T([[92, y], [126, y + 2], [150, y]]), C.huidD, 2);
   v.pad(T([[134, 446], [156, 450], [170, 462]]), C.huidD, 2);
-  om(v, [[330, 392], [420, 380], [420, 500], [330, 494]], C.trui); v.blok(330, 394, 12, 98, C.truiD); v.pad([[350, 410], [420, 402]], C.truiL, 4);
 }
 // bee facing left; (x, y) = where the stinger leaves the abdomen
 function bij(v, x, y, f, angelMee) {
@@ -84,6 +85,7 @@ export default {
       v.ellips(PX, PY + 3, 4 + 9 * G(s, 1.2, 2.2), 2 + 2 * G(s, 1.2, 2.2), C.bult);
       angel(v, PX, PY + 4, 0.16, Math.max(0, Math.sin(f * 0.6)));
     }
+    if (s >= 100 && s < 103) angel(v, 250, 522, 0.16);
     const b = bijPlek(s, f);
     if (!b.weg) bij(v, b.x, b.y, f, !b.los);
     if (s >= 0.6 && s < 1.05) for (let i = 0; i < 9; i++) { const a = Math.PI * (1.05 + i / 8 * 0.9), r = 24 + (s - 0.6) * 80; v.lijn(PX + Math.cos(a) * r, PY + Math.sin(a) * r * 0.8, PX + Math.cos(a) * (r + 17), PY + Math.sin(a) * (r + 17) * 0.8, i % 2 ? C.geel : C.wolk, 3); }
