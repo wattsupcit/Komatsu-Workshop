@@ -2,6 +2,10 @@ import * as THREE from './lib/three.module.js';
 import * as T from './toon.js';
 import * as P from './paint.js';
 import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt } from './story.js';
+import * as STORY from './story.js';
+// optional "alive" effects: a story turns them on with  export const ALIVE = { rim, wind, clouds, motes, leaves, glow }  (no ALIVE = old look)
+const ALIVE = STORY.ALIVE || {};
+const trees = [];
 
 const W = 1080, H = 1920;
 const canvas = document.getElementById('c');
@@ -209,8 +213,8 @@ const rh = P.rng(12);
   house(x, z, 4 + rh() * 3, 4 + rh() * 2.5, 3.2 + rh() * 2.4, rh() * 0.6 - 0.3 + (z > 0 ? Math.PI : 0), i % 2 ? M.plaster : M.plaster2));
 [[34, 14], [42, 24], [36, -30], [48, 32], [30, 30]].forEach(([x, z], i) => house(x, z, 4 + rh() * 3, 4 + rh() * 2, 3 + rh() * 2, rh() * 3, i % 2 ? M.plaster2 : M.plaster));
 // trees
-const cypress = (x, z, h = 7, y = DECK) => { const g = new THREE.Group(); g.position.set(x, y, z); world.add(g); add(new THREE.CylinderGeometry(0.15, 0.2, 1, 6), M.trunk, 0, 0.5, 0, g); const c = add(new THREE.SphereGeometry(1, 10, 10), M.cypress, 0, 0.9 + h / 2, 0, g); c.scale.set(0.95, h / 2, 0.95); return g; };
-const pine = (x, z, h = 6, y = DECK) => { const g = new THREE.Group(); g.position.set(x, y, z); world.add(g); const t = add(new THREE.CylinderGeometry(0.2, 0.3, h, 6), M.trunk, 0, h / 2, 0, g); t.rotation.z = 0.08; const c = add(new THREE.SphereGeometry(1, 12, 8), M.pine, 0.3, h + 0.3, 0, g); c.scale.set(3.2, 1.1, 3.2); return g; };
+const cypress = (x, z, h = 7, y = DECK) => { const g = new THREE.Group(); g.position.set(x, y, z); world.add(g); trees.push(g); add(new THREE.CylinderGeometry(0.15, 0.2, 1, 6), M.trunk, 0, 0.5, 0, g); const c = add(new THREE.SphereGeometry(1, 10, 10), M.cypress, 0, 0.9 + h / 2, 0, g); c.scale.set(0.95, h / 2, 0.95); return g; };
+const pine = (x, z, h = 6, y = DECK) => { const g = new THREE.Group(); g.position.set(x, y, z); world.add(g); trees.push(g); const t = add(new THREE.CylinderGeometry(0.2, 0.3, h, 6), M.trunk, 0, h / 2, 0, g); t.rotation.z = 0.08; const c = add(new THREE.SphereGeometry(1, 12, 8), M.pine, 0.3, h + 0.3, 0, g); c.scale.set(3.2, 1.1, 3.2); return g; };
 const rt = P.rng(44);
 for (let i = 0; i < 34; i++) { const x = -(24 + rt() * 70), z = (rt() - 0.5) * 120; if (Math.abs(z) < 5 && x > -60) continue; (i % 3 ? cypress : pine)(x, z, 5 + rt() * 4); }
 for (let i = 0; i < 30; i++) { const x = 24 + rt() * 70, z = (rt() - 0.5) * 140; if (Math.abs(z) < 5 && x < 60) continue; if (Math.hypot(x - TEMPLE.x, z - TEMPLE.z) < 22) continue; (i % 3 ? cypress : pine)(x, z, 5 + rt() * 4); }
@@ -230,6 +234,31 @@ const clouds = [];
     const a = r() * Math.PI * 2, d = 650 + r() * 250; m.position.set(Math.cos(a) * d, 120 + r() * 160, Math.sin(a) * d); m.scale.setScalar(160 + r() * 140);
     m.userData.ndSkip = true; m.renderOrder = -1; scene.add(m); clouds.push(m);
   } }
+
+// ---------- alive effects ----------
+const hash = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+const wrap = (v) => v - Math.floor(v);
+const bits = [];
+const bit = (col, w, h, op, add_) => {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(0.5, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, blending: add_ ? THREE.AdditiveBlending : THREE.NormalBlending }));
+  m.scale.set(w, h, 1); m.userData.ndSkip = true; m.renderOrder = 3; scene.add(m); return m;
+};
+for (let i = 0; i < (ALIVE.motes || 0); i++) bits.push({ i, kind: 'mote', m: bit('#fff0c0', 0.022, 0.022, 0.5, true) });
+for (let i = 0; i < (ALIVE.leaves || 0); i++) bits.push({ i, kind: 'leaf', m: bit(['#8a4a1c', '#9c7424', '#5d7a26'][i % 3], 0.075, 0.042, 1, false) });
+const cloudBase = clouds.map((c) => c.position.clone()), UP = new THREE.Vector3(0, 1, 0);
+function alive(f, C) {
+  const t = f / 30;
+  if (ALIVE.wind) trees.forEach((g, i) => { g.rotation.z = Math.sin(t * 1.6 + i * 1.7) * 0.035 * ALIVE.wind; g.rotation.x = Math.sin(t * 1.1 + i) * 0.015 * ALIVE.wind; });
+  if (ALIVE.clouds) clouds.forEach((c, i) => c.position.copy(cloudBase[i]).applyAxisAngle(UP, t * 0.012 * ALIVE.clouds));
+  if (!bits.length) return;
+  const look = new THREE.Vector3(...C.look), dir = look.clone().sub(camera.position).normalize(), mid = camera.position.clone().addScaledVector(dir, 4.5);
+  for (const { i, kind, m } of bits) {
+    const leaf = kind === 'leaf';
+    const x = wrap(hash(i, 1) + t * (leaf ? 0.09 : 0.012)), y = wrap(hash(i, 2) - t * (leaf ? 0.16 : -0.02)), z = hash(i, 3);
+    m.position.set(mid.x + (x - 0.5) * 5 + Math.sin(t * 1.3 + i) * (leaf ? 0.25 : 0.08), mid.y + (y - 0.5) * 5, mid.z + (z - 0.5) * 5);
+    if (leaf) m.rotation.set(t * 2 + i, t * 1.4 + i * 2, i); else m.quaternion.copy(camera.quaternion);
+  }
+}
 
 // ---------- helmet prop (3D) ----------
 const helmet = new THREE.Group(); scene.add(helmet); helmet.visible = false;
@@ -267,7 +296,15 @@ class Card {
     const a = g.createLinearGradient(PAD * 2 + 300, 0, PAD * 2 + 960, 0); a.addColorStop(0, 'rgba(255,190,100,.45)'); a.addColorStop(0.5, 'rgba(255,205,140,0)'); a.addColorStop(1, 'rgba(35,15,90,.62)');
     g.fillStyle = a; g.fillRect(0, 0, CW, CH);
     const b = g.createLinearGradient(0, CH * 0.55, 0, CH); b.addColorStop(0, 'rgba(40,20,60,0)'); b.addColorStop(1, 'rgba(30,10,60,.5)');
-    g.fillStyle = b; g.fillRect(0, 0, CW, CH); g.restore(); this.t.needsUpdate = true;
+    g.fillStyle = b; g.fillRect(0, 0, CW, CH); g.restore();
+    if (ALIVE.rim) {
+      const r = this.rimC || (this.rimC = Object.assign(document.createElement('canvas'), { width: CW, height: CH })), x = r.getContext('2d');
+      x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, CW, CH); x.drawImage(this.c, 0, 0);
+      x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffe2a8'; x.fillRect(0, 0, CW, CH);
+      x.globalCompositeOperation = 'destination-out'; x.drawImage(this.c, 11, 7);
+      g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = ALIVE.rim; g.drawImage(r, 0, 0); g.restore();
+    }
+    this.t.needsUpdate = true;
   }
 }
 const cards = []; const getCard = (i) => cards[i] || (cards[i] = new Card());
@@ -306,15 +343,15 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     vec2 q = vUv-.5; c *= 1. - vig*dot(q*vec2(1.,.75), q*vec2(1.,.75))*2.2;
     c = mix(c, vec3(1.), flash);
     gl_FragColor = vec4(c,1.); }` }));
-const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 }, sunUv: { value: new THREE.Vector2() }, rays: { value: 0 }, rayCol: { value: new THREE.Color() } };
+const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 }, sunUv: { value: new THREE.Vector2() }, rays: { value: 0 }, rayCol: { value: new THREE.Color() }, glow: { value: 2.0 + (ALIVE.glow || 0) } };
 const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near, rays; uniform vec2 sunUv; uniform vec3 rayCol; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near, rays; uniform vec2 sunUv; uniform vec3 rayCol; uniform float glow; varying vec2 vUv;
   float coc(vec2 uv){ float d = texture2D(nd, uv).a; if (d <= 0.) d = 2000.; float k = 1. - focus/d; return k > 0. ? cinf*k : min(-k*cinf*near, cinf*1.4); }
   vec3 fx(vec3 c){
     vec3 bl = vec3(0.);
     for (int i=0;i<32;i++){ float fi=float(i); float r=sqrt((fi+.5)/32.)*38.; float a=fi*2.39996;
       bl += max(texture2D(src, vUv+vec2(cos(a),sin(a))*r*1.8/res).rgb - .4, 0.); }
-    c += bl/32.*2.0;
+    c += bl/32.*glow;
     if (rays > 0.) { vec2 st=(sunUv-vUv)/40.; vec2 u=vUv; float acc=0., w=1.;
       for (int i=0;i<40;i++){ u+=st; acc += (texture2D(nd,u).a <= 0. ? 1. : 0.)*w; w*=.95; }
       c += rayCol*acc/18.*rays*smoothstep(1.3,0.,length((sunUv-vUv)*vec2(.56,1.))); }
@@ -428,6 +465,7 @@ window.renderFrame = (f) => {
   helmetState(W_.helmet);
   sky.position.copy(camera.position);
   for (const c of clouds) c.quaternion.copy(camera.quaternion);
+  alive(f, C);
   // pass A: colour
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
   // pass B: normal + depth
