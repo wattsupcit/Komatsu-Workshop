@@ -1,5 +1,5 @@
 // Inside-view depth and jiggle (boss approved, 2026-12-29). Use in every binnen.js.
-// Example: pixel/jobs/px-inside-test/film/teken/binnen.js
+// Example: pixel/kit/examples/glass-shard/teken/binnen.js
 import { rgb as K, meng, hash2, klem, raster } from "./pix.js";
 
 export const TVET = ["#a8692c", "#cf9236", "#edb94e", "#f8d374", "#ffe9a8"].map(K);
