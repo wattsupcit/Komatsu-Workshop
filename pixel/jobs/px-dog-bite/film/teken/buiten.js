@@ -68,8 +68,9 @@ export default {
     const ok = st >= 100, raak = st - .75;
     const pijn = !ok && raak > 0 ? klem(raak / .18) : 0;
     for (let i = 0; i < 9; i++) { const u = (f * (1 + hash(i)) + i * 90) % 600; d.blok(480 - u, 250 + i * 37 + Math.sin(f / 14 + i) * 12, 4, 3, K("#ffd27a")); }
-    postbode(d, st, f, pijn, ok);
-    if (ok) hond(d, 340, 540, 0, f, true);
+    postbode(d, st, f, pijn, ok && st < 103.4);
+    if (ok && st < 103) hond(d, 340, 540, 0, f, true);
+    else if (ok) { const u = G(st, 103, 103.95); hond(d, lerp(340, 420, u), lerp(540, 560, u), u, f, false); }
     else {
       const x = raak < 0 ? lerp(420, 278, G(st, 0, .75)) : 278 - Math.min(8, raak * 40) + (raak > .3 ? Math.sin(f / 2) * 3 : 0);
       const y = raak < 0 ? lerp(560, 516, G(st, 0, .75)) : 516 + (raak > .3 ? Math.sin(f / 3) * 3 : 0);
