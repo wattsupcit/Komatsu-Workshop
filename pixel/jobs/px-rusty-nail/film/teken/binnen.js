@@ -111,7 +111,7 @@ export const T1 = scheur(yHuid(CX)), T2 = scheur(yEpi(CX));
 const KLAPPEN = [[T1, 1], [T2, 1.1], [6.3, 0.8]];
 const BG = { v: null }; const veld = new Veld(B, H);
 
-const KIEMEN = Array.from({ length: 7 }, (_, i) => ({ x: CX + (hash(i + 70) * 2 - 1) * 9, y: 308 + i * 15 + hash(i + 3) * 6, i }));
+const KIEMEN = Array.from({ length: 7 }, (_, i) => ({ x: CX + (i % 2 ? 7 : -7), y: 310 + i * 17 + hash(i + 3) * 4, i }));
 const weg = (i) => i < 3 ? 21.3 + i * 0.4 : 23.4 + (i - 3) * 0.35;      // moment each germ is eaten
 const gifPad = (i, u) => ({ x: lerp(CX + (hash(i + 8) - 0.5) * 14, 297 + (hash(i) - 0.5) * 16, u) + Math.sin(u * 9 + i) * 6, y: lerp(310 + hash(i + 2) * 70, 300 + hash(i + 5) * 46, u) + Math.cos(u * 7 + i) * 5 });
 const gif = (s, i) => { const a = 18.3 + i * 0.16; return s < a ? null : { u: klem((s - a) / 3.6) * 0.86 }; };
@@ -120,7 +120,7 @@ const vang = (i) => 23.3 + i * 0.14;                                    // momen
 const FONT = { I: "111010010010111", N: "101111111111101", F: "111100110100100", E: "111100110100111", C: "111100100100111", T: "111010010010010", O: "111101101101111" };
 function meter(v, s) {
   if (s < 16.4 || s > 26.6) return;
-  const x0 = CX - 72, y0 = 396;
+  const x0 = CX - 60, y0 = 396;
   v.blok(x0 - 3, y0 - 10, 48, 22, C.lijn);
   [..."INFECTION"].forEach((c, i) => { for (let k = 0; k < 15; k++) if (FONT[c][k] === "1") v.zet(x0 + i * 4 + 3 + (k % 3), y0 - 7 + Math.floor(k / 3), C.wit); });
   const n = s < 23 ? G(s, 16.4, 22.6) * 0.92 : 0.92 * (1 - G(s, 23.4, 26.2));
@@ -129,11 +129,13 @@ function meter(v, s) {
 
 function staaf(v, x, y, f, i, wakker) {   // tetanus germ: a drumstick rod with a spore at one end; asleep it is just the spore
   if (wakker <= 0.02) { v.ellips(x, y, 4.5, 4.5, C.kiemD); v.ellips(x, y, 3, 3, C.kiem); v.zet(x - 1, y - 1, C.wit); return; }
-  const h = (hash(i + 4) - 0.5) * 1.4 + Math.sin(f / 7 + i) * 0.25, len = 3 + 12 * wakker, dx = Math.cos(h) * len, dy = Math.sin(h) * len;
-  v.lijn(x - dx, y - dy, x + dx, y + dy, C.lijn, 9); v.lijn(x - dx, y - dy, x + dx, y + dy, C.kiemD, 7); v.lijn(x - dx, y - dy - 1, x + dx, y + dy - 1, C.kiem, 3);
-  v.schijf(x + dx, y + dy, 6, C.lijn); v.schijf(x + dx, y + dy, 5, C.kiem); v.schijf(x + dx - 1, y + dy - 1, 1.6, C.wit);
-  for (const k of [0, 4]) v.zet(x - 4 + k, y, C.lijn);
-  v.lijn(x - dx, y - dy, x - dx - 6, y - dy + Math.sin(f / 3 + i) * 4, C.kiemD, 1);
+  const h = (i % 2 ? 0.7 : -0.7) + (hash(i + 4) - 0.5) * 0.5 + Math.sin(f / 7 + i) * 0.2, len = 2 + 7 * wakker, dx = Math.cos(h) * len, dy = Math.sin(h) * len;
+  const hx = x + dx, hy = y + dy, tx = x - dx, ty = y - dy;
+  v.lijn(tx, ty, hx, hy, C.lijn, 6); v.lijn(tx, ty, hx, hy, C.kiem, 4);
+  v.lijn(tx, ty, tx - dx * 0.5, ty - dy * 0.5 + Math.sin(f / 3 + i) * 3, C.kiemD, 1);
+  v.schijf(hx, hy, 6, C.lijn); v.schijf(hx, hy, 5, C.kiem);
+  for (const k of [-2, 2]) { v.blok(hx + k - 1, hy - 2, 2, 2, C.lijn); }
+  v.blok(hx - 2, hy + 2, 5, 1, C.lijn); v.lijn(hx - 4, hy - 5, hx - 1, hy - 3, C.lijn, 1); v.lijn(hx + 4, hy - 5, hx + 1, hy - 3, C.lijn, 1);
 }
 function y_vorm(v, x, y, h) {
   const c = Math.cos(h), d = Math.sin(h), p = (a, b) => [x + a * c - b * d, y + a * d + b * c];

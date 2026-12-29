@@ -56,7 +56,7 @@ function lijst(v, f) {   // framing: shed corner left, bucket and flowers right,
 }
 const veld = new Veld(B, H); let BG = null;
 function scherf(v, f) {
-  spijker(v, PX, 404, 3.5, 48);
+  spijker(v, PX, 404, 4.6, 48);
   v.ellips(PX, 452, 7, 2, C.naad);
   if (f % 42 < 9) { v.blok(PX - 7, 409, 15, 1, C.glasL); v.blok(PX, 402, 1, 15, C.glasL); }
 }
