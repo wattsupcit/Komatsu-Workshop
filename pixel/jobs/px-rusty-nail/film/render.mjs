@@ -105,7 +105,7 @@ const wacht = setInterval(() => {
 
 server.listen(0, "127.0.0.1", () => {
   chrome = spawn(zoekChrome(), [
-    "--headless", "--disable-gpu", "--force-color-profile=srgb", "--remote-debugging-port=0",
+    "--headless", "--no-sandbox", "--disable-gpu", "--force-color-profile=srgb", "--remote-debugging-port=0",
     "--user-data-dir=" + path.join(os.tmpdir(), "pixel-science-chrome"), "--window-size=1080,1920",
     `http://127.0.0.1:${server.address().port}/index.html?render=1&${query}${extra}`,
   ], { stdio: "ignore" });
