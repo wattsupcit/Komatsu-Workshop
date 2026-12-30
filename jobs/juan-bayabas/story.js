@@ -29,12 +29,12 @@ const LIE = { pos: [0.1, 7.5, 7.6], look: [0.1, 6.75, 0], fov: 38 };
 const FACE = { pos: [-0.35, 7.2, 5.4], look: [-0.35, 6.55, 0], fov: 36 };
 const FEET = { pos: [0.45, 7.1, 5.6], look: [0.45, 6.5, 0], fov: 36 };
 const TWO = { pos: [0.4, 7.7, 8.8], look: [0.35, 7.0, 0], fov: 39 };
-const PLAN = [STAND, TREE, STAND, LIE, FACE, TWO, LIE, TWO, FEET, FACE, LIE, TREE, FACE, LIE, TWO, FACE, TWO, FACE];
+const PLAN = [STAND, TREE, STAND, LIE, FACE, TWO, LIE, TWO, FEET, FACE, LIE, TREE, FACE, TWO, TWO, TWO, TWO, FACE];
 export const camAt = (() => { const c = oneTake(PLAN.map((k, i) => ({ f: LINES[i], ...k, move: i === 12 ? 14 : 28 }))); return (f) => ({ ...c(f), shadowAt: [0, 6, 0] }); })();
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const dofAt = (f) => { const C = camAt(f); return { focus: dist(C.pos, C.look), cinf: 6 }; };
 
-const MOUTH = [-0.42, 6.42, 0.16], HANG = [-0.42, 8.55, 0.16];
+const MOUTH = [-0.5, 6.37, 0.16], HANG = [-0.5, 8.55, 0.16];
 const FALL = () => L(13) + 16;
 export const worldAt = (f) => {
   let i = 0; while (i + 1 < LINES.length && f >= LINES[i + 1]) i++;
@@ -43,7 +43,7 @@ export const worldAt = (f) => {
   const land = fade(f, L(10) + 30, 50), leave = fade(f, L(11), 24);
   const bird = f >= L(10) && f < L(11) + 30 ? [lerp(lerp(2.4, -0.1, land), -3, leave), lerp(lerp(9, 6.72, land), 9.5, leave), 0.25] : null;
   const pole = f >= L(6) && f < L(8) + 40 ? [pedroX(f) - 0.35, 7.55, 0.2] : null;
-  return { cap: TEXT[i][0], guava, ants: ramp(f, L(9), L(9) + 45) * (f < L(12) ? 1 : 0), bird, pole, rain: f >= L(11) + 6 && f < L(11) + 60, collapse: 0 };
+  return { cap: TEXT[i][0], guava, ants: ramp(f, L(9), L(9) + 45) * (f < L(12) ? 1 : 0), bird, pole, rain: f >= L(11) + 6 && f < L(11) + 80, collapse: 0 };
 };
 const pedroX = (f) => f < L(8) ? travel(f, L(6), L(6) + 70, 3.2, 1.35).x : f < L(15) ? travel(f, L(8) + 4, L(8) + 70, 1.35, 3.6).x : travel(f, L(15), L(15) + 50, 3.2, 1.35).x;
 

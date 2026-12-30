@@ -230,7 +230,7 @@ world.children.forEach((o) => { o.visible = false; });
 const baryo = new THREE.Group(); scene.add(baryo);
 const mat = (c) => toon({ color: c });
 const G = 6;
-add(new THREE.CylinderGeometry(150, 150, 0.4, 48), mat('#86b84c'), 0, G - 0.2, 0, baryo, { cast: false });
+add(new THREE.CylinderGeometry(1400, 1400, 0.4, 64), mat('#86b84c'), 0, G - 0.2, 0, baryo, { cast: false });
 const path_ = add(new THREE.BoxGeometry(60, 0.02, 1.6), mat('#d3a86a'), 0, G + 0.005, 1.2, baryo, { cast: false });
 const ball = (r, c, x, y, z, parent = baryo) => add(new THREE.SphereGeometry(r, 16, 12), mat(c), x, y, z, parent);
 const rod = (r0, r1, h, c, x, y, z, parent = baryo) => add(new THREE.CylinderGeometry(r0, r1, h, 8), mat(c), x, y, z, parent);
@@ -248,7 +248,8 @@ for (const [x, z] of [[4.2, -10], [-5, -16]]) { const h = new THREE.Group(); h.p
   const r = add(new THREE.ConeGeometry(2.3, 1.5, 4), mat('#b88a3c'), 0, 2.95, 0, h); r.rotation.y = Math.PI / 4; }
 for (let i = 0; i < 9; i++) rod(0.05, 0.05, 0.7, '#a57a48', -4.5 + i * 0.55 + 6, G + 0.35, -4.5);
 for (let i = 0; i < 26; i++) ball(0.22 + (i % 3) * 0.08, i % 2 ? '#5a9a3c' : '#6fae45', Math.sin(i * 7.3) * 9, G + 0.05, -3 - (i % 7) * 1.8);
-const guava = new THREE.Group(); baryo.add(guava); ball(0.15, '#c3dd48', 0, 0, 0, guava); rod(0.015, 0.015, 0.1, '#6b4a22', 0, 0.18, 0, guava);
+for (let i = 0; i < 17; i++) { const h = ball(1, i % 2 ? '#5f9a48' : '#73ad55', -40 + i * 5 + Math.sin(i * 3) * 2, G - 0.5, -34 - (i % 3) * 4); h.scale.set(6, 3.2 + (i % 4) * 0.7, 3); h.castShadow = false; }
+const guava = new THREE.Group(); baryo.add(guava); ball(0.12, '#c3dd48', 0, 0, 0, guava); rod(0.015, 0.015, 0.1, '#6b4a22', 0, 0.18, 0, guava);
 const ants = []; for (let i = 0; i < 16; i++) ants.push(ball(0.022, '#1c1210', 0, G, 0));
 const bird = new THREE.Group(); baryo.add(bird); ball(0.14, '#d2693a', 0, 0, 0, bird); ball(0.09, '#d2693a', -0.13, 0.1, 0, bird); ball(0.018, '#111111', -0.17, 0.12, 0.08, bird);
 const beak = add(new THREE.ConeGeometry(0.035, 0.1, 6), mat('#f2b632'), -0.25, 0.09, 0, bird); beak.rotation.z = Math.PI / 2;
@@ -265,7 +266,7 @@ function props(S, f) {
 // ---- captions (silent test video) ----
 const capC = Object.assign(document.createElement('canvas'), { width: 1080, height: 360 }), capT = new THREE.CanvasTexture(capC); capT.colorSpace = THREE.SRGBColorSpace;
 const capScene = new THREE.Scene(), capMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2 * 360 / 1920), new THREE.MeshBasicMaterial({ map: capT, transparent: true, depthTest: false }));
-capMesh.position.y = 1 - 2 * 0.69; capScene.add(capMesh);
+capMesh.position.y = 1 - 2 * 0.19; capScene.add(capMesh);
 let capKey = null;
 function caption(text) {
   if (text === capKey) return; capKey = text;
