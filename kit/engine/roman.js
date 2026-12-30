@@ -134,8 +134,16 @@ Object.assign(FACE, {
 });
 /** front-facing Roman-era character. opts: expr, blink, look, facing, seed, L/R arm poses, tilt, headTilt, bob, nohelmet, light */
 
+/** lip sync shapes (opts.lip, see tools/lips.py) */
+const lipMouth = (p, k, x, y, u) => {
+  const dark = "#5a1e28";
+  if (k === "M") return p.stroke([[x - 6 * u, y], [x, y + 0.8 * u], [x + 6 * u, y]], 2.6 * u);
+  const [rx, ry] = { A: [8, 8], E: [10, 4.6], O: [5, 6], S: [6, 2.8] }[k] ?? [6, 2.8];
+  p.ell(x, y + 0.4 * ry * u, rx * u, ry * u, dark, 2 * u);
+  if (k === "A") p.ell(x, y + 7.6 * u, 4.6 * u, 2.4 * u, "#d9646e", 0);
+};
 /** face with per-character features (own copy of faceFront): eye size/gap, brow style+colour, nose, lashes, glasses, freckles, blush */
-const faceMod = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache, stout, O, seed) => {
+const faceMod = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache, stout, O, seed, lip) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing, eS = O.eyeS ?? 1, gap = O.eyeGap ?? 1, ink = "#241a26";
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u * gap, ey = cy, f = facing || 1;
   const [bw, bt] = ({ thin: [3.2, 1.8], thick: [7, 3.6], bushy: [8.5, 4.6], norm: [5, 2.5] })[O.brow ?? "norm"] ?? [5, 2.5];
@@ -166,7 +174,7 @@ const faceMod = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache, s
   if (O.freckles) for (const [dx, dy] of [[-17, 10], [-12, 13], [-7, 10], [7, 10], [12, 13], [17, 10]]) p.ell(nx + dx * u, cy + dy * u, 1.5 * u, 1.5 * u, "#b9774f", 0);
   if (O.blush) for (const side of [-1, 1]) p.ell(fx + side * (ex + 7 * u), cy + 14 * u, 8 * u, 5 * u, "rgba(232,100,110,0.32)", 0);
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
-  mouth(p, F.mouth, mx, my, u);
+  if (lip && lip !== "-") lipMouth(p, lip, mx, my, u); else mouth(p, F.mouth, mx, my, u);
   if (expr === "e_shy") for (const s of [-1, 1]) p.ell(fx + s * (ex + 7 * u), cy + 13 * u, 9 * u, 5.5 * u, "rgba(240,70,100,0.6)", 0);
   if (expr === "e_crying") for (const s of [-1, 1]) { p.stroke([[fx + s * ex, ey + 6 * u], [fx + s * (ex + 3 * u), cy + 30 * u]], 4.5 * u, "#8fd0ff"); p.ell(fx + s * (ex + 3 * u), cy + 33 * u, 3.5 * u, 5 * u, "#8fd0ff", 1.5 * u); }
   if (expr === "e_scared") p.ell(cx + 40 * u * f, cy - 22 * u, 4 * u, 7 * u, "#9fd4ff", 2 * u);
@@ -443,7 +451,7 @@ export const romanFront = (p, key, opts = {}) => {
     p.clip(bd, () => { for (let i = -3; i <= 3; i++) p.stroke([[cx + i * 9 * u, hc + 0.45 * H.b], [cx + i * 7 * u, hc + 1.35 * H.b]], 1.2 * u, "#c9c4bb"); });
     p.inkRing(bd, ow * 0.8, thick);
   }
-  if (O.modern) faceMod(p, cx, hc, W, expr, facing, look, lid, helmet, skin, O.beard ? O.beard : O.moustache, !!O.stout, O, seed);
+  if (O.modern) faceMod(p, cx, hc, W, expr, facing, look, lid, helmet, skin, O.beard ? O.beard : O.moustache, !!O.stout, O, seed, opts.lip);
   else faceFront(p, cx, hc, W, expr, facing, look, lid, helmet, skin, O.beard ? O.beard : O.moustache, !!O.stout);
   if (O.brows) for (const s of [-1, 1]) { // bushy white/grey brows right above the eyes, inked
     const bx = cx + 7 * u * facing + s * 13 * u * (O.eyeGap ?? 1), by = hc - 13.5 * u, A = [bx - s * 10 * u, by + 1.5 * u], B = [bx + s * 10 * u, by - 3 * u];
