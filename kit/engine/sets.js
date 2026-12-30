@@ -1,5 +1,8 @@
-// SET ENGINE (Three.js). In story.js: export const SETS = [{ place: 'kitchen', x: 0, seed: 3 }, { place: 'house', x: 30, seed: 4 }];
-// Keep places 30 apart; put actors and camera at that x. Ground is at y = DECK. buildSets(THREE, ctx, SETS) ; SETS = [{ place, x, seed }] ; places: site, kitchen, party, house, bedroom
+// SET ENGINE (Three.js). Every new story designs its OWN places from the parts in k:
+//   export const SETS = [{ x: 0, seed: 41, build: (k) => { k.ground(['#b98a52'], 30); k.house(-2, -8, 3, 3); k.table(0, -1, 1.2); } }];
+// Keep places 30 apart; put actors and camera at that x. Ground is at y = DECK. Positions in build() are relative to x.
+// The named places (site, kitchen, party, house, bedroom) belong to the series that used them, and need { series: '...' }.
+const OWNERS = { site: ['busog-pa-ako'], kitchen: ['busog-pa-ako'], party: ['busog-pa-ako'], bedroom: ['busog-pa-ako'], house: ['busog-pa-ako', 'huwag-munang-buksan'] };
 export function buildSets(THREE, ctx, SETS) {
   const { add, toon, M, P, world, trees, D } = ctx;
   const cache = {}, C = (c) => cache[c] || (cache[c] = toon({ color: c }));
@@ -126,5 +129,12 @@ export function buildSets(THREE, ctx, SETS) {
       cyl(0.07, 0.09, 4.6, '#5c5a57', x + 2.8, 2.3, -4.8); box(3.5, 0.015, 0.015, '#2a2228', x + 1.2, 4.4, -4.8, 0, -0.03);
     }
   }
-  for (const s of SETS) { if (!PLACES[s.place]) throw new Error('unknown place ' + s.place); O = s.x; r = P.rng(s.seed || 1); PLACES[s.place](); }
+  const k = { mesh, box, flat, cyl, ball, pick, vary, bush, tuft, palm, house, stones, ground, can, slippers, pot, table, plate, tin, frame, windowP, chicken, bunting, room, C, THREE };
+  for (const s of SETS) {
+    O = s.x; r = P.rng(s.seed || 1);
+    if (s.build) { s.build(k); continue; }
+    if (!PLACES[s.place]) throw new Error('unknown place ' + s.place);
+    if (!OWNERS[s.place].includes(s.series)) throw new Error('place "' + s.place + '" belongs to another series: design this story its own places with build(k)');
+    PLACES[s.place]();
+  }
 }
