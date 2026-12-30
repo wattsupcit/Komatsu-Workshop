@@ -294,6 +294,8 @@ export const romanFront = (p, key, opts = {}) => {
       case "cheek": return { pts: [s, [X(16), s[1] + 0.05 * HH], [cx + side * (H.a + 2 * u), hc + 0.25 * H.b]], front: false };
       case "down": { const h = rotAbout(opts.downAt ? floorAt(opts.downAt) : BAG_AT, rad(-lean), [cx, hipY]); return { pts: [s, [(s[0] + h[0]) / 2 + 30, (s[1] + h[1]) / 2], h], front: true }; }
       case "talk": return { pts: [s, [X(20), s[1] + 0.42 * HH], [X(36 + 7 * Math.sin((opts.wv || 0) * 0.7)), s[1] + (0.2 + 0.07 * Math.sin(opts.wv || 0)) * HH]], front: true };
+      case "mouth": return { pts: [s, [X(6), s[1] + 0.52 * HH], [cx + side * 14 * u, hc + 0.5 * H.b]], front: true, face: true };
+      case "knob": return { pts: [s, [X(24), s[1] + 0.34 * HH], [545, 735]], front: false };
       case "hold": return { pts: [s, [X(12), s[1] + 0.48 * HH], [tcx + side * 0.55 * T.a, torsoBot - 0.3 * HH]], front: true };
       case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], front: false, thumb: true };
       default: { // hanging arms swing against the legs while walking
@@ -467,6 +469,9 @@ export const romanFront = (p, key, opts = {}) => {
   if (O.beard) { // re-draw the mouth over the beard for open mouths
     if (expr === "shock" || expr === "snore") p.ell(cx + 8 * u * facing, hc + 22 * u, 6 * u, 7 * u, "#5a1e28", 2 * u);
   }
+  // a hand at the mouth goes in front of the head
+  p.rot = lean || sway ? [rad(lean), cx, hipY, sway * 7 * u, 0] : null;
+  for (const a of arms) if (a.face) drawArm(a);
   p.rot = null;
   if (arms.some((a) => a.swirl)) { // cuckoo swirl next to the temple
     const a = arms.find((x) => x.swirl), [hx, hy] = a.pts[2], ph = opts.swirl || 0, pts = [];
@@ -576,4 +581,14 @@ export const lieCard = (p, outfit, opts = {}, { up = 0, blanket = "#3f7fb5", she
   romanFront(p, outfit, opts); g.restore(); p.rot = null;
   p.poly([[350, 770], [440, 735], [590, 765], [700, 755], [755, 800], [760, 900], [345, 900]], blanket, 10);
   p.stroke([[362, 778], [378, 890]], 22, sheet); // folded edge
+};
+
+/** Door, centred on its own card (the card's right side is shaded dark). Put it 0.765 m * scale to the screen right of the
+ *  character, just behind, so the knob meets arm pose 'knob'. open: 0 shut, 1 open. Hinge on the right. */
+export const doorCard = (p, open = 0, color = "#9a5f36") => {
+  const box = (x0, y0, x1, y1, c) => p.poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], c, 10);
+  box(165, 375, 435, 975, "#5a3b2a"); box(185, 395, 415, 975, "#f2d9a0");
+  const x = 185 + 190 * open, d = 45 * open;
+  p.poly([[x, 395 - d * 0.4], [415, 395], [415, 975], [x, 975 + d * 0.4]], color, 10);
+  p.ell(x + 22, 735, 13, 13, "#e8c34a", 6);
 };

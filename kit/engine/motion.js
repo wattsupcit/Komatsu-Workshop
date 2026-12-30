@@ -174,3 +174,19 @@ export const inBed = (f, { toss, wake, seed = 1 } = {}) => {
   const t = toss != null ? ramp(f, toss, toss + 40) : 0, w = Math.sin(t * Math.PI * 4) * Math.sin(t * Math.PI);
   return { up: 0.012 * (breath + 1) + 0.09 * Math.abs(w), opts: { seed, expr: 'e_happy', blink: 1, headTilt: 9 * w, bob: 0.008 * breath } };
 };
+
+// ---------- daily life (spread over alive(); item = same object as for pickUp) ----------
+const toMouth = (f, f0, item, up, stay, down) => { const t = f - f0, k = M.smooth(ramp(t, 0, up)) * (1 - M.smooth(ramp(t, up + stay, up + stay + down)));
+  return { k, o: { R: 'mouth', from: ['hang', 'hold'], k, item } }; };
+/** Eat: a bite about every 1.4 s from f0, chewing in between. */
+export const eat = (f, f0, item) => { if (f < f0) return { R: 'hold', item };
+  const t = (f - f0) % 42, { k, o } = toMouth(t, 0, item, 10, 6, 9); return { ...o, headTilt: 3 * k, ...(t > 22 ? { bob: 0.008 * Math.sin(t * 1.3), expr: 'e_happy' } : {}) }; };
+/** Drink: one long sip, head tipped back. */
+export const drink = (f, f0, item) => { if (f < f0) return { R: 'hold', item };
+  const { k, o } = toMouth(f, f0, item, 14, 30, 14); return { ...o, headTilt: -8 * k, tilt: -2 * k }; };
+/** Look at a phone held at the chest, head down, small taps. */
+export const usePhone = (f, f0, item) => { const k = M.smooth(ramp(f, f0, f0 + 14));
+  return { R: 'hold', from: ['hang', 'hang'], k, item, headTilt: 7 * k + 1.2 * k * Math.sin(f * 0.5) * (Math.sin(f * 0.07) > 0 ? 1 : 0) }; };
+/** Open a door on the right: reach at f0, then use .open for T.doorCard. */
+export const openDoor = (f, f0) => ({ open: M.smooth(ramp(f, f0 + 16, f0 + 44)), opts: f < f0 ? {} :
+  { R: 'knob', from: ['hang', 'hang'], k: M.smooth(ramp(f, f0, f0 + 14)) * (1 - M.smooth(ramp(f, f0 + 30, f0 + 46))) } });
