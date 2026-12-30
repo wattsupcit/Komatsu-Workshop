@@ -1,0 +1,56 @@
+diff --git a/kit/engine/motion.js b/kit/engine/motion.js
+index efb7ab8..b863317 100644
+--- a/kit/engine/motion.js
++++ b/kit/engine/motion.js
+@@ -190,3 +190,27 @@ export const usePhone = (f, f0, item) => { const k = M.smooth(ramp(f, f0, f0 + 1
+ /** Open a door on the right: reach at f0, then use .open for T.doorCard. */
+ export const openDoor = (f, f0) => ({ open: M.smooth(ramp(f, f0 + 16, f0 + 44)), opts: f < f0 ? {} :
+   { R: 'knob', from: ['hang', 'hang'], k: M.smooth(ramp(f, f0, f0 + 14)) * (1 - M.smooth(ramp(f, f0 + 30, f0 + 46))) } });
++
++// ---------- big moments ----------
++/** Run from x0 to x1: put x on the card and spread opts over alive(). dir = screenDir(...). */
++export const run = (f, f0, f1, x0, x1, dir = 1, s = 1) => {
++  const u = ramp(f, f0, f1), x = lerp(x0, x1, u), d = Math.abs(x - x0), gait = d / (4 * 60 * 0.00225 * s * 1.6);
++  if (u <= 0 || u >= 1) return { x, opts: {} };
++  return { x, opts: { gait, amt: 1.6, dir, facing: dir, tilt: 10 * dir, sway: 0, L: 'run', R: 'run', from: null, wv: gait * Math.PI * 2, bob: 0.07 * Math.abs(Math.sin(gait * Math.PI * 2)) } };
++};
++/** Trip and fall flat toward dir at f0; gets back up from f0 + up. Use with T.fallCard(.., { angle }). */
++export const trip = (f, f0, dir = 1, up = 60) => {
++  const t = f - f0; if (t < 0) return { angle: 0, opts: {} };
++  const stumble = t < 14 ? Math.sin(t / 14 * Math.PI * 3) * 8 : 0, down = M.easeIn(ramp(t, 10, 26)), rise = M.smooth(ramp(t, up, up + 26));
++  const thud = t >= 26 && t < 38 ? Math.abs(Math.sin((t - 26) / 12 * Math.PI * 2)) * (1 - (t - 26) / 12) * 7 : 0;
++  return { angle: dir * (stumble + (88 - thud) * down * (1 - rise)),
++    opts: rise > 0.6 ? { expr: 'e_sad', L: 'hang', R: 'belly' } : { expr: t < 30 ? 'e_surprised' : 'e_crying', L: 'up', R: 'up', from: ['hang', 'hang'], k: M.smooth(ramp(t, 4, 14)) } };
++};
++/** Faint at f0: dizzy sway, eyes close, knees give, then over toward dir. Stays down. */
++export const faint = (f, f0, dir = 1) => {
++  const t = f - f0; if (t < 0) return { angle: 0, opts: {} };
++  const dizzy = t < 34 ? Math.sin(t * 0.24) * 7 * M.smooth(ramp(t, 0, 12)) : 0, down = M.easeIn(ramp(t, 30, 50));
++  return { angle: dizzy * (1 - down) + dir * 88 * down,
++    opts: { expr: t < 30 ? 'e_sad' : 'e_happy', blink: t < 22 ? (t % 12 < 6 ? 0.5 : 0) : 1, headTilt: dizzy, L: 'hang', R: t < 30 ? 'cheek' : 'hang', from: null,
++      sit: 0.3 * Math.sin(Math.PI * ramp(t, 24, 50)), crouch: true } };
++};
+diff --git a/kit/engine/roman.js b/kit/engine/roman.js
+index 14eb0f3..d5bc693 100644
+--- a/kit/engine/roman.js
++++ b/kit/engine/roman.js
+@@ -296,6 +296,7 @@ export const romanFront = (p, key, opts = {}) => {
+       case "talk": return { pts: [s, [X(20), s[1] + 0.42 * HH], [X(36 + 7 * Math.sin((opts.wv || 0) * 0.7)), s[1] + (0.2 + 0.07 * Math.sin(opts.wv || 0)) * HH]], front: true };
+       case "mouth": return { pts: [s, [X(6), s[1] + 0.52 * HH], [cx + side * 14 * u, hc + 0.5 * H.b]], front: true, face: true };
+       case "knob": return { pts: [s, [X(24), s[1] + 0.34 * HH], [545, 735]], front: false };
++      case "run": { const w = Math.sin((opts.wv || 0) + (side > 0 ? 0 : Math.PI)); return { pts: [s, [X(16), s[1] + (0.34 - 0.08 * w) * HH], [X(26 + 12 * w), s[1] + (0.18 - 0.24 * w) * HH]], front: true }; }
+       case "hold": return { pts: [s, [X(12), s[1] + 0.48 * HH], [tcx + side * 0.55 * T.a, torsoBot - 0.3 * HH]], front: true };
+       case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], front: false, thumb: true };
+       default: { // hanging arms swing against the legs while walking
+@@ -592,3 +593,11 @@ export const doorCard = (p, open = 0, color = "#9a5f36") => {
+   p.poly([[x, 395 - d * 0.4], [415, 395], [415, 975], [x, 975 + d * 0.4]], color, 10);
+   p.ell(x + 22, 735, 13, 13, "#e8c34a", 6);
+ };
++
++/** A character tipped over about the feet (trip, fall, faint). angle in degrees, + = head goes to screen right.
++ *  The feet slide the other way as it tips, so the whole body stays on the card. */
++export const fallCard = (p, outfit, opts = {}, { angle = 0 } = {}) => {
++  const g = p.g, a = angle * Math.PI / 180, k = Math.abs(Math.sin(a));
++  g.save(); g.translate(300 - Math.sin(a) * 400, 975 - 130 * k); g.rotate(a); g.translate(-300, -975);
++  romanFront(p, outfit, opts); g.restore(); p.rot = null;
++};
