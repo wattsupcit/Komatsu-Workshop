@@ -1,7 +1,7 @@
-// Si Buboy at si Kidlat, Part 1. One continuous take. Chapter 1 = frames 0..1041 (0-34.7 s).
+// Si Buboy at si Kidlat, Part 1. One continuous take. Ch1 = 0..1041, ch2 = 1042..1970 (34.7-65.7 s).
 import { oneTake, alive, travel, bounce, clamp, ramp, lerp, lerp3, M, q } from './motion.js';
 import { lipFor } from './lips.js';
-export const FPS = 30, TOTAL = 1042, DECK = 6;
+export const FPS = 30, TOTAL = 1971, DECK = 6;
 export const SHOTS = [{ id: 'take', a: 0, b: TOTAL - 1 }];
 export const shotAt = () => SHOTS[0];
 export const ALIVE = { rim: 0.4, wind: 1, clouds: 1, motes: 45, leaves: 14 };
@@ -24,6 +24,8 @@ export const camAt = (() => { const t = oneTake([
   cam(249, 20.0, 1.35, 7.0, 0.95, 37, 52), cam(443, 19.98, 1.05, 6.0, 0.8, 34, 22), cam(481, 20.03, 1.25, 6.2, 1.0, 34, 18),
   cam(540, 20.1, 1.5, 8.0, 1.05, 38), cam(690, 19.75, 0.9, 4.8, 0.62, 34), cam(770, 19.85, 1.3, 6.4, 0.85, 36),
   cam(890, 0.3, 1.5, 8.8, 0.95, 37, 50), cam(960, 0.3, 1.25, 7.9, 0.95, 35),
+  cam(1042, 0.3, 1.15, 7.5, 0.9, 35), cam(1177, -2.6, 1.25, 6.0, 0.9, 34, 40), cam(1383, -2.6, 1.2, 5.6, 0.9, 34),
+  cam(1480, -3.55, 1.2, 5.3, 0.95, 33, 40), cam(1590, -12.2, 1.15, 5.8, 0.85, 34, 62), cam(1689, -11.7, 1.1, 5.9, 0.85, 34), cam(1841, -11.6, 1.05, 5.5, 0.85, 34),
 ]); return (f) => { const c = t(f); return { ...c, shadowAt: [c.look[0], DECK, 0] }; }; })();
 export const dofAt = (f) => { const C = camAt(f); return { focus: Math.hypot(...C.pos.map((v, i) => v - C.look[i])), cinf: 6 }; };
 export const worldAt = () => ({ collapse: 0, banner: 'gone', bannerFall: -1, old: false, braceFall: 0, helmet: null });
@@ -35,6 +37,9 @@ export const stage = (f, S) => {
 // ---------- cast ----------
 const kid = { sex: 'm', modern: true, build: 0.95, brow: 'thick', wear: 'sando', arm: 'bare', tunic: '#e9e2cf', shorts: '#3d6a8a', skin: '#c99067', pants: '#c99067', shoes: '#5a3a24', hair: '#1a1412', top: 'spiky', eyeS: 1.3 };
 const nanay = { sex: 'f', modern: true, build: 0.84, lashes: true, brow: 'thin', blush: true, wear: 'blouse', arm: 'short', tunic: '#c25a70', trim: '#f6e8d8', skirt: '#4a4468', skin: '#d49c72', pants: '#d49c72', shoes: '#4a2a2a', hair: '#2a1a14', style: 'flow' };
+
+const lolo = { sex: 'm', modern: true, build: 1.0, brow: 'bushy', browCol: '#e8e4dc', wear: 'polo', arm: 'short', tunic: '#8a8f6a', trim: '#d8d2bc', skin: '#b9825c', pants: '#5a5048', shoes: '#3a2a1c', hair: '#dcd8d0', top: 'crew', lid: 0.35 };
+const lola = { sex: 'f', modern: true, build: 0.9, lashes: true, brow: 'thin', wear: 'duster', arm: 'short', tunic: '#5f7f9a', trim: '#f0e6d0', skin: '#c4906a', pants: '#c4906a', shoes: '#4a2a2a', hair: '#e4e0d8', style: 'bun', lid: 0.3 };
 
 // ---------- Kidlat, an old brown horse. Card coords: ground y=975, faces left. ----------
 export const horse = (p, { breathe = 0, neck = 0, tail = 0, blink = 0 } = {}) => {
@@ -69,6 +74,28 @@ export const actorsAt = (f, T) => {
     // ten-year-old Buboy in the field (hook, then "Ngayon")
     who('boy', kid, 'Buboy', 5, -0.55, 0.15, 0.72, f < 122 ? { expr: 'e_thinking', look: 0.5 } : f < 900 ? { expr: 'e_happy', R: 'reach' } : { expr: 'e_happy', R: 'reach', look: 0.8 }),
   ];
+  if (f >= 1145) { // walks over to Lolo
+    const w = travel(f, 1145, 1205, -0.55, -2.2, 0.72), m = w.amt > 0;
+    list[1] = who('boyL', kid, 'Buboy', 5, w.x, 0.15, 0.72, m ? { expr: 'e_happy', facing: -1, look: -1, gait: q(w.gait % 1), dir: -1, amt: q(w.amt, 1), bob: q(bounce(w.gait, w.amt), 3), sway: 0 }
+      : { expr: f < 1383 ? 'e_happy' : f < 1450 ? 'laugh' : 'e_thinking', look: -0.9 });
+  } else if (f >= 1042) list[1] = who('boyJ', kid, 'Buboy', 5, -0.55, 0.15, 0.72, { expr: 'e_happy', look: 0.9, R: 'point' });
+  // Lolo: joins, then feels his way home
+  if (f >= 1140 && f < 1600) {
+    const a = travel(f, 1140, 1200, -4.3, -3.05, 0.93), b = travel(f, 1440, 1590, -3.05, -4.15, 0.93), w = f < 1300 ? a : b, m = w.amt > 0, d = f < 1300 ? 1 : -1;
+    const o = m ? { expr: f < 1300 ? 'e_happy' : 'e_thinking', facing: d, look: d, gait: q(w.gait % 1), dir: d, amt: q(w.amt, 1), bob: q(bounce(w.gait, w.amt), 3), sway: 0, ...(f > 1300 ? { L: 'reach', tilt: -4, blink: 0.5 } : {}) }
+      : f < 1383 ? { expr: f < 1215 ? 'laugh' : 'e_happy', R: f < 1290 ? 'belly' : 'point', look: 0.8, headTilt: f < 1215 ? -7 : -2 } : { expr: 'e_thinking', look: -0.6, blink: 0.5 };
+    list.push(who('lolo', lolo, 'Lolo', 31, w.x, 0, 0.93, o));
+  }
+  // Lola on her stool, trying to stand; Buboy comes to her
+  if (f >= 1500) {
+    const up = Math.sin(Math.PI * ramp(f, 1600, 1680)) * 0.55;
+    list.push(who('lola', lola, 'Lola', 41, -12.2, 0, 0.9, { sit: q(1 - up), stool: true, sway: 0, expr: f < 1841 ? 'e_sad' : f < 1920 ? 'e_thinking' : 'e_happy', look: f < 1689 ? 0 : 0.9, headTilt: 6, tilt: q(9 * up / 0.55, 0) }));
+  }
+  if (f >= 1600) {
+    const w = travel(f, 1625, 1685, -9.9, -11.2, 0.72), m = w.amt > 0;
+    list.push(who('boyH', kid, 'Buboy', 5, w.x, 0.15, 0.72, m ? { expr: 'e_happy', facing: -1, look: -1, gait: q(w.gait % 1), dir: -1, amt: q(w.amt, 1), bob: q(bounce(w.gait, w.amt), 3), sway: 0 }
+      : { expr: 'e_happy', look: -0.9, ...(f >= 1915 ? { L: 'point', look: 0.6 } : {}) }));
+  }
   // three-year-old Buboy at the gate
   const sit = M.smooth(ramp(f, 650, 685));
   list.push(who('tot', kid, 'Buboy', 9, 19.55, 0.1, 0.55, f < 443 ? { expr: 'e_sad', look: 0.8 } : f < 481 ? { expr: 'e_shy', look: 0.9, headTilt: -5 } : f < 540 ? { expr: 'e_happy', look: 0.9 }

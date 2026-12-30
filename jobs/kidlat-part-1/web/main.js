@@ -266,6 +266,10 @@ for (let i = 0; i < 9; i++) { const h = add(new THREE.SphereGeometry(30 + rr() *
 // fiesta bunting over the gate
 const flags = new THREE.Group(); farm.add(flags);
 ['#e0483f', '#f2c230', '#2f9a8c', '#3f7fc0', '#e8657f'].forEach((c, k) => { for (let i = k; i < 25; i += 5) { const u = i / 24, m = add(new THREE.ConeGeometry(0.1, 0.24, 3), C_(c), 17.6 + u * 4.8, DECK + 2.35 - Math.sin(u * Math.PI) * 0.3, -1.45, flags); m.rotation.x = Math.PI; } });
+// Lolo and Lola's house front (x=-12)
+flat(6, 6, '#b08a5c', -12, 0, 0.008);
+nipa(-13.1, -3.4, 0.95);
+palm(-15.6, -5, 5.5); palm(-9.4, -6.5, 6);
 const SET = { flags, windows };
 
 // ---------- alive effects ----------
