@@ -1,71 +1,51 @@
 Box 1: Narrator (female or male, use the same voice as Part 1)
-[softly] Akala ni Jomar, tapos na ang mga sorpresa ni Mama. Hanggang may kumatok sa pinto nang gabing 'yon.
+[softly] Akala ni Jomar, tapos na ang mga sorpresa ni Mama. Hanggang may kumatok sa pinto.
 [pause]
-Niyakap niya si Mika nang matagal. Pagkatapos, may inilabas siyang sobre mula sa bag. Selyado. May sulat-kamay ni Mama.
+Pagkatapos, may inilabas si Liza na sobre. May sulat-kamay ni Mama.
 [pause]
-Kinuha ni Papa ang sobre at mabilis na itinago sa likod niya. Pero nakita na ni Jomar.
+Itinago ni Papa ang sobre sa likod niya. Pero nakita na ni Jomar.
 [pause]
-Dahan-dahang umupo si Papa, parang biglang tumanda.
+Naalala ni Jomar ang sinabi niya. Huwag ka na lang umuwi.
 [pause]
-Si Liza ang nagpatuloy. Siya lang ang nakakita.
+Kinuha niya ang sobre. Para kay Papa. Basahin kapag sinisisi ka na ng mga bata.
 [pause]
-Namamaga na ang mga paa niya, pero suot pa rin niya ang sapatos. Nanginginig na ang kamay niya, pero nagbabalot pa rin siya ng regalo.
+May huling linya pa ang sulat.
 [pause]
-Naalala ni Jomar ang sinabi niya. Huwag ka na lang umuwi. Sanay na kami.
-[pause]
-Kinuha ni Jomar ang sobre. Sa harap, may nakasulat: Para kay Papa. Basahin kapag sinisisi ka na ng mga bata.
-[pause]
-Si Jomar ang bumasa. At sa isip niya, boses ni Mama ang narinig niya.
-[pause]
-Kaya pala naglalakad na lang si Papa. Pero may huling linya pa.
-[pause]
-[whispering] At biglang tumunog ang telepono ni Liza. Tumingin siya sa pangalan... at namutla.
+[whispering] Biglang tumunog ang telepono ni Liza. Tumingin siya sa pangalan... at namutla.
 
 Box 2: Jomar (male)
-[angry] Ano'ng tinatago n'yo, Pa? Sabi ni Mama, tanungin daw kita. Kaya nagtatanong ako.
+[angry] Ano'ng tinatago n'yo, Pa? Sabi ni Mama, tanungin daw kita.
 [pause]
-Ilang bukas pa? Wala nang bukas si Mama!
-[pause]
-Dalawang taon? Alam mo... at hinayaan mo siyang magtrabaho?
+Alam mo... at hinayaan mo siyang magtrabaho?
 [pause]
 [weak] Hindi ko alam... Ma, hindi ko alam.
 [pause]
-[softly] Basahin mo, Pa.
-[pause]
-Ibinenta? Pa... nasaan ang motor mo? Nasaan ang lupa ni Lolo?
+Pa... nasaan ang motor mo? Nasaan ang lupa ni Lolo?
 
 Box 3: Mika (female child)
-[excited] Tita, kilala mo si Mama? Kasama mo ba siya?
-[pause]
-Kuya, bakit ka umiiyak? May nagawa ka bang mali?
+[excited] Tita, kilala mo si Mama?
 
 Box 4: Papa (male)
-[weak] Liza, huwag ngayon. Pakiusap. Umuwi ka na muna.
-[pause]
-Pagod ka na, anak. Bukas na natin pag-usapan.
+[weak] Liza, huwag ngayon. Pakiusap.
 [pause]
 [sighs] May sakit ang Mama n'yo... Sa bato. Dalawang taon na.
 [pause]
-Pinauwi ko siya. Gabi-gabi ko siyang pinauuwi. Ayaw niya.
+Pinauwi ko siya. Ayaw niya.
 [pause]
-[weak] Wala na, anak. Huli na nang pumayag siyang magpagamot.
+[weak] Wala na, anak. Huli na nang pumayag siya.
 
 Box 5: Mama (female)
-[tired] Liza, isang sahod pa. Para sa debut ni Mika. Pagkatapos no'n, uuwi na ako. Pangako.
+[tired] Isang sahod pa, Liza. Para sa debut ni Mika. Tapos uuwi na ako.
 [pause]
-[softly] Dante, kung binabasa nila 'to, galit sila sa 'yo. Patawad. Ako ang nagpasumpa sa 'yo na tumahimik. Mga anak, huwag ang Papa n'yo ang sisihin n'yo. Ibinenta niya ang lahat para lang mapauwi ako.
+[softly] Mga anak, huwag ang Papa n'yo ang sisihin n'yo. Ako ang nagpasumpa sa kanya na tumahimik. Ibinenta niya ang lahat para lang mapauwi ako.
 [pause]
-May isa pang kahon, mga anak. Hindi ko na naipadala. Nasa taong hindi n'yo pa nakikilala.
+May isa pang kahon, mga anak. Nasa taong hindi n'yo pa nakikilala.
 
 Box 6: Tita Liza (female, new voice)
-Magandang gabi po... Ako si Liza. Magkasama kami ni Rowena sa trabaho.
+Ako si Liza. Magkasama kami ni Rowena sa trabaho.
 [pause]
-[softly] Hindi na, anak... Pero may ipinadala siya sa 'yo. Isang yakap. Ito.
+[softly] Oo, anak. May ipinadala siyang yakap para sa 'yo.
 [pause]
-Nangako ako, Dante. Ibibigay ko 'to pagkatapos ng libing.
+[softly] Dalawa ang trabaho niya. Sabi ko, magpagamot ka. Sabi niya, mas mahal ang matrikula ni Jomar.
 [pause]
-[softly] Magkasunod ang duty niya. Sa umaga, inaalagaan niya ang isang lola. Sa gabi, naglilinis pa siya ng opisina.
-[pause]
-Sabi ko, magpagamot ka. Sabi niya, mahal ang gamot... mas mahal ang matrikula ni Jomar.
-[pause]
-Noong gabing tinawagan niya kayo, galing siya sa ospital. Kaya siya maputla.
+Noong gabing tinawagan niya kayo, galing siya sa ospital.
