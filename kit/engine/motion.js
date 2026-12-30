@@ -190,3 +190,31 @@ export const usePhone = (f, f0, item) => { const k = M.smooth(ramp(f, f0, f0 + 1
 /** Open a door on the right: reach at f0, then use .open for T.doorCard. */
 export const openDoor = (f, f0) => ({ open: M.smooth(ramp(f, f0 + 16, f0 + 44)), opts: f < f0 ? {} :
   { R: 'knob', from: ['hang', 'hang'], k: M.smooth(ramp(f, f0, f0 + 14)) * (1 - M.smooth(ramp(f, f0 + 30, f0 + 46))) } });
+
+/** CAMERA PLANNER (owner rule): one take, a move LANDS as each new line starts, then holds still; mostly push-ins.
+ *  shots = [{ t: second the line starts, on: [x of everyone who must be in frame], y: look height above DECK, wide: true for a new place / new person / reveal }]
+ *  Returns camAt(f); camAt.report lists each move and flags weak ones. */
+export const planCam = (shots, { DECK = 6, fps = 30, fov = 36, move = 32, near = 5.2, far = 7.6 } = {}) => {
+  const half = Math.tan((fov * Math.PI) / 360) * 0.5625, keys = [], report = [];
+  let prev = null;
+  for (const s of shots) {
+    const lo = Math.min(...s.on), hi = Math.max(...s.on);
+    let x = (lo + hi) / 2, y = s.y ?? 0.95;
+    const fit = Math.max(near, ((hi - lo) / 2 + 0.3) / (half * 0.85));
+    let d, kind;
+    if (!prev || s.wide) { d = Math.max(far, fit); kind = prev ? 'pull' : 'open'; }
+    else {
+      d = Math.max(fit, Math.min(prev.d * 0.83, 6.3));
+      const side = Math.abs(x - prev.x) / (half * prev.d);
+      if (Math.abs(d - prev.d) / prev.d < 0.12 && side < 0.35) { // too small to notice
+        if (prev.d * 0.82 >= fit) d = prev.d * 0.82; else d = Math.max(fit, prev.d * 1.22);
+      }
+      kind = d < prev.d * 0.95 ? 'push' : d > prev.d * 1.05 ? 'pull' : 'glide';
+    }
+    const weak = !!prev && Math.abs(d - prev.d) / prev.d < 0.12 && Math.abs(x - prev.x) / (half * prev.d) < 0.3;
+    keys.push({ f: Math.round(s.t * fps), pos: [x, DECK + y + 0.4, d], look: [x, DECK + y, 0], fov, move });
+    report.push({ t: s.t, kind, d: +d.toFixed(2), x: +x.toFixed(2), weak });
+    prev = { x, d };
+  }
+  const camAt = oneTake(keys, move); camAt.report = report; return camAt;
+};
