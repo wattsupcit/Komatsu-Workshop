@@ -3,7 +3,7 @@ import * as T from './toon.js';
 import * as P from './paint.js';
 import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt } from './story.js';
 import * as STORY from './story.js';
-import { build as buildSet } from './set.js';
+import { buildSets } from './sets.js';
 // optional "alive" effects: a story turns them on with  export const ALIVE = { rim, wind, clouds, motes, leaves }  (no ALIVE = old look)
 const ALIVE = STORY.ALIVE || {};
 const trees = [];
@@ -263,8 +263,8 @@ function alive(f, C) {
 
 // ---------- job set ----------
 for (const c of world.children) c.visible = false; water.visible = false; trees.length = 0;
-const setG = new THREE.Group(); scene.add(setG);
-buildSet(THREE, { add, toon, M, P, world: setG, trees, D: DECK, full: location.hash !== '#before' });
+if (STORY.SETS) buildSets(THREE, { add, toon, M, P, world: setG(), trees, D: DECK }, STORY.SETS);
+function setG() { const g = new THREE.Group(); scene.add(g); return g; }
 
 // ---------- helmet prop (3D) ----------
 const helmet = new THREE.Group(); scene.add(helmet); helmet.visible = false;
