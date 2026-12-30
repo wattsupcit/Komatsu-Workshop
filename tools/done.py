@@ -40,7 +40,9 @@ def scan():
     titles = {f'render {slug}', f'stills {slug}', f'pixel {slug}'}
     runs = {r['id']: r['status'] for r in pages('/actions/runs', 'workflow_runs') if r['display_title'] in titles}
     for a in pages('/actions/artifacts', 'artifacts'):
-        if a['name'] == f'video-{slug}': runs.setdefault(a['workflow_run']['id'], 'completed')
+        if a['name'] != f'video-{slug}': continue
+        if a.get('workflow_run'): runs.setdefault(a['workflow_run']['id'], 'completed')
+        elif YES and not a.get('expired'): api(f'/actions/artifacts/{a["id"]}', 'DELETE')
     return folders, rels, tags, runs
 
 folders, rels, tags, runs = scan()
