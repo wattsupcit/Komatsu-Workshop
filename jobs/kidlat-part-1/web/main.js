@@ -270,7 +270,19 @@ const flags = new THREE.Group(); farm.add(flags);
 flat(6, 6, '#b08a5c', -12, 0, 0.008);
 nipa(-13.1, -3.4, 0.95);
 palm(-15.6, -5, 5.5); palm(-9.4, -6.5, 6);
-const SET = { flags, windows };
+// stable (x=-24): post, thatch roof, hay, sack and rope
+flat(7, 6, '#8a6a44', -24, 0, 0.009);
+for (const x of [-25.6, -22.2]) add(new THREE.CylinderGeometry(0.08, 0.1, 2.6, 8), C_('#6b4426'), x, DECK + 1.3, -1.3, farm);
+add(box(4.2, 0.18, 1.6), C_('#9c7b3c'), -23.9, DECK + 2.68, -1.3, farm);
+for (let i = 0; i < 14; i++) add(box(3.9, 0.05, 0.05), C_('#8a5a30'), -23.9, DECK + 0.1 + i * 0.075, -1.75 - (i % 2) * 0.02, farm);
+add(new THREE.CylinderGeometry(0.07, 0.08, 1.15, 8), C_('#8a5a30'), -24.75, DECK + 0.57, -0.15, farm);
+for (let i = 0; i < 16; i++) { const h = add(new THREE.ConeGeometry(0.08, 0.2, 5), C_('#c9a446'), -25.3 + rr() * 2.8, DECK + 0.08, -0.9 + rr() * 0.5, farm); h.rotation.z = (rr() - 0.5) * 2; }
+add(box(1.5, 0.05, 0.55), C_('#b59a6a'), -23.75, DECK + 0.04, 0.35, farm);
+const ropeM = C_('#d8b77a');
+const rope = (pts) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(q[0], DECK + q[1], q[2]))), 24, 0.025, 6), ropeM, 0, 0, 0, farm);
+const ropeWhole = rope([[-24.75, 1.05, -0.1], [-24.6, 0.55, 0.1], [-24.2, 0.3, 0.3], [-23.85, 0.45, 0.45]]);
+const ropeStub = rope([[-24.75, 1.05, -0.1], [-24.68, 0.65, 0], [-24.66, 0.3, 0.05]]);
+const SET = { flags, windows, ropeWhole, ropeStub };
 
 // ---------- alive effects ----------
 const hash = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
