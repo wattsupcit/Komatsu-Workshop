@@ -1,6 +1,6 @@
 {
- "duration": 116.81,
- "frames30": 3504,
+ "duration": 118.01,
+ "frames30": 3540,
  "phrases": [
   {
    "who": "Narrator",
@@ -12,157 +12,127 @@
    "who": "Mika",
    "text": "Kuya! Kuya, may box! Umuwi na si Mama!",
    "s": 4.79,
-   "e": 6.37
+   "e": 8.93
   },
   {
    "who": "Narrator",
    "text": "Pitong taon pa lang si Mika. Akala niya, ganoon umuwi ang mga nasa abroad... paunti-unti.",
-   "s": 6.62,
-   "e": 12.59
+   "s": 9.18,
+   "e": 15.15
   },
   {
    "who": "Jomar",
    "text": "Hindi 'yan si Mama. Box lang 'yan.",
-   "s": 12.84,
-   "e": 15.47
+   "s": 15.4,
+   "e": 18.22
   },
   {
    "who": "Papa",
    "text": "Anak, tulungan mo naman akong buhatin.",
-   "s": 15.72,
-   "e": 17.35
+   "s": 18.47,
+   "e": 21.35
   },
   {
    "who": "Jomar",
    "text": "Kayo na lang, Pa. Noong Pasko nga, hindi siya umuwi.",
-   "s": 17.6,
-   "e": 21.2
+   "s": 21.6,
+   "e": 24.92
   },
   {
    "who": "Narrator",
    "text": "Anim na taong caregiver sa ibang bansa si Mama Rowena. Tatlong Pasko ang pinalampas niya. At ang huli... hindi mapatawad ni Jomar.",
-   "s": 21.45,
-   "e": 30.05
+   "s": 25.17,
+   "e": 33.77
   },
   {
    "who": "Narrator",
    "text": "Isang gabi ng Disyembre, tumawag siya. Maputla, pero nakangiti.",
-   "s": 30.3,
-   "e": 34.8
+   "s": 34.02,
+   "e": 38.52
   },
   {
    "who": "Mama",
    "text": "Anak... hindi muna makakauwi si Mama ngayong Pasko, ha? Sayang kasi ang overtime.",
-   "s": 35.05,
-   "e": 39.91
+   "s": 38.77,
+   "e": 44.99
   },
   {
    "who": "Jomar",
    "text": "Overtime na naman? Ma, nangako ka.",
-   "s": 40.16,
-   "e": 42.57
+   "s": 45.24,
+   "e": 48.49
   },
   {
    "who": "Mama",
    "text": "Alam ko, anak. Babawi ako. Pangako.",
-   "s": 42.82,
-   "e": 44.84
+   "s": 48.74,
+   "e": 52.78
   },
   {
    "who": "Jomar",
    "text": "'Wag na. 'Wag ka na lang umuwi. Sanay na kami.",
-   "s": 45.09,
-   "e": 48.56
+   "s": 53.03,
+   "e": 56.29
   },
   {
    "who": "Narrator",
    "text": "Hindi nakasagot si Mama. Tumango lang siya, habang pinipilit ngumiti. Pinatay ni Jomar ang tawag. Iyon na pala ang huling beses na makikita niya itong buhay.",
-   "s": 48.81,
-   "e": 59.32
+   "s": 56.54,
+   "e": 67.05
   },
   {
    "who": "Narrator",
    "text": "Si Papa na ang nagbukas ng kahon. Walang tsokolate. Walang sabon. Puro regalo... at bawat isa, may pangalan.",
-   "s": 59.57,
-   "e": 63.76
-  },
-  {
-   "who": "Papa",
-   "text": "Matagal niyang inipon ang mga 'yan. Bawat sahod... may isang regalo.",
-   "s": 64.01,
-   "e": 68.15
-  },
-  {
-   "who": "Mika",
-   "text": "Kuya, basahin mo! Ano'ng nakasulat sa akin?",
-   "s": 68.4,
-   "e": 71.22
+   "s": 67.3,
+   "e": 75.32
   },
   {
    "who": "Jomar",
    "text": "Para sa ika-walong birthday ni Mika.",
-   "s": 71.47,
-   "e": 74.16
-  },
-  {
-   "who": "Mika",
-   "text": "Eh ito? Ito, Kuya?",
-   "s": 74.41,
-   "e": 76.28
+   "s": 75.57,
+   "e": 77.66
   },
   {
    "who": "Jomar",
    "text": "Para sa debut mo... Para sa graduation ni Jomar... Para sa kasal mo, anak.",
-   "s": 76.53,
-   "e": 81.22
-  },
-  {
-   "who": "Mika",
-   "text": "Kuya, bakit ang dami? Hindi ba siya makakapunta?",
-   "s": 81.47,
-   "e": 84.44
+   "s": 77.91,
+   "e": 83.49
   },
   {
    "who": "Narrator",
    "text": "Walang nakasagot. Sa pinakailalim, may isang maliit na kahon. Sulat-kamay ni Mama, medyo nanginginig.",
-   "s": 84.69,
-   "e": 90.38
+   "s": 83.74,
+   "e": 91.87
   },
   {
    "who": "Jomar",
    "text": "Buksan kung galit ka pa rin sa akin.",
-   "s": 90.63,
-   "e": 91.96
+   "s": 92.12,
+   "e": 94.09
   },
   {
    "who": "Narrator",
    "text": "Isang lumang voice recorder ang laman. Nanginginig din ang kamay ni Jomar nang pindutin niya ito.",
-   "s": 92.21,
-   "e": 98.14
+   "s": 94.34,
+   "e": 99.37
   },
   {
    "who": "Mama",
    "text": "Anak... kung pinapakinggan mo ito, ibig sabihin, hindi na ako nakabawi. Hindi ako galit sa sinabi mo. Pero bago mo malaman kung bakit hindi ako umuwi... tanungin mo muna ang Papa mo.",
-   "s": 98.39,
-   "e": 109.0
+   "s": 99.62,
+   "e": 113.57
   },
   {
    "who": "Jomar",
    "text": "Pa?... Ano'ng alam mo?",
-   "s": 109.25,
-   "e": 111.13
+   "s": 113.82,
+   "e": 115.87
   },
   {
    "who": "Narrator",
    "text": "Hindi makatingin si Papa.",
-   "s": 111.38,
-   "e": 113.43
-  },
-  {
-   "who": "Papa",
-   "text": "Anak... hindi overtime ang dahilan.",
-   "s": 113.68,
-   "e": 116.56
+   "s": 116.12,
+   "e": 117.76
   }
  ]
 }

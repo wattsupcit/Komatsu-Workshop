@@ -65,28 +65,12 @@
    "Si Papa na ang nagbukas ng kahon. Walang tsokolate. Walang sabon. Puro regalo... at bawat isa, may pangalan."
   ],
   [
-   "Papa",
-   "[softly] Matagal niyang inipon ang mga 'yan. Bawat sahod... may isang regalo."
-  ],
-  [
-   "Mika",
-   "[excited] Kuya, basahin mo! Ano'ng nakasulat sa akin?"
-  ],
-  [
    "Jomar",
    "Para sa ika-walong birthday ni Mika."
   ],
   [
-   "Mika",
-   "[playful] Eh ito? Ito, Kuya?"
-  ],
-  [
    "Jomar",
    "[slowly] Para sa debut mo... Para sa graduation ni Jomar... Para sa kasal mo, anak."
-  ],
-  [
-   "Mika",
-   "Kuya, bakit ang dami? Hindi ba siya makakapunta?"
   ],
   [
    "Narrator",
@@ -111,13 +95,99 @@
   [
    "Narrator",
    "[slowly] Hindi makatingin si Papa."
-  ],
-  [
-   "Papa",
-   "[weak] Anak... hindi overtime ang dahilan."
   ]
  ],
  "narrator": [
   "Narrator"
+ ],
+ "cuts": [
+  [
+   0.07,
+   4.44
+  ],
+  [
+   5.29,
+   11.09
+  ],
+  [
+   12.4,
+   20.83
+  ],
+  [
+   21.9,
+   26.23
+  ],
+  [
+   27.34,
+   37.68
+  ],
+  [
+   38.51,
+   46.36
+  ],
+  [
+   47.16,
+   55.12
+  ],
+  [
+   55.84,
+   60.7
+  ],
+  [
+   61.5,
+   62.97
+  ],
+  [
+   63.66,
+   66.31
+  ],
+  [
+   66.78,
+   69.93
+  ],
+  [
+   70.28,
+   73.36
+  ],
+  [
+   73.76,
+   76.85
+  ],
+  [
+   77.25,
+   79.17
+  ],
+  [
+   79.56,
+   84.97
+  ],
+  [
+   85.46,
+   87.26
+  ],
+  [
+   87.88,
+   89.76
+  ],
+  [
+   90.28,
+   96.33
+  ],
+  [
+   96.85,
+   100.72
+  ],
+  [
+   101.28,
+   115.06
+  ],
+  [
+   115.52,
+   119.49
+  ],
+  [
+   119.89,
+   122.6
+  ]
  ]
 }
