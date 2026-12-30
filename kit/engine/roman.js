@@ -223,6 +223,7 @@ export const romanFront = (p, key, opts = {}) => {
   const sit = opts.sit || 0; // 0..1: opt-in sitting / crouching
   const torsoBot = sole - legsL * HH - (bob + gbob - 0.55 * sit) * HH, chin = torsoBot - torsoL * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u, cx = 300;
+  const seated = opts.seat || opts.crouch ? 0 : Math.min(1, sit), mixN = (a, b) => a + (b - a) * seated; // front-facing sit: thighs come toward camera, shins drop straight
   const modern = !!O.modern; // modern outfit: no Roman skirt block, real trousers, shoes
   const legCol = modern ? (O.pants ?? "#34404d") : mix(O.tunic, INK, 0.62), armCol = mix(O.tunic, INK, 0.5);
   const helmet = !!O.helmet && !nohelmet, old = O.helmet === "old";
@@ -240,7 +241,7 @@ export const romanFront = (p, key, opts = {}) => {
   }
   // ---- legs ----
   const dress = !!O.dress;
-  if (opts.stool && sit > 0.6) { const y = hipY + 0.17 * HH, w = 0.72 * W;
+  if (opts.stool) { const y = sole - 0.78 * HH, w = 0.72 * W; // the stool stays put while the sitter gets up
     for (const x of [-0.8, 0.8]) p.stroke([[cx + x * w, y], [cx + x * w * 1.05, sole]], 6 * u, "#6b4426");
     p.poly([[cx - w, y], [cx + w, y], [cx + w, y + 0.12 * HH], [cx - w, y + 0.12 * HH]], "#9a6a3c", ow * 0.7); }
   for (const side of [-1, 1]) {
@@ -249,7 +250,7 @@ export const romanFront = (p, key, opts = {}) => {
     const fx = cx + side * (ft ? 22 - 8 * amt : 22) * u + (ft ? dir * ft.x * 60 * amt : 0), fy = sole - 4 * u - (ft ? ft.lift * 30 * amt : up);
     const knee = ft ? dir * (6 + 24 * ft.lift) * amt : side * 2 * u;
     const st = opts.seat && { ...opts.seat, foot: side < 0 && opts.seat.foot2 ? opts.seat.foot2 : opts.seat.foot }, so = side < 0 ? -14 : 0;
-    const kn = opts.crouch ? [hx + side * 9 * u * sit, (hipY + fy) / 2] : [hx + side * 30 * u * sit, hipY + 0.14 * HH], ftS = [hx + side * (opts.crouch ? 6 : 24 * sit) * u, fy];
+    const kn = opts.crouch ? [hx + side * 9 * u * sit, (hipY + fy) / 2] : [hx + side * 9 * u * seated, mixN((hipY + fy) / 2, hipY + 0.3 * HH)], ftS = [hx + side * (opts.crouch ? 6 * u : mixN(6 * u, 9 * u)), fy];
     const legPts = sit > 0 && !st ? [...curve([hx, hipY], [(hx + kn[0]) / 2, (hipY + kn[1]) / 2], kn), ...curve(kn, [(kn[0] + ftS[0]) / 2 + side * 3 * u, (kn[1] + ftS[1]) / 2], ftS)] : st ? curve([hx, hipY], [st.knee[0] + so, st.knee[1]], [st.foot[0] + so, st.foot[1]]) : curve([hx, hipY], [(hx + fx) / 2 + knee, (hipY + fy) / 2], [fx, fy]);
     if (modern) p.stroke(legPts, 9.2 * u + 3, INK);
     p.stroke(legPts, modern ? 9.2 * u : 5.8 * u, legCol);
@@ -363,8 +364,8 @@ export const romanFront = (p, key, opts = {}) => {
   });
   p.inkRing(tp, ow, thick);
   if (dress) {
-    const D = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0, rot: 0, noise: 0.006, seed: seed + 9 };
-    const dp = blobPts(cx, sole - 0.35 * HH - D.b, D);
+    const D = { a: 0.5 * W * 0.98, b: 0.5 * (mixN(sole - 0.35 * HH, hipY + 0.36 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0, rot: 0, noise: 0.006, seed: seed + 9 };
+    const dp = blobPts(cx, mixN(sole - 0.35 * HH, hipY + 0.36 * HH) - D.b, D);
     p.gradFill(dp, O.dress, mul(O.dress, SH_CLOTH), light); p.inkRing(dp, ow, thick);
   }
   if (O.cape && modern) { // barber cape wrapped over the shoulders and lap, like a real salon cape
@@ -381,9 +382,10 @@ export const romanFront = (p, key, opts = {}) => {
     const buttons = (n, y0, y1) => { for (let i = 0; i < n; i++) p.dot(X(0), Y(y0 + (y1 - y0) * i / (n - 1)), 1.8 * u, INK); };
     const collar = (c) => { poly([[-0.42, 0], [-0.04, 0.06], [-0.3, 0.26]], c); poly([[0.42, 0], [0.04, 0.06], [0.3, 0.26]], c); };
     const skirt = (c, len, flare, pleats) => {
-      const w0 = O.wear === "duster" ? 0.62 : 0.7, y1 = torsoBot + len * HH, sk = [[X(-w0), Y(0.72)], [X(w0), Y(0.72)], [X(flare), y1], [X(flare * 0.4), y1 + 0.06 * HH], [X(-flare * 0.4), y1 + 0.02 * HH], [X(-flare), y1]];
+      const w0 = O.wear === "duster" ? 0.62 : 0.7, y1 = mixN(torsoBot + len * HH, hipY + 0.46 * HH), fl = mixN(flare, 0.92), lap = hipY + 0.24 * HH, sk = [[X(-w0), Y(0.72)], [X(w0), Y(0.72)], ...(seated > 0.5 ? [[X(1.0), lap]] : []), [X(fl), y1], [X(fl * 0.4), y1 + mixN(0.06, 0.02) * HH], [X(-fl * 0.4), y1 + 0.02 * HH], [X(-fl), y1], ...(seated > 0.5 ? [[X(-1.0), lap]] : [])];
       p.gradFill(sk, c, shade(c), light); p.poly(sk, null, ow * 0.8);
-      for (const k of pleats ? [-0.6, -0.2, 0.2, 0.6] : [-0.4, 0.4]) p.stroke([[X(k * w0), Y(0.88)], [X(k * flare), y1 - 0.02 * HH]], 1.3 * u, shade(c));
+      for (const k of pleats ? [-0.6, -0.2, 0.2, 0.6] : [-0.4, 0.4]) p.stroke([[X(k * w0), seated > 0.5 ? lap + 0.03 * HH : Y(0.88)], [X(k * fl), y1 - 0.02 * HH]], 1.3 * u, shade(c));
+      if (seated > 0.5) p.stroke([[X(-0.9), lap], [X(0), lap + 0.04 * HH], [X(0.9), lap]], 1.5 * u, shade(c)); // lap edge
     };
     if (O.wear === "polo") { collar(O.trim); line([[0, 0.08], [0, 0.98]]); buttons(4, 0.3, 0.86); poly([[0.3, 0.38], [0.68, 0.38], [0.66, 0.58], [0.32, 0.58]], null, 1.6 * u); }
     if (O.wear === "stripes") { p.clip(tp, () => { for (const y of [0.36, 0.56, 0.76]) line([[-1.3, y], [1.3, y]], O.trim, 0.09 * h); }); line([[-0.34, 0], [0, 0.14], [0.34, 0]], INK, 2.4 * u); }
@@ -391,7 +393,7 @@ export const romanFront = (p, key, opts = {}) => {
     if (O.wear === "sando") { for (const s of [-1, 1]) poly([[s * 0.5, -0.02], [s * 1.2, 0.1], [s * 1.0, 0.44], [s * 0.66, 0.26]], skin); line([[-0.5, 0], [0, 0.26], [0.5, 0]], INK, 2.2 * u); }
     if (O.wear === "blouse") { skirt(O.skirt, 0.55, 1.12); line([[-0.36, 0.01], [0, 0.24], [0.36, 0.01]], O.trim, 3.2 * u); line([[-0.62, 0.7], [0.62, 0.7]], O.trim, 0.07 * h); buttons(3, 0.34, 0.58); }
     if (O.wear === "uniform") { skirt(O.skirt, 0.62, 1.1, true); collar(O.trim); poly([[0, 0.14], [-0.26, 0.06], [-0.24, 0.3]], O.ribbon); poly([[0, 0.14], [0.26, 0.06], [0.24, 0.3]], O.ribbon); poly([[0, 0.14], [0.16, 0.46], [0, 0.4], [-0.16, 0.46]], O.ribbon); }
-    if (O.wear === "duster") { skirt(O.tunic, 0.82, 1.2); line([[-0.34, 0.01], [0, 0.18], [0.34, 0.01]], O.trim, 3 * u); for (const [x, y] of [[-0.4, 0.4], [0.36, 0.34], [0.02, 0.6], [-0.3, 0.86], [0.42, 0.82], [-0.55, 1.18], [0.12, 1.1], [0.62, 1.22], [-0.08, 1.34]]) p.ell(X(x), Y(y), 3 * u, 3 * u, O.trim, 0); }
+    if (O.wear === "duster") { skirt(O.tunic, 0.82, 1.2); line([[-0.34, 0.01], [0, 0.18], [0.34, 0.01]], O.trim, 3 * u); for (const [x, y] of [[-0.4, 0.4], [0.36, 0.34], [0.02, 0.6], [-0.3, 0.86], [0.42, 0.82], [-0.55, 1.18], [0.12, 1.1], [0.62, 1.22], [-0.08, 1.34]]) if (!seated || Y(y) < mixN(sole, hipY + 0.4 * HH)) p.ell(X(x), Y(y), 3 * u, 3 * u, O.trim, 0); }
     if (O.wear === "crop") { collar(O.trim); line([[-0.66, 0.8], [0.66, 0.8]], O.trim, 0.08 * h); poly([[0.24, 0.4], [0.56, 0.4], [0.54, 0.56], [0.26, 0.56]], null, 1.6 * u); }
   }
   if (O.armor) for (const s of [-1, 1]) { // shoulder plates
