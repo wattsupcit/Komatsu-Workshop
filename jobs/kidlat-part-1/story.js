@@ -1,0 +1,85 @@
+// Si Buboy at si Kidlat, Part 1. One continuous take. Chapter 1 = frames 0..1041 (0-34.7 s).
+import { oneTake, alive, travel, bounce, clamp, ramp, lerp, lerp3, M, q } from './motion.js';
+import { lipFor } from './lips.js';
+export const FPS = 30, TOTAL = 1042, DECK = 6;
+export const SHOTS = [{ id: 'take', a: 0, b: TOTAL - 1 }];
+export const shotAt = () => SHOTS[0];
+export const ALIVE = { rim: 0.4, wind: 1, clouds: 1, motes: 45, leaves: 14 };
+const base = { waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#ffffff', shadowExt: 9, sat: 1.1, vig: 0.2 };
+export const LIGHTS = {
+  day: { ...base, az: 62, el: 48, sky: '#c4d6f2', ground: '#8a8262', hemi: 1.15, sun: '#fff1dc', sunI: 2.4, fog: '#cfe0f0', fogNear: 50, fogFar: 600, skyTop: '#3f80d4', skyHor: '#c3daf2', gain: '#ffffff' },
+  dusk: { ...base, az: 45, el: 22, sky: '#a698c8', ground: '#7a584a', hemi: 1.1, sun: '#ffb46c', sunI: 2.6, fog: '#eab592', fogNear: 45, fogFar: 500, skyTop: '#6f6eb0', skyHor: '#ffc27e', gain: '#fff2e2' },
+  night: { ...base, az: 70, el: 40, sky: '#8a9cd8', ground: '#4a4a68', hemi: 1.15, sun: '#aebfff', sunI: 1.3, fog: '#3a4472', fogNear: 30, fogFar: 300, skyTop: '#151c44', skyHor: '#46558c', gain: '#e4e8ff' },
+};
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mixL = (a, b, t) => Object.fromEntries(Object.keys(a).map((k) => [k, typeof a[k] === 'number' ? lerp(a[k], b[k], t)
+  : '#' + hex(a[k]).map((v, i) => Math.round(lerp(v, hex(b[k])[i], t)).toString(16).padStart(2, '0')).join('')]));
+const LK = [[0, 'day'], [205, 'day'], [255, 'dusk'], [690, 'dusk'], [770, 'night'], [840, 'night'], [885, 'day']];
+export const lightFor = (S, f) => { let i = 0; while (i + 1 < LK.length && f >= LK[i + 1][0]) i++; const a = LK[i], b = LK[i + 1] || a;
+  return mixL(LIGHTS[a[1]], LIGHTS[b[1]], b === a ? 0 : M.smooth(ramp(f, a[0], b[0]))); };
+
+const cam = (f, x, y, d, ly, fov, move) => ({ f, pos: [x, DECK + y, d], look: [x, DECK + ly, 0], fov, move });
+export const camAt = (() => { const t = oneTake([
+  cam(0, 0.3, 1.6, 9.2, 0.95, 38), cam(122, 0.3, 1.25, 7.9, 0.85, 35),
+  cam(249, 20.0, 1.35, 7.0, 0.95, 37, 52), cam(443, 19.98, 1.05, 6.0, 0.8, 34, 22), cam(481, 20.03, 1.25, 6.2, 1.0, 34, 18),
+  cam(540, 20.1, 1.5, 8.0, 1.05, 38), cam(690, 20.25, 0.9, 4.8, 0.62, 34), cam(770, 20.1, 1.3, 6.4, 0.85, 36),
+  cam(890, 0.3, 1.5, 8.8, 0.95, 37, 50), cam(960, 0.3, 1.25, 7.9, 0.95, 35),
+]); return (f) => { const c = t(f); return { ...c, shadowAt: [c.look[0], DECK, 0] }; }; })();
+export const dofAt = (f) => { const C = camAt(f); return { focus: Math.hypot(...C.pos.map((v, i) => v - C.look[i])), cinf: 6 }; };
+export const worldAt = () => ({ collapse: 0, banner: 'gone', bannerFall: -1, old: false, braceFall: 0, helmet: null });
+export const stage = (f, S) => {
+  S.flags.visible = f >= 516 && f < 614;
+  for (const w of S.windows) w.material.color.set(f > 740 && f < 860 ? '#ffd27a' : '#3a2a22');
+};
+
+// ---------- cast ----------
+const kid = { sex: 'm', modern: true, build: 0.95, brow: 'thick', wear: 'sando', arm: 'bare', tunic: '#e9e2cf', shorts: '#3d6a8a', skin: '#c99067', pants: '#c99067', shoes: '#5a3a24', hair: '#1a1412', top: 'spiky', eyeS: 1.3 };
+const nanay = { sex: 'f', modern: true, build: 0.84, lashes: true, brow: 'thin', blush: true, wear: 'blouse', arm: 'short', tunic: '#c25a70', trim: '#f6e8d8', skirt: '#4a4468', skin: '#d49c72', pants: '#d49c72', shoes: '#4a2a2a', hair: '#2a1a14', style: 'flow' };
+
+// ---------- Kidlat, an old brown horse. Card coords: ground y=975, faces left. ----------
+export const horse = (p, { breathe = 0, neck = 0, tail = 0, blink = 0 } = {}) => {
+  const B = '#9a6238', D = '#6e4224', H = '#3a2416', G = '#d9d0c4', b = breathe;
+  const leg = (x, c, k = 0) => { const pts = [[x, 690], [x + k, 830], [x, 945]]; p.stroke(pts, 46, '#1c1416'); p.stroke(pts, 32, c); p.ell(x - 4, 955, 30, 20, H, 7); };
+  leg(215, D, -10); leg(505, D, 14);
+  p.stroke([[560, 590], [625 + tail * 18, 690], [612 + tail * 34, 840]], 42, '#1c1416'); p.stroke([[560, 590], [625 + tail * 18, 690], [612 + tail * 34, 840]], 28, H);
+  p.poly([[150, 580], [235, 545], [320, 585 - b], [420, 590 - b], [510, 548], [575, 590], [580, 690], [520, 745 + b], [390, 772 + b], [255, 758 + b], [160, 700]], B, 11);
+  leg(170, B, 4); leg(548, B, 18);
+  const hx = 45, hy = 330 + neck * 300;
+  p.poly([[160, 610], [hx + 40, hy - 10], [hx + 120, hy - 20], [262, 565]], B, 11);
+  p.stroke([[hx + 105, hy - 30], [205, 455 + neck * 150], [262, 558]], 40, H);
+  p.poly([[hx + 45, hy - 62], [hx + 62, hy - 132], [hx + 92, hy - 56]], B, 9);
+  p.poly([[hx + 95, hy - 50], [hx + 132, hy - 108], [hx + 138, hy - 26]], D, 9);
+  p.poly([[hx + 40, hy - 60], [hx + 125, hy - 45], [hx + 120, hy + 30], [hx + 10, hy + 118], [hx - 52, hy + 92], [hx - 30, hy + 30]], B, 11);
+  p.ell(hx - 24, hy + 86, 46, 36, G, 9); p.ell(hx - 40, hy + 80, 7, 9, H, 0);
+  if (blink > 0.5) p.stroke([[hx + 30, hy - 2], [hx + 62, hy]], 8, H);
+  else { p.ell(hx + 46, hy - 2, 17, 19, '#ffffff', 6); p.ell(hx + 42, hy + 2, 10, 12, '#241612', 0); p.stroke([[hx + 26, hy - 16], [hx + 68, hy - 12]], 9, H); }
+  p.stroke([[hx + 75, hy - 60], [hx + 40, hy - 40], [hx + 52, hy - 20]], 16, H);
+};
+
+export const actorsAt = (f, T) => {
+  const who = (id, O, name, seed, x, z, s, o, y = 0) => {
+    const a = alive(f, seed), lip = lipFor(name, f);
+    const opts = { seed, lip, ...a, ...o, bob: q(a.bob + (o.bob || 0), 3), sway: q(o.sway ?? a.sway, 1), headTilt: q(o.headTilt ?? a.headTilt, 0), look: q(o.look ?? a.look, 1) };
+    return { key: id + JSON.stringify(opts), draw: (p) => T.romanFront(p, O, opts), x, y: DECK + y, z, s };
+  };
+  const br = q(5 * Math.sin(f * 0.09), 0), tl = q(Math.sin(f * 0.07) * Math.max(0.2, Math.sin(f * 0.021)), 1), hb = f % 97 < 4 ? 1 : 0;
+  const nk = q(f < 960 ? 0.04 * Math.sin(f * 0.03) : 0.45 * M.smooth(ramp(f, 962, 992)), 2);
+  const list = [
+    { key: 'kidlat' + [br, tl, hb, nk], draw: (p) => horse(p, { breathe: br, tail: tl, blink: hb, neck: nk }), x: 0.5, y: DECK, z: -0.15, s: 1.15 },
+    // ten-year-old Buboy in the field (hook, then "Ngayon")
+    who('boy', kid, 'Buboy', 5, -0.55, 0.15, 0.72, f < 122 ? { expr: 'e_thinking', look: 0.5 } : f < 900 ? { expr: 'e_happy', R: 'reach' } : { expr: 'e_happy', R: 'reach', look: 0.8 }),
+  ];
+  // three-year-old Buboy at the gate
+  const sit = M.smooth(ramp(f, 650, 685));
+  list.push(who('tot', kid, 'Buboy', 9, 19.55, 0.1, 0.55, f < 443 ? { expr: 'e_sad', look: 0.8 } : f < 481 ? { expr: 'e_shy', look: 0.9, headTilt: -5 } : f < 540 ? { expr: 'e_happy', look: 0.9 }
+    : f < 700 ? { expr: 'e_sad', look: 1, sit: q(sit), crouch: true } : { expr: f < 770 ? 'e_sad' : 'e_crying', sit: 1, crouch: true, headTilt: q(10 * ramp(f, 700, 800), 0), look: f < 770 ? 1 : 0 }));
+  // Nanay: speaks, then walks out to the right
+  if (f < 690) {
+    const w = travel(f, 525, 680, 20.45, 23.2, 0.97), moving = w.amt > 0;
+    const o = f < 443 ? { expr: 'e_sad', look: -0.8, headTilt: -5 } : f < 481 ? { expr: 'e_sad', look: -0.8 } : f < 525 ? { expr: 'e_sad', look: -0.9, R: 'hang', headTilt: -7 }
+      : { expr: 'e_sad', facing: 1, look: 1, gait: q(w.gait % 1), dir: 1, amt: q(w.amt, 1), bob: q(bounce(w.gait, w.amt), 3), sway: 0 };
+    list.push(who('nanay', nanay, 'Nanay', 21, moving || f >= 525 ? w.x : 20.45, 0, 0.98, o));
+  }
+  return list;
+};
+export const fxAt = () => [];
