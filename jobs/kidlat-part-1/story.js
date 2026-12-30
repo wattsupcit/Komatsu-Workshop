@@ -22,7 +22,7 @@ const cam = (f, x, y, d, ly, fov, move) => ({ f, pos: [x, DECK + y, d], look: [x
 export const camAt = (() => { const t = oneTake([
   cam(0, 0.3, 1.6, 9.2, 0.95, 38), cam(122, 0.3, 1.25, 7.9, 0.85, 35),
   cam(249, 20.0, 1.35, 7.0, 0.95, 37, 52), cam(443, 19.98, 1.05, 6.0, 0.8, 34, 22), cam(481, 20.03, 1.25, 6.2, 1.0, 34, 18),
-  cam(540, 20.1, 1.5, 8.0, 1.05, 38), cam(690, 20.25, 0.9, 4.8, 0.62, 34), cam(770, 20.1, 1.3, 6.4, 0.85, 36),
+  cam(540, 20.1, 1.5, 8.0, 1.05, 38), cam(690, 19.75, 0.9, 4.8, 0.62, 34), cam(770, 19.85, 1.3, 6.4, 0.85, 36),
   cam(890, 0.3, 1.5, 8.8, 0.95, 37, 50), cam(960, 0.3, 1.25, 7.9, 0.95, 35),
 ]); return (f) => { const c = t(f); return { ...c, shadowAt: [c.look[0], DECK, 0] }; }; })();
 export const dofAt = (f) => { const C = camAt(f); return { focus: Math.hypot(...C.pos.map((v, i) => v - C.look[i])), cinf: 6 }; };
