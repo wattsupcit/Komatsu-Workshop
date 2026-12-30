@@ -1,0 +1,123 @@
+{
+ "file": "voice_raw.mp3",
+ "boxes": [
+  "Narrator",
+  "Jomar",
+  "Mama",
+  "Mika",
+  "Papa"
+ ],
+ "lines": [
+  [
+   "Narrator",
+   "[thoughtful] Dalawang linggo matapos ilibing si Mama... dumating ang balikbayan box niya."
+  ],
+  [
+   "Mika",
+   "[excited] Kuya! Kuya, may box! Umuwi na si Mama!"
+  ],
+  [
+   "Narrator",
+   "Pitong taon pa lang si Mika. Akala niya, ganoon umuwi ang mga nasa abroad... paunti-unti."
+  ],
+  [
+   "Jomar",
+   "[tired] Hindi 'yan si Mama. Box lang 'yan."
+  ],
+  [
+   "Papa",
+   "[softly] Anak, tulungan mo naman akong buhatin."
+  ],
+  [
+   "Jomar",
+   "[angry] Kayo na lang, Pa. Noong Pasko nga, hindi siya umuwi."
+  ],
+  [
+   "Narrator",
+   "Anim na taong caregiver sa ibang bansa si Mama Rowena. Tatlong Pasko ang pinalampas niya. At ang huli... hindi mapatawad ni Jomar."
+  ],
+  [
+   "Narrator",
+   "Isang gabi ng Disyembre, tumawag siya. Maputla, pero nakangiti."
+  ],
+  [
+   "Mama",
+   "[softly] Anak... hindi muna makakauwi si Mama ngayong Pasko, ha? Sayang kasi ang overtime."
+  ],
+  [
+   "Jomar",
+   "[angry] Overtime na naman? Ma, nangako ka."
+  ],
+  [
+   "Mama",
+   "[weak] Alam ko, anak. Babawi ako. Pangako."
+  ],
+  [
+   "Jomar",
+   "'Wag na. 'Wag ka na lang umuwi. Sanay na kami."
+  ],
+  [
+   "Narrator",
+   "[slowly] Hindi nakasagot si Mama. Tumango lang siya, habang pinipilit ngumiti. Pinatay ni Jomar ang tawag. Iyon na pala ang huling beses na makikita niya itong buhay."
+  ],
+  [
+   "Narrator",
+   "Si Papa na ang nagbukas ng kahon. Walang tsokolate. Walang sabon. Puro regalo... at bawat isa, may pangalan."
+  ],
+  [
+   "Papa",
+   "[softly] Matagal niyang inipon ang mga 'yan. Bawat sahod... may isang regalo."
+  ],
+  [
+   "Mika",
+   "[excited] Kuya, basahin mo! Ano'ng nakasulat sa akin?"
+  ],
+  [
+   "Jomar",
+   "Para sa ika-walong birthday ni Mika."
+  ],
+  [
+   "Mika",
+   "[playful] Eh ito? Ito, Kuya?"
+  ],
+  [
+   "Jomar",
+   "[slowly] Para sa debut mo... Para sa graduation ni Jomar... Para sa kasal mo, anak."
+  ],
+  [
+   "Mika",
+   "Kuya, bakit ang dami? Hindi ba siya makakapunta?"
+  ],
+  [
+   "Narrator",
+   "[sighs] Walang nakasagot. Sa pinakailalim, may isang maliit na kahon. Sulat-kamay ni Mama, medyo nanginginig."
+  ],
+  [
+   "Jomar",
+   "[whispering] Buksan kung galit ka pa rin sa akin."
+  ],
+  [
+   "Narrator",
+   "Isang lumang voice recorder ang laman. Nanginginig din ang kamay ni Jomar nang pindutin niya ito."
+  ],
+  [
+   "Mama",
+   "[softly] Anak... kung pinapakinggan mo ito, ibig sabihin, hindi na ako nakabawi. Hindi ako galit sa sinabi mo. Pero bago mo malaman kung bakit hindi ako umuwi... tanungin mo muna ang Papa mo."
+  ],
+  [
+   "Jomar",
+   "[weak] Pa?... Ano'ng alam mo?"
+  ],
+  [
+   "Narrator",
+   "[slowly] Hindi makatingin si Papa."
+  ],
+  [
+   "Papa",
+   "[weak] Anak... hindi overtime ang dahilan."
+  ]
+ ],
+ "narrator": [
+  "Narrator"
+ ]
+}
