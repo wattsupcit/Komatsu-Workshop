@@ -1,0 +1,84 @@
+{
+ "duration": 57.96,
+ "frames30": 1739,
+ "phrases": [
+  {
+   "who": "Narrator",
+   "text": "Ang nawawalang tsinelas ni Nanay Cora... may nakatira na pala.",
+   "s": 0.0,
+   "e": 4.21
+  },
+  {
+   "who": "Narrator",
+   "text": "Isang gabi, hinanap niya ito sa ilalim ng kama... May bintana na, may kurtina, at may sampayan pa!",
+   "s": 4.46,
+   "e": 11.67
+  },
+  {
+   "who": "Nanay",
+   "text": "Hoy! Sino'ng nagsabing puwede kayong tumira sa tsinelas ko?",
+   "s": 11.92,
+   "e": 15.34
+  },
+  {
+   "who": "Narrator",
+   "text": "Sumilip ang matandang duwende, naka-sando at may hawak pang kape.",
+   "s": 15.59,
+   "e": 19.97
+  },
+  {
+   "who": "Duwende",
+   "text": "Tabi-tabi po, ma'am... pero condo na po ito. Fully furnished.",
+   "s": 20.22,
+   "e": 24.76
+  },
+  {
+   "who": "Nanay",
+   "text": "Condo? Tsinelas 'yan! Singkuwenta pesos ko 'yang binili sa palengke!",
+   "s": 25.01,
+   "e": 29.67
+  },
+  {
+   "who": "Duwende",
+   "text": "Wow, ang mura... Kami po, tatlong libo ang upa kada buwan.",
+   "s": 29.92,
+   "e": 34.21
+  },
+  {
+   "who": "Narrator",
+   "text": "Dahan-dahang ibinaba ni Nanay ang walis... Bigla siyang naging napakabait.",
+   "s": 34.46,
+   "e": 40.05
+  },
+  {
+   "who": "Nanay",
+   "text": "Tatlong libo? Kumain na ba kayo, mga anak?",
+   "s": 40.3,
+   "e": 43.48
+  },
+  {
+   "who": "Duwende",
+   "text": "Opo... Pero sira po ang gripo, landlady.",
+   "s": 43.73,
+   "e": 46.84
+  },
+  {
+   "who": "Nanay",
+   "text": "Ay naku... ipapaayos ko 'yan ngayon din!",
+   "s": 47.09,
+   "e": 49.96
+  },
+  {
+   "who": "Narrator",
+   "text": "Kinabukasan, nawala ang isa pang tsinelas... Si Nanay mismo ang nagtago.",
+   "s": 50.21,
+   "e": 55.36
+  },
+  {
+   "who": "Nanay",
+   "text": "Available na po ang Unit Two!",
+   "s": 55.61,
+   "e": 57.71
+  }
+ ]
+}
