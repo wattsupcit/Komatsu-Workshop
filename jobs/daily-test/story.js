@@ -58,7 +58,7 @@ export const actorsAt = (f, T) => {
     card(T, 'fBlouse', { ...who(1), ...eat(f, 15, bread) }, -17, -1.3),
     card(T, 'mPolo', { ...who(4), ...drink(f, 40, cup) }, -17, -0.6),
     card(T, 'fUniform', { ...who(2), ...usePhone(f, 10, phone) }, -17, 0.1),
-    { key: 'door' + d.open.toFixed(3), draw: (p) => T.doorCard(p, d.open), x: -17.01, y: DECK, z: 1.4, tint: '#ffffff' },
+    { key: 'door' + d.open.toFixed(3), draw: (p) => T.doorCard(p, d.open), x: -17.2, y: DECK, z: 1.4 - 0.775 },
     card(T, 'mStripes', { ...who(5), ...d.opts }, -17, 1.4),
   ];
 };
