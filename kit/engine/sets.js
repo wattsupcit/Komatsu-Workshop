@@ -1,4 +1,5 @@
-// SET ENGINE. buildSets(THREE, ctx, SETS) ; SETS = [{ place, x, seed }] ; places: site, kitchen, party, house, bedroom
+// SET ENGINE (Three.js). In story.js: export const SETS = [{ place: 'kitchen', x: 0, seed: 3 }, { place: 'house', x: 30, seed: 4 }];
+// Keep places 30 apart; put actors and camera at that x. Ground is at y = DECK. buildSets(THREE, ctx, SETS) ; SETS = [{ place, x, seed }] ; places: site, kitchen, party, house, bedroom
 export function buildSets(THREE, ctx, SETS) {
   const { add, toon, M, P, world, trees, D } = ctx;
   const cache = {}, C = (c) => cache[c] || (cache[c] = toon({ color: c }));
@@ -14,7 +15,7 @@ export function buildSets(THREE, ctx, SETS) {
   const bush = (x, z, s = 0.5, y = 0) => { const c = pick(GREEN); for (let i = 0; i < 7; i++) ball(s * vary(0.55, 0.35), i % 3 ? c : pick(GREEN), x + (r() - 0.5) * s * 1.5, y + s * (0.35 + r() * 0.55), z + (r() - 0.5) * s * 0.6); };
   const tuft = (x, z) => { for (let i = 0; i < 6; i++) { const m = mesh(new THREE.BoxGeometry(0.012, vary(0.065, 0.4), 0.012), pick(['#6c9a42', '#8aaa48', '#a2b85a']), x + (i - 3) * 0.014, 0.028, z + (r() - 0.5) * 0.05); m.rotation.z = (i - 2.5) * 0.22; } };
   const palm = (x, z, h) => { const g = new THREE.Group(); g.position.set(O + x, D, z); world.add(g); trees.push(g); add(new THREE.CylinderGeometry(0.11, 0.2, h, 8), C('#8a6a48'), 0, h / 2, 0, g); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, l = add(new THREE.SphereGeometry(1, 10, 6), C(i % 2 ? '#4f9a45' : '#6fae3e'), Math.cos(a) * 0.85, h - 0.1, Math.sin(a) * 0.85, g); l.scale.set(1, 0.07, 0.24); l.rotation.set(0, -a, -0.35); } };
-  const house = (x, z, w, h) => { box(w, h, 2, pick(WALLS), x, h / 2, z); const k = mesh(new THREE.ConeGeometry(w * 0.8, 1, 4), pick(ROOFS), x, h + 0.5, z); k.rotation.y = Math.PI / 4; for (const d of [-0.26, 0.26]) { box(w * 0.24, 0.6, 0.04, '#f6ecd4', x + d * w, h * 0.55, z + 1.02); box(w * 0.18, 0.48, 0.04, '#4a3a44', x + d * w, h * 0.55, z + 1.05); box(w * 0.28, 0.09, 0.22, pick(ROOFS), x + d * w, h * 0.55 + 0.38, z + 1.12); } };
+  const house = (x, z, w, h, wall) => { box(w, h, 2, wall || pick(WALLS), x, h / 2, z); const k = mesh(new THREE.ConeGeometry(w * 0.8, 1, 4), pick(ROOFS), x, h + 0.5, z); k.rotation.y = Math.PI / 4; for (const d of [-0.26, 0.26]) { box(w * 0.24, 0.6, 0.04, '#f6ecd4', x + d * w, h * 0.55, z + 1.02); box(w * 0.18, 0.48, 0.04, '#4a3a44', x + d * w, h * 0.55, z + 1.05); box(w * 0.28, 0.09, 0.22, pick(ROOFS), x + d * w, h * 0.55 + 0.38, z + 1.12); } };
   const stones = (n, w = 7, z0 = -3, z1 = 4.5, c = ['#8f8a82', '#b9a47c', '#9a8064']) => { for (let i = 0; i < n; i++) { const s = vary(0.02, 0.6); ball(s, pick(c), (r() - 0.5) * w, s * 0.3, z0 + r() * (z1 - z0), 1.3, 0.5, 1); } };
   const ground = (cols, n, w = 7) => { for (let i = 0; i < n; i++) { const m = mesh(new THREE.CircleGeometry(vary(0.35, 0.6), 14), pick(cols), (r() - 0.5) * w, 0.004 + i * 0.0001, r() * 8 - 3, { cast: false }); m.rotation.x = -Math.PI / 2; m.scale.set(1.5, 0.6, 1); } };
   const can = (x, z, c = '#b8282b') => { cyl(0.055, 0.055, 0.14, c, x, 0.07, z); cyl(0.058, 0.058, 0.015, '#c7ccd0', x, 0.145, z); };
@@ -73,7 +74,7 @@ export function buildSets(THREE, ctx, SETS) {
       slippers(-0.7, 2.6, '#4f9a45'); cyl(0.22, 0.18, 0.3, '#c2a256', 1.2, 0.15, 1.4); for (let i = 0; i < 4; i++) ball(0.08, '#7ab648', 1.1 + i * 0.07, 0.34, 1.4); pot(-1.45, 0.9); box(0.5, 0.28, 0.4, '#a4763f', -1.1, 0.14, 2.9, 0.3);
     },
     party() {
-      ground(['#8aa84e', '#769a44', '#9ab45a'], 30); house(-2.6, -8, 4, 3.4); house(2.6, -9, 4.4, 4); bunting(2.9, -3); bunting(3.4, -4.5); bunting(2.5, -1.8, 5);
+      ground(['#8aa84e', '#769a44', '#9ab45a'], 30); house(-2.6, -8, 4, 3.4, '#f1e6cc'); house(2.6, -9, 4.4, 4, '#e6d6b0'); bunting(2.9, -3); bunting(3.4, -4.5); bunting(2.5, -1.8, 5);
       for (let x = -5; x <= 5; x += 0.28) box(0.07, 0.75, 0.05, '#f1e6cc', x, 0.37, -4.2); box(10, 0.07, 0.07, '#e6d6b0', 0, 0.55, -4.18);
       for (let x = -4; x <= 4; x += 1.3) bush(x, -5, 0.6);
       box(2.4, 0.5, 0.05, '#fbf6e8', 0, 2.0, -4.3); box(2.0, 0.12, 0.02, '#b8282b', 0, 2.08, -4.26); box(1.5, 0.08, 0.02, '#3d6a8a', 0, 1.88, -4.26);
@@ -111,5 +112,7 @@ export function buildSets(THREE, ctx, SETS) {
   // backdrop strip behind all places, so a gliding camera never sees an empty horizon
   const xs = SETS.map((s) => s.x); r = P.rng(99); O = 0;
   for (let x = Math.min(...xs) - 15; x <= Math.max(...xs) + 15; x += 4.2) { house(x + r(), -14 - r() * 3, vary(3), vary(2.8)); bush(x + 2, -11, 0.9); if (r() < 0.4) palm(x + 1, -12, vary(6)); }
-  for (const s of SETS) { O = s.x; r = P.rng(s.seed || 1); PLACES[s.place](); }
+  // low earth bank closes the gap at the horizon
+  O = 0; box(Math.max(...xs) - Math.min(...xs) + 80, 2.6, 0.3, '#7f9a5a', (Math.max(...xs) + Math.min(...xs)) / 2, 1.0, -19);
+  for (const s of SETS) { if (!PLACES[s.place]) throw new Error('unknown place ' + s.place); O = s.x; r = P.rng(s.seed || 1); PLACES[s.place](); }
 }
