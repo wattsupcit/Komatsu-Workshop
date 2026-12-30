@@ -1,0 +1,27 @@
+N|[thoughtful] Dalawang linggo matapos ilibing si Mama... dumating ang balikbayan box niya.
+K|[excited] Kuya! Kuya, may box! Umuwi na si Mama!
+N|Pitong taon pa lang si Mika. Akala niya, ganoon umuwi ang mga nasa abroad... paunti-unti.
+J|[tired] Hindi 'yan si Mama. Box lang 'yan.
+P|[softly] Anak, tulungan mo naman akong buhatin.
+J|[angry] Kayo na lang, Pa. Noong Pasko nga, hindi siya umuwi.
+N|Anim na taong caregiver sa ibang bansa si Mama Rowena. Tatlong Pasko ang pinalampas niya. At ang huli... hindi mapatawad ni Jomar.
+N|Isang gabi ng Disyembre, tumawag siya. Maputla, pero nakangiti.
+M|[softly] Anak... hindi muna makakauwi si Mama ngayong Pasko, ha? Sayang kasi ang overtime.
+J|[angry] Overtime na naman? Ma, nangako ka.
+M|[weak] Alam ko, anak. Babawi ako. Pangako.
+J|'Wag na. 'Wag ka na lang umuwi. Sanay na kami.
+N|[slowly] Hindi nakasagot si Mama. Tumango lang siya, habang pinipilit ngumiti. Pinatay ni Jomar ang tawag. Iyon na pala ang huling beses na makikita niya itong buhay.
+N|Si Papa na ang nagbukas ng kahon. Walang tsokolate. Walang sabon. Puro regalo... at bawat isa, may pangalan.
+P|[softly] Matagal niyang inipon ang mga 'yan. Bawat sahod... may isang regalo.
+K|[excited] Kuya, basahin mo! Ano'ng nakasulat sa akin?
+J|Para sa ika-walong birthday ni Mika.
+K|[playful] Eh ito? Ito, Kuya?
+J|[slowly] Para sa debut mo... Para sa graduation ni Jomar... Para sa kasal mo, anak.
+K|Kuya, bakit ang dami? Hindi ba siya makakapunta?
+N|[sighs] Walang nakasagot. Sa pinakailalim, may isang maliit na kahon. Sulat-kamay ni Mama, medyo nanginginig.
+J|[whispering] Buksan kung galit ka pa rin sa akin.
+N|Isang lumang voice recorder ang laman. Nanginginig din ang kamay ni Jomar nang pindutin niya ito.
+M|[softly] Anak... kung pinapakinggan mo ito, ibig sabihin, hindi na ako nakabawi. Hindi ako galit sa sinabi mo. Pero bago mo malaman kung bakit hindi ako umuwi... tanungin mo muna ang Papa mo.
+J|[weak] Pa?... Ano'ng alam mo?
+N|[slowly] Hindi makatingin si Papa.
+P|[weak] Anak... hindi overtime ang dahilan.
