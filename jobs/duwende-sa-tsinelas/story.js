@@ -22,16 +22,16 @@ export const lightFor = (S, f) => { const t = ease((f - L(12) + 20) / 45);
 
 const NX = -0.48, DX = 0.5;
 export const camAt = planCam([
-  { t: T0[0], on: [DX], y: 0.75 }, { t: T0[1], on: [NX, DX], wide: true }, { t: T0[2], on: [NX] },
-  { t: T0[3], on: [DX], y: 0.75 }, { t: T0[4], on: [DX], y: 0.65 }, { t: T0[5], on: [NX, DX], wide: true },
-  { t: T0[6], on: [DX], y: 0.7 }, { t: T0[7], on: [NX] }, { t: T0[8], on: [NX], y: 1.15 },
-  { t: T0[9], on: [DX], y: 0.7 }, { t: T0[10], on: [NX] }, { t: T0[11], on: [NX, DX], wide: true }, { t: T0[12], on: [NX], y: 0.85 },
-]);
+  { t: T0[0], on: [NX, DX], y: 1.20 }, { t: T0[1], on: [NX, DX], y: 1.25, wide: true }, { t: T0[2], on: [NX], y: 1.25 },
+  { t: T0[3], on: [DX], y: 1.05 }, { t: T0[4], on: [DX], y: 0.95 }, { t: T0[5], on: [NX, DX], y: 1.25, wide: true },
+  { t: T0[6], on: [DX], y: 1.00 }, { t: T0[7], on: [NX], y: 1.25 }, { t: T0[8], on: [NX], y: 1.45 },
+  { t: T0[9], on: [DX], y: 1.00 }, { t: T0[10], on: [NX], y: 1.25 }, { t: T0[11], on: [NX, DX], y: 1.25, wide: true }, { t: T0[12], on: [NX, DX], y: 1.20, wide: true },
+], { near: 4.7, far: 7 });
 export const dofAt = (f) => { const C = camAt(f); return { focus: Math.hypot(...C.pos.map((v, i) => v - C.look[i])), cinf: 8 }; };
 export const worldAt = () => ({ collapse: 0, banner: 'gone', bannerFall: -1, old: false, braceFall: 0, helmet: null });
 
 const nanay = { sex: 'f', modern: true, build: 0.9, brow: 'thin', lashes: true, blush: true, wear: 'duster', arm: 'short', tunic: '#2f8f86', trim: '#ffe27a', skin: '#c99067', pants: '#c99067', shoes: '#c99067', hair: '#2a1a14', style: 'bun' };
-const duw = { sex: 'm', modern: true, build: 1.25, brow: 'bushy', brows: '#f4f1ea', browCol: '#f4f1ea', wear: 'sando', arm: 'bare', tunic: '#f3f1ea', shorts: '#7a4a9c', skin: '#e0a878', pants: '#e0a878', shoes: '#5a3a24', hair: '#efece4', bald: '#efece4', beard: '#efece4', moustache: '#efece4' };
+const duw = { sex: 'm', modern: true, build: 1.25, brow: 'bushy', brows: '#f4f1ea', browCol: '#f4f1ea', wear: 'sando', arm: 'bare', tunic: '#f3f1ea', shorts: '#7a4a9c', skin: '#e0a878', pants: '#e0a878', shoes: '#5a3a24', hair: '#efece4', bald: '#efece4', beard: '#efece4' };
 delete duw.hair;
 
 const q = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 200) / 200 : v]));
@@ -67,6 +67,11 @@ export const actorsAt = (f, T) => {
       p.poly([[212, hy + 34], [300, hy - 190], [330, hy - 150], [388, hy + 34], [300, hy + 2]], '#c8322c', 9);
       g.restore(); } });
   }
+  // ---- morning in the window ----
+  const day = Math.round(ease((f - L(12) + 20) / 45) * 20) / 20;
+  if (day > 0) out.push({ key: 'w' + day, x: -0.35, y: DECK + 1, z: -1.9, tint: '#ffffff', draw: (p) => { const g = p.g; g.globalAlpha = day;
+    g.fillStyle = '#9fd4f5'; g.fillRect(58, 266, 484, 394); g.fillStyle = '#ffe27a'; g.beginPath(); g.arc(440, 350, 55, 0, 7); g.fill();
+    g.fillStyle = '#5a3a24'; for (const x of [136, 300, 464]) g.fillRect(x - 8, 266, 16, 394); g.fillRect(58, 455, 484, 16); g.globalAlpha = 1; } });
   // ---- Unit Two: the other slipper with a sign ----
   if (f >= L(13)) {
     const k = Math.round(pop((f - L(13)) / 16) * 100) / 100;
