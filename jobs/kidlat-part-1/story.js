@@ -114,7 +114,7 @@ export const actorsAt = (f, T) => {
       : { expr: 'e_happy', look: -0.9, ...(f >= 1915 ? { L: 'point', look: 0.6 } : {}) }));
   }
   // ch3: noon collapse in the field
-  if (f >= 1950 && f < 2660) {
+  if (f >= 1950 && f < 2700) {
     const d = q(M.smooth(ramp(f, 2150, 2175)) * (1 - M.smooth(ramp(f, 2610, 2640))));
     const o = f < 2070 ? { expr: 'e_happy', look: 0.9, R: 'reach' } : f < 2140 ? { expr: 'e_surprised', look: 1 }
       : f < 2250 ? { expr: 'e_scared', look: 1, R: 'reach' } : f < 2464 ? { expr: 'e_crying', look: 1, R: 'reach' }
@@ -122,14 +122,14 @@ export const actorsAt = (f, T) => {
     list[1] = who('boyN', kid, 'Buboy', 5, -0.55, 0.15, 0.72, { ...o, sit: q(0.75 * d), crouch: true });
   }
   // ch3: home at dusk, the medicine is gone
-  if (f >= 2660 && f < 3330) {
+  if (f >= 2660 && f < 3345) {
     const bottle = { draw: (p) => { p.poly([[270, 500], [330, 500], [345, 540], [345, 650], [255, 650], [255, 540]], '#c8813a', 14); p.poly([[272, 462], [328, 462], [328, 500], [272, 500]], '#f4f0e6', 12); p.poly([[262, 562], [338, 562], [338, 612], [262, 612]], '#f6ecd4', 8); }, grip: [300, 600], s: 0.55 };
     list.push(who('lolaM', lola, 'Lola', 41, -12.2, 0, 0.9, { sit: 1, stool: true, sway: 0, expr: 'e_sad', R: 'hold', ...(f < 2850 ? { item: bottle, look: f < 2801 ? 0 : 0.8 } : { look: 0.9 }), headTilt: f < 2801 ? 9 : 4 }));
     list.push(who('loloM', lolo, 'Lolo', 31, -11.4, 0.05, 0.93, { expr: f < 2850 ? 'e_thinking' : 'e_sad', look: -0.8, headTilt: f < 2850 ? 3 : 10 }));
   }
   // ch4: listening, the stable, the cut rope
   if (f >= 2926) list.splice(1, 1); // the field card moves on
-  if (f >= 2926 && f < 3320) list.push(who('boyS', kid, 'Buboy', 5, -10.75, -0.35, 0.72, { expr: f < 3110 ? 'e_thinking' : 'e_scared', look: -1, headTilt: f < 3208 ? 0 : 8 }));
+  if (f >= 2926 && f < 3345) list.push(who('boyS', kid, 'Buboy', 5, -10.75, -0.35, 0.72, { expr: f < 3110 ? 'e_thinking' : 'e_scared', look: -1, headTilt: f < 3208 ? 0 : 8 }));
   if (f >= 3320) {
     const sack = { draw: (p) => { p.poly([[250, 520], [350, 520], [385, 680], [215, 680]], '#b59a6a', 14); p.stroke([[262, 540], [338, 540]], 10, '#7a5a34'); }, grip: [300, 530], s: 0.55 };
     const rp = { draw: (p) => { p.stroke([[300, 450], [330, 560], [290, 680], [315, 760]], 30, '#1c1416'); p.stroke([[300, 450], [330, 560], [290, 680], [315, 760]], 18, '#d8b77a'); for (const d of [-26, 0, 26]) p.stroke([[315, 755], [315 + d, 805]], 9, '#d8b77a'); }, grip: [300, 450], s: 0.55 };
