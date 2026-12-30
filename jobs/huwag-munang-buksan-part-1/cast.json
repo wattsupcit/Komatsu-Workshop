@@ -1,5 +1,5 @@
 {
- "file": "voice_raw.mp3",
+ "file": "voice_all.mp3",
  "boxes": [
   "Narrator",
   "Jomar",
@@ -65,6 +65,10 @@
    "Si Papa na ang nagbukas ng kahon. Walang tsokolate. Walang sabon. Puro regalo... at bawat isa, may pangalan."
   ],
   [
+   "Papa",
+   "[softly] Matagal niyang inipon ang mga 'yan. Bawat sahod... may isang regalo."
+  ],
+  [
    "Jomar",
    "Para sa ika-walong birthday ni Mika."
   ],
@@ -95,6 +99,10 @@
   [
    "Narrator",
    "[slowly] Hindi makatingin si Papa."
+  ],
+  [
+   "Papa",
+   "[weak] Anak... hindi overtime ang dahilan."
   ]
  ],
  "narrator": [
@@ -188,6 +196,14 @@
   [
    119.89,
    122.6
+  ],
+  [
+   122.809375,
+   127.779375
+  ],
+  [
+   128.809375,
+   131.629375
   ]
  ]
 }

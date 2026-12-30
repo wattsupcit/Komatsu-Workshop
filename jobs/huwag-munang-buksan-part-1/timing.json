@@ -1,6 +1,6 @@
 {
- "duration": 118.01,
- "frames30": 3540,
+ "duration": 126.64,
+ "frames30": 3799,
  "phrases": [
   {
    "who": "Narrator",
@@ -87,52 +87,64 @@
    "e": 75.32
   },
   {
+   "who": "Papa",
+   "text": "Matagal niyang inipon ang mga 'yan. Bawat sahod... may isang regalo.",
+   "s": 75.57,
+   "e": 80.71
+  },
+  {
    "who": "Jomar",
    "text": "Para sa ika-walong birthday ni Mika.",
-   "s": 75.57,
-   "e": 77.66
+   "s": 80.96,
+   "e": 83.05
   },
   {
    "who": "Jomar",
    "text": "Para sa debut mo... Para sa graduation ni Jomar... Para sa kasal mo, anak.",
-   "s": 77.91,
-   "e": 83.49
+   "s": 83.3,
+   "e": 88.88
   },
   {
    "who": "Narrator",
    "text": "Walang nakasagot. Sa pinakailalim, may isang maliit na kahon. Sulat-kamay ni Mama, medyo nanginginig.",
-   "s": 83.74,
-   "e": 91.87
+   "s": 89.13,
+   "e": 97.26
   },
   {
    "who": "Jomar",
    "text": "Buksan kung galit ka pa rin sa akin.",
-   "s": 92.12,
-   "e": 94.09
+   "s": 97.51,
+   "e": 99.48
   },
   {
    "who": "Narrator",
    "text": "Isang lumang voice recorder ang laman. Nanginginig din ang kamay ni Jomar nang pindutin niya ito.",
-   "s": 94.34,
-   "e": 99.37
+   "s": 99.73,
+   "e": 104.76
   },
   {
    "who": "Mama",
    "text": "Anak... kung pinapakinggan mo ito, ibig sabihin, hindi na ako nakabawi. Hindi ako galit sa sinabi mo. Pero bago mo malaman kung bakit hindi ako umuwi... tanungin mo muna ang Papa mo.",
-   "s": 99.62,
-   "e": 113.57
+   "s": 105.01,
+   "e": 118.96
   },
   {
    "who": "Jomar",
    "text": "Pa?... Ano'ng alam mo?",
-   "s": 113.82,
-   "e": 115.87
+   "s": 119.21,
+   "e": 121.26
   },
   {
    "who": "Narrator",
    "text": "Hindi makatingin si Papa.",
-   "s": 116.12,
-   "e": 117.76
+   "s": 121.51,
+   "e": 123.15
+  },
+  {
+   "who": "Papa",
+   "text": "Anak... hindi overtime ang dahilan.",
+   "s": 123.4,
+   "e": 126.39
   }
  ]
 }
