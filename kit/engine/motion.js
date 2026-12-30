@@ -133,11 +133,20 @@ export const talk = (f, f0, f1, seed = 1) => {
 export const sit = (f, f0, stool = true) => ({ sit: M.back(ramp(f, f0, f0 + 22), 0.9), stool });
 /** Bend down beside a bag, grab it at f0 + 20, stand up carrying it. Until f0 + 20 draw T.bagFloor(p) on a card
  *  at the same spot as the character. Spread over alive(); after it, keep R: 'hang' so the bag stays at the side. */
-export const pickUp = (f, f0) => {
+export const pickUp = (f, f0, item) => {
   const t = f - f0; if (t < 0) return {};
   const d = M.smooth(ramp(t, 0, 18)) * (1 - M.smooth(ramp(t, 23, 44))), o = { sit: 0.75 * d, crouch: true, tilt: 11 * d, headTilt: 5 * d, sway: 0 };
+  if (item) o.downAt = item;
   return t < 20 ? { ...o, R: 'down', from: ['hang', 'hang'], k: M.smooth(ramp(t, 0, 18)) }
-    : { ...o, R: 'hang', bag: true, from: ['hang', 'down'], k: M.smooth(ramp(t, 23, 44)) };
+    : { ...o, R: 'hang', ...(item ? { item } : { bag: true }), from: ['hang', 'down'], k: M.smooth(ramp(t, 23, 44)) };
+};
+/** Put a carried item down: carry it (R 'hang', item) until f0; the object leaves the hand at f0 + 20.
+ *  From then on draw T.itemFloor(item)(p) on a card at the same spot as the character. */
+export const putDown = (f, f0, item) => {
+  const t = f - f0; if (t < 0) return { R: 'hang', item };
+  const d = M.smooth(ramp(t, 0, 18)) * (1 - M.smooth(ramp(t, 23, 44))), o = { sit: 0.75 * d, crouch: true, tilt: 11 * d, headTilt: 5 * d, sway: 0, downAt: item };
+  return t < 20 ? { ...o, R: 'down', item, from: ['hang', 'hang'], k: M.smooth(ramp(t, 0, 18)) }
+    : { ...o, R: 'hang', from: ['hang', 'down'], k: M.smooth(ramp(t, 23, 44)) };
 };
 
 /** Which way a walk looks on screen: +1 right, -1 left, for a move from [x,z] to [x,z] seen by camera C = camAt(f).
