@@ -162,3 +162,15 @@ export const oneTake = (keys, move = 32) => (f) => {
   const a = keys[i], b = keys[i + 1] || a, t = b === a ? 0 : M.smooth(ramp(f, Math.max(a.f, b.f - (b.move ?? move)), b.f));
   return { pos: lerp3(a.pos, b.pos, t), look: lerp3(a.look, b.look, t), fov: lerp(a.fov, b.fov, t), roll: 0, flash: 0 };
 };
+
+/** In bed, for T.lieCard: returns { up, opts }. Asleep by default (eyes shut, slow breathing).
+ *  toss = frame to toss and turn; wake = frame to jolt awake and sit up. */
+export const inBed = (f, { toss, wake, seed = 1 } = {}) => {
+  const breath = Math.sin((f + seed * 11) * 0.07);
+  if (wake != null && f >= wake) {
+    const jolt = M.back(ramp(f, wake + 4, wake + 20), 1.4);
+    return { up: jolt, opts: { seed, expr: f < wake + 45 ? 'e_surprised' : 'e_happy', blink: f < wake + 3 ? 1 : blinkAt(f, seed) } };
+  }
+  const t = toss != null ? ramp(f, toss, toss + 40) : 0, w = Math.sin(t * Math.PI * 4) * Math.sin(t * Math.PI);
+  return { up: 0.012 * (breath + 1) + 0.09 * Math.abs(w), opts: { seed, expr: 'e_happy', blink: 1, headTilt: 9 * w, bob: 0.008 * breath } };
+};
