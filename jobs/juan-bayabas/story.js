@@ -29,7 +29,7 @@ const LIE = { pos: [0.1, 7.5, 7.6], look: [0.1, 6.75, 0], fov: 38 };
 const FACE = { pos: [-0.35, 7.2, 5.4], look: [-0.35, 6.55, 0], fov: 36 };
 const FEET = { pos: [0.45, 7.1, 5.6], look: [0.45, 6.5, 0], fov: 36 };
 const TWO = { pos: [0.4, 7.7, 8.8], look: [0.35, 7.0, 0], fov: 39 };
-const PLAN = [STAND, TREE, STAND, LIE, FACE, TWO, LIE, TWO, FEET, FACE, LIE, TREE, FACE, TWO, TWO, TWO, TWO, FACE];
+const PLAN = [STAND, TREE, STAND, LIE, FACE, TWO, TWO, TWO, FEET, FACE, LIE, TREE, FACE, TWO, TWO, TWO, TWO, FACE];
 export const camAt = (() => { const c = oneTake(PLAN.map((k, i) => ({ f: LINES[i], ...k, move: i === 12 ? 14 : 28 }))); return (f) => ({ ...c(f), shadowAt: [0, 6, 0] }); })();
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const dofAt = (f) => { const C = camAt(f); return { focus: dist(C.pos, C.look), cinf: 6 }; };
