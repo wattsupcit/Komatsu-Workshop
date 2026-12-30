@@ -64,27 +64,32 @@ export const actorsAt = (f, T) => {
   };
   const walk = (s0, s1, x0, x1, s) => { const w = travel(f, F(s0), F(s1), x0, x1, s), d = Math.sign(x1 - x0); return { x: w.x, o: w.amt > 0 ? { facing: d, look: d, gait: q(w.gait % 1), dir: d, amt: q(w.amt, 1), bob: q(bounce(w.gait, w.amt), 3), sway: 0 } : {} }; };
   const seat = { sit: 1, stool: true, sway: 0 };
-  if (t < 28) { // childhood kitchen
+  if (t < 29) { // childhood kitchen (ranges overlap so people stay while the camera glides)
     who('tk', tatay, 'Tatay', 3, KIT + 0.55, 0, 0.95, { ...seat, look: -0.8, ...(t < 8.7 ? { expr: 'e_happy', headTilt: 3 } : t < 12.92 ? { expr: 'e_thinking', headTilt: 6 } : t < 24.3 ? { expr: 'e_happy', R: t > 19.48 ? 'reach' : 'belly' } : { expr: 'e_happy', R: 'belly', headTilt: -4 }) });
     who('jk', junKid, 'Jun', 5, KIT - 0.55, 0.05, 0.7, { look: 0.9, expr: t < 8.7 ? 'e_happy' : t < 12.92 ? 'e_thinking' : t < 16.69 ? 'e_thinking' : t < 24.3 ? 'e_surprised' : 'e_happy', ...(t > 16.69 && t < 19.48 ? { R: 'point' } : {}), ...(t > 24.55 ? { headTilt: 8, look: 0 } : {}) });
-  } else if (t < 43) { // site
+  }
+  if (t >= 27 && t < 46) { // site
     who('ts', tatay, 'Tatay', 3, SITE + 0.5, 0, 0.95, { ...seat, ...(t < 33.45 ? { expr: 'e_sad', look: 0.2, headTilt: 7 } : t < 35.93 ? { expr: 'e_surprised', look: -0.9 } : { expr: 'e_happy', look: -0.8, ...(t > 39 ? { R: 'point' } : {}) }) });
     const w = walk(28.8, 31.8, SITE - 2.6, SITE - 0.55, 0.7);
     who('js', junKid, 'Jun', 5, w.x, 0.25, 0.7, { expr: t < 39 ? 'e_thinking' : 'e_happy', look: 0.9, ...w.o });
-  } else if (t < 76.8) { // graduation party
+  }
+  if (t >= 44 && t < 78.6) { // graduation party
     const grad = walk(75.6, 77.4, PTY - 0.3, PTY - 2.6, 0.92);
     who('jp', junGrad, 'Jun', 6, grad.x, 0.15, 0.92, { look: t < 52.36 ? -0.6 : 0.9, expr: t < 52.36 ? 'e_happy' : t < 60.06 ? 'e_surprised' : t < 75.44 ? (t < 69.59 ? 'e_shy' : 'e_sad') : 'e_sad', ...(t > 65.58 && t < 75.44 ? { look: -0.8, headTilt: 8 } : {}), ...grad.o });
     if (t < 65.58 || t > 75.44) who('cm', mate, null, 21, PTY - 1.0, -0.35, 0.9, { expr: t > 60.06 && t < 65.58 ? 'e_thinking' : 'e_happy', look: 0.8, ...(t > 61 && t < 65 ? { R: 'point' } : {}) });
     else who('cm', mate, null, 21, PTY - 1.05, -0.35, 0.9, { expr: 'e_thinking', look: 0.8 });
     if (t > 50) { const w = walk(50.2, 52.3, PTY + 2.6, PTY + 0.75, 0.95);
       who('tp', tatayP, 'Tatay', 3, w.x, 0, 0.95, { item: bag, R: 'hold', expr: t < 65.58 ? 'e_happy' : t < 69.59 ? 'e_surprised' : 'e_sad', look: -0.8, ...(t > 69.59 ? { headTilt: 8 } : {}), ...w.o }); }
-  } else if (t < 93) { // calls home, alone
+  }
+  if (t >= 76.5 && t < 93) { // calls home, alone
     who('tc', tatay, 'Tatay', 3, HSE + 0.3, 0, 0.95, { ...seat, item: phone, R: 'hold', look: t < 86.92 ? -0.3 : 0, expr: t < 86.92 ? (t < 82 ? 'e_happy' : 'e_thinking') : 'e_sad', headTilt: t < 86.92 ? 4 : 9 });
-  } else if (t < 113.5) { // years later
+  }
+  if (t >= 93 && t < 115) { // years later
     who('to', tatayOld, 'Tatay', 13, HSE + 0.5, 0, 0.9, { ...seat, look: t < 103.65 ? 0 : -0.8, expr: t < 108.11 ? 'e_thinking' : 'e_happy', headTilt: t < 103.65 ? 9 : 4, ...(t > 108.11 && t < 111.1 ? { R: 'reach' } : {}), ...(t > 111.35 ? { R: 'reach', expr: 'e_happy' } : {}) });
     if (t > 96) { const w = walk(96.8, 100.6, HSE - 2.7, HSE - 0.5, 0.95);
       who('jm', junMan, 'Jun', 6, w.x, 0.2, 0.95, { look: 0.9, expr: t < 103.65 ? 'e_sad' : t < 108.11 ? 'e_happy' : t < 111.35 ? 'e_surprised' : 'e_crying', ...w.o }); }
-  } else { // bedroom
+  }
+  if (t >= 113) { // bedroom
     const k = M.smooth(ramp(f, F(115.6), F(116.8))), o = t < 116.8 ? { expr: 'e_sad', look: -0.7 }
       : t < 118.3 ? { expr: 'e_surprised', item: tin, R: 'hold', look: -0.3 } : t < 122.03 ? { expr: 'e_sad', item: t < 119.8 ? tin : note, R: 'hold', headTilt: 7 }
       : { expr: 'e_crying', item: note, R: 'hold', headTilt: 9 };
