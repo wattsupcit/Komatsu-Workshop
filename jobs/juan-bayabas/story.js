@@ -8,7 +8,7 @@ const TEXT = [
  ['Nalaglag ang bayabas, diretso sa bibig ni Juan!', 2.6], ['Nanalo ang paghihintay niya.', 2], ['Tumakbo pabalik si Pedro para makita ang himala.', 2.8],
  ['Pero nandoon pa rin ang bayabas, buong-buo.', 3], ['"Bakit hindi mo kainin?" tanong ni Pedro.', 2.4], ['Sagot ni Juan, "Hinihintay kong may ngumuya."', 4]];
 export const LINES = []; let acc = 0; for (const [, s] of TEXT) { LINES.push(Math.round(acc * 30)); acc += s; }
-export const TOTAL = Math.round(acc * 30);
+export const TOTAL = 1704;
 const L = (n) => LINES[n - 1];
 export const SHOTS = [{ id: 'take', a: 0, b: TOTAL - 1, light: 'day' }];
 export const shotAt = () => SHOTS[0];
