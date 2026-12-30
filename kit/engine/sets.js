@@ -114,5 +114,17 @@ export function buildSets(THREE, ctx, SETS) {
   for (let x = Math.min(...xs) - 15; x <= Math.max(...xs) + 15; x += 4.2) { house(x + r(), -14 - r() * 3, vary(3), vary(2.8)); bush(x + 2, -11, 0.9); if (r() < 0.4) palm(x + 1, -12, vary(6)); }
   // low earth bank closes the gap at the horizon
   O = 0; box(Math.max(...xs) - Math.min(...xs) + 80, 2.6, 0.3, '#7f9a5a', (Math.max(...xs) + Math.min(...xs)) / 2, 1.0, -19);
+  // street between places, so a gliding camera always has something to look at
+  const order = [...xs].sort((a, b) => a - b);
+  for (let k = 0; k + 1 < order.length; k++) {
+    r = P.rng(200 + k); O = 0; const a = order[k] + 6, b = order[k + 1] - 6;
+    for (let x = a; x <= b; x += 3.4) {
+      house(x + 1, -7.5 - r() * 1.5, vary(2.6), vary(2.4)); bush(x, -4.2, 0.6); pot(x + 2.2, -1.6, 1.1);
+      for (let i = 0; i < 9; i++) box(0.08, 0.7, 0.05, '#e6d6b0', x + i * 0.34, 0.35, -3); box(3.1, 0.07, 0.07, '#c9b48c', x + 1.36, 0.5, -2.96);
+      for (let i = 0; i < 16; i++) tuft(x + r() * 3.4, -2 + r() * 6);
+      for (let i = 0; i < 30; i++) { const z = vary(0.02, 0.6); ball(z, pick(['#8f8a82', '#b9a47c']), x + r() * 3.4, z * 0.3, -2 + r() * 6, 1.3, 0.5, 1); }
+      cyl(0.07, 0.09, 4.6, '#5c5a57', x + 2.8, 2.3, -4.8); box(3.5, 0.015, 0.015, '#2a2228', x + 1.2, 4.4, -4.8, 0, -0.03);
+    }
+  }
   for (const s of SETS) { if (!PLACES[s.place]) throw new Error('unknown place ' + s.place); O = s.x; r = P.rng(s.seed || 1); PLACES[s.place](); }
 }
