@@ -1,0 +1,41 @@
+diff --git a/kit/engine/motion.js b/kit/engine/motion.js
+index 22ef101..6353aef 100644
+--- a/kit/engine/motion.js
++++ b/kit/engine/motion.js
+@@ -162,3 +162,15 @@ export const oneTake = (keys, move = 32) => (f) => {
+   const a = keys[i], b = keys[i + 1] || a, t = b === a ? 0 : M.smooth(ramp(f, Math.max(a.f, b.f - (b.move ?? move)), b.f));
+   return { pos: lerp3(a.pos, b.pos, t), look: lerp3(a.look, b.look, t), fov: lerp(a.fov, b.fov, t), roll: 0, flash: 0 };
+ };
++
++/** In bed, for T.lieCard: returns { up, opts }. Asleep by default (eyes shut, slow breathing).
++ *  toss = frame to toss and turn; wake = frame to jolt awake and sit up. */
++export const inBed = (f, { toss, wake, seed = 1 } = {}) => {
++  const breath = Math.sin((f + seed * 11) * 0.07);
++  if (wake != null && f >= wake) {
++    const jolt = M.back(ramp(f, wake + 4, wake + 20), 1.4);
++    return { up: jolt, opts: { seed, expr: f < wake + 45 ? 'e_surprised' : 'e_happy', blink: f < wake + 3 ? 1 : blinkAt(f, seed) } };
++  }
++  const t = toss != null ? ramp(f, toss, toss + 40) : 0, w = Math.sin(t * Math.PI * 4) * Math.sin(t * Math.PI);
++  return { up: 0.012 * (breath + 1) + 0.09 * Math.abs(w), opts: { seed, expr: 'e_happy', blink: 1, headTilt: 9 * w, bob: 0.008 * breath } };
++};
+diff --git a/kit/engine/roman.js b/kit/engine/roman.js
+index 40258f9..341e8f6 100644
+--- a/kit/engine/roman.js
++++ b/kit/engine/roman.js
+@@ -564,3 +564,16 @@ Object.assign(OUTFITS, {
+   mJacket: { ...Mn, top: "spiky", wear: "jacket", tunic: "#3d5a46", inner: "#eae6dc", skin: "#8d5a3a", pants: "#2b2f3a", shoes: "#f2f2f2", hair: "#16110f" },
+   mSando: { ...Mn, top: "crew", wear: "sando", arm: "bare", tunic: "#f3f1ea", shorts: "#9c4a3c", skin: "#c99067", pants: "#c99067", shoes: "#2e2118", hair: "#1e1714" },
+ });
++
++/** Lying in bed, head to the left. up: 0 = lying flat, 1 = sitting up. Only the upper body is drawn; the blanket is the legs. */
++export const lieCard = (p, outfit, opts = {}, { up = 0, blanket = "#3f7fb5", sheet = "#f4efe4", wood = "#8a5d3b" } = {}) => {
++  const g = p.g, hip = [420, 765], box = (x0, y0, x1, y1, c) => p.poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], c, 10);
++  box(-175, 640, -115, 975, wood); box(735, 800, 790, 975, wood); // head and foot boards
++  box(-130, 875, 750, 935, wood); box(-130, 835, 745, 885, sheet);
++  p.ell(15, 830, 135, 48, sheet, 10); // pillow
++  g.save(); g.translate(...hip); g.rotate(-Math.PI / 2 * (1 - up)); g.translate(-300, -650);
++  g.beginPath(); g.rect(-200, -200, 1000, 875); g.clip(); // hide the standing legs
++  romanFront(p, outfit, opts); g.restore(); p.rot = null;
++  p.poly([[350, 770], [440, 735], [590, 765], [700, 755], [755, 800], [760, 900], [345, 900]], blanket, 10);
++  p.stroke([[362, 778], [378, 890]], 22, sheet); // folded edge
++};
