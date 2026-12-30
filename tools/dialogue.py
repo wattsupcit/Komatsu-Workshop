@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Join per-character voiceovers into one track in story order, plus lip sync data.
+"""Join character voiceovers into one track in story order, plus lip sync data.
   python3 tools/dialogue.py cast.json outdir
-cast.json: {"files": {"Narrator": "n.mp3", "Maria": "g.mp3", "Juan": "b.mp3"},
-            "lines": [["Narrator", "text"], ["Maria", "text"], ...],     story order
-            "narrator": ["Narrator"],                                    never lip synced
-            "cuts": {"Maria": [[0, 3.6], [4.2, 7.9]]}}                   optional hand cut times
-One MP3 per character, their lines in story order with [pause] between them.
+DEFAULT, one MP3 (one ElevenLabs box per speaker, [pause] between that speaker's lines):
+  {"file": "all.mp3", "boxes": ["Narrator", "Maria", "Juan"],          box order, top to bottom
+   "lines": [["Narrator", "text"], ["Maria", "text"], ...],            story order, keep [tags]
+   "narrator": ["Narrator"]}                                           never lip synced
+  "cuts": [[start, end], ...] (file order) overrides the automatic cuts.
+Also works with one MP3 per speaker: "files": {"Maria": "g.mp3", ...}, "cuts": {"Maria": [[s, e], ...]}.
 Writes voice.mp3, timing.json (phrases with "who") and lips.js (LIPS, TURNS, lipFor(who, f))."""
 import sys, os, re, json, subprocess
 import numpy as np
@@ -29,17 +30,55 @@ def split(x, n, who):
     starts = [idx[0]] + [g[2] for g in pts]; ends = [g[1] for g in pts] + [idx[-1] + 1]
     return [(s / 100, e / 100) for s, e in zip(starts, ends)]
 
+def split_all(x, texts):
+    """One MP3 with every line, in box order: pick the pauses that are long AND give each line a believable length."""
+    h = SR // 100
+    loud = np.array([np.sqrt(np.mean(x[i:i + h] ** 2)) > 0.0056 for i in range(0, len(x) - h + 1, h)])
+    idx = np.flatnonzero(loud); n = len(texts)
+    if not len(idx): sys.exit("file is silent")
+    gaps = [((a + 1) / 100, b / 100) for a, b in zip(idx, idx[1:]) if b - a - 1 >= 20]
+    if len(gaps) < n - 1: sys.exit(f"needs {n} lines but only {len(gaps) + 1} pieces found; add [pause] between lines")
+    syl = [max(1, len(re.findall(r"[aeiouy]+", re.sub(r"\[[^\]]*\]", "", t).lower()))) + 2 * len(re.findall(r"\[(?!pause)", t)) for t in texts]
+    starts = [idx[0] / 100] + [g[1] for g in gaps]; ends = [g[0] for g in gaps] + [(idx[-1] + 1) / 100]
+    voiced = sum(e - s for s, e in zip(starts, ends)); rate = voiced / sum(syl); G = len(starts)
+    def solve(ban=None):
+        best = {(0, 0): (0.0, [])}           # (lines done, pieces used) -> (cost, last piece of each line)
+        for i in range(n):
+            for (li, j), (c, path) in [(k, v) for k, v in best.items() if k[0] == i]:
+                for k in range(j, G - (n - i - 1)):
+                    if i == n - 1 and k != G - 1: continue
+                    if k == ban: continue
+                    want = syl[i] * rate; d = ends[k] - starts[j]
+                    cost = c + (d - want) ** 2 / want
+                    if i < n - 1: cost -= 3.0 * (gaps[k][1] - gaps[k][0])
+                    if (i + 1, k + 1) not in best or cost < best[(i + 1, k + 1)][0]: best[(i + 1, k + 1)] = (cost, path + [k])
+        return best.get((n, G), (1e9, []))
+    cost, path = solve()
+    if not path: sys.exit("could not split the file; give cuts in cast.json")
+    for i, k in enumerate(path[:-1]):
+        if solve(ban=k)[0] - cost < 0.5: print(f"CHECK BY EAR: the cut after line {i + 1} in the file is uncertain: {texts[i][:40]}")
+    first = [0] + [k + 1 for k in path[:-1]]
+    return [(starts[a], ends[b]) for a, b in zip(first, path)]
+
 def main():
     if len(sys.argv) != 3: sys.exit(__doc__)
     spec = json.load(open(sys.argv[1])); base = os.path.dirname(os.path.abspath(sys.argv[1])); out = sys.argv[2]
     os.makedirs(out, exist_ok=True)
     lines, narr = spec["lines"], set(spec.get("narrator", ["Narrator"]))
     audio, segs = {}, {}
-    for who, f in spec["files"].items():
-        n = sum(1 for w, _ in lines if w == who)
-        audio[who] = load(os.path.join(base, f))
-        segs[who] = [tuple(c) for c in spec["cuts"][who]] if who in spec.get("cuts", {}) else split(audio[who], n, who)
-        if len(segs[who]) != n: sys.exit(f"{who}: {n} lines but {len(segs[who])} cuts")
+    if "file" in spec:   # DEFAULT: one MP3, boxes in "boxes" order
+        x = load(os.path.join(base, spec["file"]))
+        order = [(w, t) for b in spec["boxes"] for w, t in lines if w == b]
+        if len(order) != len(lines): sys.exit("every speaker in lines must be listed once in boxes")
+        cut = [tuple(c) for c in spec["cuts"]] if "cuts" in spec else split_all(x, [t for _, t in order])
+        if len(cut) != len(order): sys.exit(f"{len(order)} lines but {len(cut)} cuts")
+        for (w, _), c in zip(order, cut): audio[w] = x; segs.setdefault(w, []).append(c)
+    else:                # one MP3 per character
+        for who, f in spec["files"].items():
+            n = sum(1 for w, _ in lines if w == who)
+            audio[who] = load(os.path.join(base, f))
+            segs[who] = [tuple(c) for c in spec["cuts"][who]] if who in spec.get("cuts", {}) else split(audio[who], n, who)
+            if len(segs[who]) != n: sys.exit(f"{who}: {n} lines but {len(segs[who])} cuts")
     track, phrases, t, used = [], [], 0.0, {w: 0 for w in audio}
     for who, text in lines:
         a, b = segs[who][used[who]]; used[who] += 1
