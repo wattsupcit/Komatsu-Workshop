@@ -18,8 +18,8 @@ const two = (t, x) => cam(t, x, 5.8, 40);
 const one = (t, x) => cam(t, x, 5.0, 34);
 export const camAt = oneTake([
   wide(0), two(4.79, -0.2), one(9.18, -0.25), two(15.4, -0.6), two(18.47, 0.75), one(21.6, -0.85),
-  wide(25.17), two(34.02, -2.15), one(38.77, -1.8), two(45.24, -2.15), one(48.74, -1.8), one(53.03, -2.55),
-  two(56.54, -2.15), wide(67.3), one(75.57, 0.95), two(80.96, -0.55), one(83.3, -0.85), wide(89.13),
+  wide(25.17), cam(34.02, -2.2, 6.2, 40), one(38.77, -1.65), cam(45.24, -2.2, 6.2, 40), one(48.74, -1.65), one(53.03, -2.85),
+  cam(56.54, -2.2, 6.2, 40), wide(67.3), one(75.57, 0.95), two(80.96, -0.55), one(83.3, -0.85), wide(89.13),
   two(97.51, -0.55), one(99.73, -0.85), one(105.01, -0.8), two(116.0, 0.05), one(121.5, 0.95),
 ].map((k, i, a) => (i && k.f <= a[i - 1].f ? { ...k, f: a[i - 1].f + 40 } : k)));
 export const dofAt = (f) => { const C = camAt(f); return { focus: C.pos[2], cinf: 6 }; };
@@ -44,7 +44,7 @@ const recorder = { draw: (p) => { const g = p.g; rect(g, 250, 400, 100, 170, '#6
 const smallBox = (p) => { const g = p.g; rect(g, 90, 800, 420, 170, '#8a5a3a'); rect(g, 115, 822, 370, 125, '#fbf6e8', 6); text(g, 'Buksan kung galit ka', 300, 872, 34); text(g, 'pa rin sa akin.', 300, 920, 34); };
 const phone = (T, o, off) => (p) => { const g = p.g; rect(g, 90, 180, 420, 700, '#201a26', 14);
   g.save(); g.beginPath(); g.rect(112, 222, 376, 610); g.clip(); g.fillStyle = off ? '#14121a' : '#c9d8ea'; g.fillRect(112, 222, 376, 610);
-  if (!off) { g.translate(300, 812); g.scale(1.25, 1.25); g.translate(-300, -830); T.romanFront(p, 'mama', o); } g.restore(); p.rot = null; };
+  if (!off) { g.translate(300, 900); g.scale(0.95, 0.95); g.translate(-300, -975); T.romanFront(p, 'mama', o); } g.restore(); p.rot = null; };
 
 const rnd = (o) => JSON.stringify(o, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v));
 const at = (f, list) => { let v = list[0][1]; for (const [t, x] of list) if (f >= S(t)) v = x; return v; };
@@ -57,8 +57,8 @@ export const actorsAt = (f, T) => {
   const sp = (a, b, seed) => talk(f, S(a), S(b), seed);
   // Jomar: walks aside for the call, then back to the box
   let jx = -0.85, walk = null;
-  if (f >= S(29) && f < S(64)) { walk = travel(f, S(29), S(34), -0.85, -2.6); jx = walk.x; }
-  else if (f >= S(64)) { walk = travel(f, S(64), S(70), -2.6, -0.85); jx = walk.x; }
+  if (f >= S(31) && f < S(64)) { walk = travel(f, S(31), S(35), -0.85, -2.85); jx = walk.x; }
+  else if (f >= S(64)) { walk = travel(f, S(64), S(70), -2.85, -0.85); jx = walk.x; }
   const moving = walk && walk.amt > 0;
   let j = { ...alive(f, 2), seed: 41, expr: at(f, [[0, 'neutral'], [15.4, 'e_angry'], [25.17, 'e_sad'], [45.24, 'e_angry'], [56.54, 'e_sad'], [80.96, 'e_thinking'], [89.13, 'e_sad'], [99.73, 'e_scared'], [108, 'e_crying'], [116, 'e_surprised'], [121.5, 'e_sad']]) };
   for (const [a, b] of [[15.4, 18.2], [21.6, 24.9], [45.24, 48.4], [53.03, 56.2], [80.96, 88.8], [97.51, 99.4], [116, 119]]) j = { ...j, ...sp(a, b, 3) };
@@ -89,7 +89,7 @@ export const actorsAt = (f, T) => {
   if (f >= S(33) && f < S(66)) {
     const k = Math.min(1, (f - S(33)) / 14, (S(66) - f) / 20), off = f >= S(62.5);
     const o = { ...alive(f, 9), seed: 52, expr: at(f, [[0, 'e_happy'], [45.24, 'e_sad'], [48.74, 'e_happy'], [56.54, 'e_sad']]), lip: lipFor('Mama', f) };
-    prop('ph' + off + rnd(o), phone(T, o, off), -1.72, 0.05, 1.0, DECK + 0.12, { alpha: k, blob: false, shadow: false });
+    prop('ph' + off + rnd(o), phone(T, o, off), -1.65, 0.05, 1.0, DECK + 0.12, { alpha: k, blob: false, shadow: false });
   }
   return out;
 };
