@@ -127,7 +127,7 @@ Object.assign(FACE, {
   e_sad: { eye: ["small", "small"], brow: [-6, 3], mouth: "frown" },
   e_angry: { eye: ["lid", "lid"], brow: [6, -5], mouth: "teeth" },
   e_scared: { eye: ["shock", "shock"], brow: [-8, 0], mouth: "wave" },
-  e_surprised: { eye: ["shock", "shock"], brow: [-9, -8], mouth: "O" },
+  e_surprised: { eye: ["dot", "dot"], brow: [-9, -8], mouth: "O" },
   e_shy: { eye: ["happy", "happy"], brow: [-4, 1], mouth: "smirk" },
   e_thinking: { eye: ["dot", "dot"], brow: [-7, 1], mouth: "dash" },
   e_crying: { eye: ["squeeze", "squeeze"], brow: [-7, 4], mouth: "wave" },
@@ -396,7 +396,7 @@ export const romanFront = (p, key, opts = {}) => {
     };
     if (O.wear === "polo") { collar(O.trim); line([[0, 0.08], [0, 0.98]]); buttons(4, 0.3, 0.86); poly([[0.3, 0.38], [0.68, 0.38], [0.66, 0.58], [0.32, 0.58]], null, 1.6 * u); }
     if (O.wear === "stripes") { p.clip(tp, () => { for (const y of [0.36, 0.56, 0.76]) line([[-1.3, y], [1.3, y]], O.trim, 0.09 * h); }); line([[-0.34, 0], [0, 0.14], [0.34, 0]], INK, 2.4 * u); }
-    if (O.wear === "jacket") { poly([[-0.34, 0], [0.34, 0], [0.16, 1.02], [-0.16, 1.02]], O.inner); collar(O.tunic); line([[-0.34, 0.02], [-0.16, 1.02]]); line([[0.34, 0.02], [0.16, 1.02]]); for (const s of [-1, 1]) line([[s * 0.4, 0.68], [s * 0.76, 0.66]]); }
+    if (O.wear === "jacket") { poly([[-0.84, 0.95], [0.84, 0.95], [0.8, 1.18], [0.16, 1.2], [0, 1.08], [-0.16, 1.2], [-0.8, 1.18]], O.pants ?? "#34404d"); poly([[-0.34, 0], [0.34, 0], [0.17, 0.95], [-0.17, 0.95]], O.inner); collar(O.tunic); line([[-0.34, 0.02], [-0.17, 0.95]]); line([[0.34, 0.02], [0.17, 0.95]]); for (const s of [-1, 1]) line([[s * 0.4, 0.68], [s * 0.76, 0.66]]); }
     if (O.wear === "sando") { for (const s of [-1, 1]) poly([[s * 0.5, -0.02], [s * 1.2, 0.1], [s * 1.0, 0.44], [s * 0.66, 0.26]], skin); line([[-0.5, 0], [0, 0.26], [0.5, 0]], INK, 2.2 * u); }
     if (O.wear === "blouse") { skirt(O.skirt, 0.55, 1.12); line([[-0.36, 0.01], [0, 0.24], [0.36, 0.01]], O.trim, 3.2 * u); line([[-0.62, 0.7], [0.62, 0.7]], O.trim, 0.07 * h); buttons(3, 0.34, 0.58); }
     if (O.wear === "uniform") { skirt(O.skirt, 0.62, 1.1, true); collar(O.trim); poly([[0, 0.14], [-0.26, 0.06], [-0.24, 0.3]], O.ribbon); poly([[0, 0.14], [0.26, 0.06], [0.24, 0.3]], O.ribbon); poly([[0, 0.14], [0.16, 0.46], [0, 0.4], [-0.16, 0.46]], O.ribbon); }

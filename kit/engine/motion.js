@@ -67,7 +67,7 @@ export const alive = (f, seed = 1) => {
   const per = 110 + (seed * 29) % 50, n = Math.floor((f + seed * 17) / per), ph = ((f + seed * 17) % per) / 24;
   const side = (i) => [0, 1, -1, 0, -1, 1][(i + seed) % 6], look = (i) => [0, 0.8, 0, -0.8, 0][(i * 3 + seed) % 5];
   const e = M.smooth(ph), sway = lerp(side(n - 1 + 6), side(n), e);
-  return { bob: 0.008 * Math.sin((f + seed * 11) * 0.13), sway, headTilt: sway * -2.5 + Math.sin(f * 0.03 + seed),
+  return { bob: 0.008 * Math.sin((f + seed * 11) * 0.13), sway: 0, headTilt: Math.sin(f * 0.03 + seed),
     look: lerp(look(n - 1 + 5), look(n), M.smooth(((f + seed * 17) % per) / 6)), blink: blinkAt(f, seed) };
 };
 
