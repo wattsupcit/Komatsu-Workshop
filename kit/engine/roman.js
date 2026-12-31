@@ -583,6 +583,21 @@ export const lieCard = (p, outfit, opts = {}, { up = 0, blanket = "#3f7fb5", she
   p.stroke([[362, 778], [378, 890]], 22, sheet); // folded edge
 };
 
+/** Getting out of bed: st = outOfBed(...). One card, same placement as lieCard. */
+export const outOfBedCard = (p, outfit, st, { blanket = "#3f7fb5", sheet = "#f4efe4", wood = "#8a5d3b" } = {}) => {
+  const g = p.g, box = (x0, y0, x1, y1, c) => p.poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], c, 10);
+  box(-175, 640, -115, 975, wood); box(735, 800, 790, 975, wood); box(-130, 875, 750, 935, wood); box(-130, 835, 745, 885, sheet);
+  p.ell(15, 830, 135, 48, sheet, 10);
+  if (!st.out) {
+    g.save(); g.translate(420, 765); g.rotate(-Math.PI / 2 * (1 - st.up)); g.translate(-300, -650);
+    g.beginPath(); g.rect(-200, -200, 1000, 875); g.clip(); romanFront(p, outfit, st.o); g.restore(); p.rot = null;
+  }
+  const x = 345 + (st.out ? 250 : 45 * st.back); // blanket loosens, then lies pushed to the foot
+  p.poly([[x, 770 + (st.out ? 40 : 0)], [x + 90, 735 + (st.out ? 50 : 0)], [Math.max(x + 140, 590), 765], [700, 755], [755, 800], [760, 900], [x, 900]], blanket, 10);
+  p.stroke([[x + 17, 778 + (st.out ? 40 : 0)], [x + 33, 890]], 22, sheet);
+  if (st.out) { g.save(); g.translate(120, 0); romanFront(p, outfit, st.o); g.restore(); p.rot = null; }
+};
+
 /** Door, centred on its own card (the card's right side is shaded dark). Put it 0.765 m * scale to the screen right of the
  *  character, just behind, so the knob meets arm pose 'knob'. open: 0 shut, 1 open. Hinge on the right. */
 export const doorCard = (p, open = 0, color = "#9a5f36") => {

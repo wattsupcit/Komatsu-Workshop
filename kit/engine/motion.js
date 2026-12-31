@@ -175,6 +175,15 @@ export const inBed = (f, { toss, wake, seed = 1 } = {}) => {
   return { up: 0.012 * (breath + 1) + 0.09 * Math.abs(w), opts: { seed, expr: 'e_happy', blink: 1, headTilt: 9 * w, bob: 0.008 * breath } };
 };
 
+/** Get out of bed from f0 (72 frames): sit up, push the blanket back, sit on the edge, stretch, stand. Draw with T.outOfBedCard. */
+export const outOfBed = (f, f0, { seed = 1 } = {}) => {
+  const t = f - f0, up = M.smooth(ramp(t, 0, 18)), back = M.smooth(ramp(t, 14, 30)), out = t >= 30;
+  if (!out) return { out, up, back, o: { seed, expr: t < 4 ? 'e_happy' : 'e_surprised', blink: t < 4 ? 1 : blinkAt(f, seed), L: 'belly', R: 'belly' } };
+  const rise = M.smooth(ramp(t, 52, 70)), stretch = t >= 34 && t < 52;
+  return { out, up: 1, back: 1, o: { seed, expr: stretch ? 'e_thinking' : 'e_happy', blink: stretch ? 1 : blinkAt(f, seed),
+    sit: 0.9 * (1 - rise), tilt: 10 * Math.sin(Math.PI * rise), headTilt: stretch ? 7 : 0, ...(stretch ? { L: 'wave', R: 'wave' } : {}) } };
+};
+
 // ---------- daily life (spread over alive(); item = same object as for pickUp) ----------
 const toMouth = (f, f0, item, up, stay, down) => { const t = f - f0, k = M.smooth(ramp(t, 0, up)) * (1 - M.smooth(ramp(t, up + stay, up + stay + down)));
   return { k, o: { R: 'mouth', from: ['hang', 'hold'], k, item } }; };
