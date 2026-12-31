@@ -264,9 +264,9 @@ export const romanFront = (p, key, opts = {}) => {
     p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw + 3, INK);
     p.stroke([[ex0 - toe * 3 * u, ey0], [ex0 + toe * sl * u, ey0 + 0.5 * u]], sw, sandal);
     if (opts.slip) { // walang-pagpag: Mang Tonyo's green pair with red straps
-      const A = [ex0 - toe * 9 * u, ey0 + u], B = [ex0 + toe * 25 * u, ey0 + u];
+      const A = [ex0 - toe * 8 * u, ey0 - 6 * u], B = [ex0 + toe * 22 * u, ey0 - 6 * u];
       p.stroke([A, B], 23 * u + 5, INK); p.stroke([A, B], 23 * u, "#8dff6a");
-      p.stroke([[ex0 - toe * u, ey0 - u], [ex0 + toe * 8 * u, ey0 - 9 * u], [ex0 + toe * 14 * u, ey0]], 6.5 * u, "#ff2a1a");
+      p.stroke([[ex0 - toe * u, ey0 - 8 * u], [ex0 + toe * 8 * u, ey0 - 17 * u], [ex0 + toe * 15 * u, ey0 - 6 * u]], 6.5 * u, "#ff2a1a");
     }
     if (O.helmet) for (let k = 1; k <= 3; k++) p.stroke([[fx - 4 * u, fy - k * 0.07 * HH], [fx + 4 * u, fy - k * 0.07 * HH - 2 * u]], 2 * u, LEATHER);
   }
