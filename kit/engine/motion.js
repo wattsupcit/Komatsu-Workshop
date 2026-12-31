@@ -198,7 +198,8 @@ export const planCam = (shots, { DECK = 6, fps = 30, fov = 36, move = 32, near =
   const half = Math.tan((fov * Math.PI) / 360) * 0.5625, keys = [], report = [];
   let prev = null;
   for (const s of shots) {
-    const lo = Math.min(...s.on), hi = Math.max(...s.on);
+    const on = [...s.on, ...(s.to || [])]; // to = where someone walks during the hold, so they stay framed
+    const lo = Math.min(...on), hi = Math.max(...on);
     let x = (lo + hi) / 2, y = s.y ?? 0.95;
     const fit = Math.max(near, ((hi - lo) / 2 + 0.3) / (half * 0.85));
     let d, kind;
@@ -218,3 +219,15 @@ export const planCam = (shots, { DECK = 6, fps = 30, fov = 36, move = 32, near =
   }
   const camAt = oneTake(keys, move); camAt.report = report; return camAt;
 };
+
+// ---------- background people ----------
+/** People passing behind the cast. list = [{ look, x0, x1, start (frame), speed (m/s), z, bag }]. Keep z well behind the cast
+ *  (negative), use only where passersby make sense, and design the looks fresh per story: add them to the story's CAST
+ *  (modern: true) and register it in T.OUTFITS before calling. start and end x must be off screen if the walker appears or
+ *  leaves mid-video. Returns actors: out.push(...walkers(f, T, DECK, list)). */
+export const walkers = (f, T, DECK, list) => list.flatMap((w, i) => {
+  const s = w.s ?? 0.8, dir = Math.sign(w.x1 - w.x0), d = Math.max(0, f - (w.start || 0)) / 30 * (w.speed || 0.6);
+  if (f < (w.start || 0) || d > Math.abs(w.x1 - w.x0)) return [];
+  const gait = d / (0.54 * s), q = { ...alive(f, i + 3), seed: 70 + i, expr: 'neutral', gait, dir, amt: 1, facing: dir, look: dir, bob: bounce(gait), sway: 0, R: 'hang', ...(w.bag ? { bag: true } : {}) };
+  return [{ key: 'bg' + i + JSON.stringify(q, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)), draw: (p) => T.romanFront(p, w.look, q), x: w.x0 + dir * d, y: DECK, z: w.z ?? -1.2, s, tint: '#a59fb4' }];
+});
