@@ -1,12 +1,16 @@
-// Tita ang Tawag Niya sa Akin - Part 1. CAST + SETS STILLS DRAFT (acting and line-by-line camera come after boss OK).
-import { alive, planCam } from './motion.js';
+// Tita ang Tawag Niya sa Akin - Part 1. One take, lip sync.
+import { alive, planCam, talk, travel, bounce, surprise, cry, notice, gesture } from './motion.js';
+import { lipFor } from './lips.js';
 export const FPS = 30, TOTAL = 4386, DECK = 6;
 export const SHOTS = [{ id: 'take', a: 0, b: TOTAL - 1, light: 'dawn' }];
 export const shotAt = () => SHOTS[0];
 export const ALIVE = { rim: 0.4, wind: 1, clouds: 1, motes: 40, leaves: 0 };
 const L = (o) => ({ az: 25, el: 34, sky: '#c4c0dc', ground: '#7a6458', hemi: 1.3, sun: '#ffd2a0', sunI: 2.0, fog: '#d8c4bc', fogNear: 60, fogFar: 760, skyTop: '#6f86b8', skyHor: '#ffd0a0', sat: 1.05, waterDeep: '#3d5a86', waterShal: '#d99a6e', glint: '#ffe2a8', vig: 0.22, shadowExt: 20, ...o });
 export const LIGHTS = { dawn: L({}), cold: L({ sun: '#cfe0ff', sunI: 1.6, sky: '#b4c8e8', sat: 0.92, vig: 0.28 }), day: L({ sun: '#ffe0ae', sunI: 2.3, el: 44 }), night: L({ sun: '#ffb468', sunI: 1.3, sky: '#56608c', ground: '#3a2c30', hemi: 0.95, skyTop: '#141a38', skyHor: '#343a64', vig: 0.36 }) };
-export const lightFor = (S, f) => (f >= 2850 ? (f >= 3600 && f < 3900 ? LIGHTS.cold : LIGHTS.night) : f >= 1230 ? LIGHTS.day : f >= 660 ? LIGHTS.cold : LIGHTS.dawn);
+const mixC = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const blend = (a, b, t) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'number' ? v * (1 - t) + b[k] * t : mixC(v, b[k], t)]));
+const MOODS = [[0, 'dawn'], [25.2, 'cold'], [40.6, 'day'], [103.8, 'night']];
+export const lightFor = (S, f) => { let i = 0; while (i + 1 < MOODS.length && f >= MOODS[i + 1][0] * 30) i++; const L = LIGHTS[MOODS[i][1]]; if (!i) return L; const t = Math.min(1, (f - MOODS[i][0] * 30) / 45); return t < 1 ? blend(LIGHTS[MOODS[i - 1][1]], L, t) : L; };
 export const worldAt = () => ({ collapse: 0, banner: 'fall', bannerFall: -1, old: false, braceFall: 0, helmet: null });
 export const fxAt = () => [];
 
@@ -74,23 +78,104 @@ export const CAST = {
   ethan: { ...M, build: 0.95, brow: 'thin', top: 'quiff', eyeS: 1.35, wear: 'stripes', arm: 'short', tunic: '#e8eef6', trim: '#3f6aa0', skin: '#f3d0b4', pants: '#3f6aa0', shoes: '#f6f4ee', hair: '#d9a84e' },
 };
 
-// ---------------- stills blocking: one group per place ----------------
+// ---------------- camera: a move lands as each line starts ----------------
+const C0 = [-0.45, 0.45], CA = [29.6, 30.6], P3 = [59.3, 60.75], PNL = [59.3, 60.0], PML = [59.65, 60.45];
 export const camAt = planCam([
-  { t: 0, on: [-0.45, 0.45], wide: true }, { t: 22, on: [29.6, 30.6], wide: true },
-  { t: 41, on: [59.3, 60.7], wide: true }, { t: 95, on: [59.6, 60.4] }, { t: 120, on: [29.8, 30.4], wide: true },
+  { t: 0, on: C0, wide: true }, { t: 7.38, on: [-0.45, 0] },
+  { t: 13.91, on: [-0.45, -0.3], y: 0.75 }, { t: 17.88, on: [-0.1, 0.4] }, { t: 22.07, on: [-0.45, 0.7], wide: true },
+  { t: 25.9, on: CA, wide: true }, { t: 33.39, on: [29.65, 30.2] }, { t: 36.86, on: [30.0, 30.4] },
+  { t: 41.41, on: PNL, wide: true }, { t: 44.44, on: [59.3, 59.5] }, { t: 49.9, on: [59.9, 60.05], y: 0.75 }, { t: 52.26, on: PNL },
+  { t: 56.59, on: [59.3, 60.3], wide: true }, { t: 63.98, on: [59.95, 60.05], y: 0.7 }, { t: 66.49, on: PNL },
+  { t: 68.23, on: [59.6, 61.0], wide: true }, { t: 75.27, on: [60.6, 60.8] }, { t: 78.09, on: [59.0, 59.4], y: 0.85 },
+  { t: 80.36, on: [59.0, 59.2], y: 0.75 }, { t: 82.76, on: PNL }, { t: 85.03, on: [59.0, 59.2], y: 0.7 }, { t: 88.8, on: [60.6, 60.85] },
+  { t: 93.26, on: P3, wide: true }, { t: 99.26, on: PML }, { t: 105.14, on: [59.95, 60.4] },
+  { t: 108.17, on: [59.95, 60.05], y: 0.75 }, { t: 111.1, on: [59.95, 60.42] }, { t: 113.97, on: [59.95, 60.05], y: 0.7 },
+  { t: 116.29, on: PML, wide: true }, { t: 120.71, on: [60.0, 61.05], y: 1.1 }, { t: 129.46, on: [60.3, 60.55] }, { t: 133.69, on: [60.2, 60.95], y: 1.15 },
+  { t: 138.79, on: PML }, { t: 143.8, on: [59.95, 60.05], y: 0.7 },
 ]);
 export const dofAt = (f) => ({ focus: camAt(f).pos[2], cinf: 6 });
+
+// ---------------- props ----------------
+const box2 = (g, x, y, w, h, c, lw = 9, r = 10) => { g.fillStyle = c; g.strokeStyle = '#1c1420'; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); g.stroke(); };
+const phone = { draw: (p) => box2(p.g, 255, 440, 90, 160, '#201a26'), grip: [300, 560], s: 0.5 };
+const comb = { draw: (p) => { box2(p.g, 220, 470, 160, 40, '#e8c41f'); for (let x = 232; x < 370; x += 22) box2(p.g, x, 505, 10, 45, '#e8c41f', 6, 3); }, grip: [300, 500], s: 0.45 };
+const shoe = { draw: (p) => { box2(p.g, 200, 490, 200, 80, '#e0527f', 10, 40); box2(p.g, 200, 555, 210, 30, '#fbf6e8', 9, 12); box2(p.g, 265, 478, 20, 70, '#fbf6e8', 6, 6); }, grip: [300, 560], s: 0.45 };
+const plate = { draw: (p) => { box2(p.g, 190, 520, 220, 40, '#f6f2e8', 9, 20); box2(p.g, 235, 480, 130, 55, '#d99a4a', 9, 28); }, grip: [300, 550], s: 0.5 };
+const parcel = (p) => { const g = p.g; box2(g, 190, 830, 220, 145, '#c99a62'); box2(g, 285, 830, 30, 145, '#b8382c', 6, 2); };
+const bear = { draw: (p) => { box2(p.g, 240, 470, 120, 130, '#a9774a', 9, 50); box2(p.g, 252, 400, 96, 90, '#a9774a', 9, 45); }, grip: [300, 540], s: 0.45 };
+// Ma'am on the phone: a framed call picture beside Liza
+const call = (T, o) => (p) => { const g = p.g; box2(g, 110, 250, 380, 620, '#1f2a3e', 16, 40); g.save(); g.beginPath(); g.roundRect(135, 290, 330, 540, 18); g.clip(); g.fillStyle = '#a9c0d8'; g.fillRect(135, 290, 330, 540);
+  g.translate(300, 930); g.scale(0.9, 0.9); g.translate(-300, -975); T.romanFront(p, 'maam', o); g.restore(); p.rot = null; };
+const clip = (p) => { const g = p.g; g.save(); g.translate(232, 272); g.rotate(-0.5); box2(g, -30, -12, 60, 24, '#d8342c', 7, 12); g.restore(); };
+
+// ---------------- acting ----------------
+const S = (t) => Math.round(t * 30);
+const LINES = [['mia', 13.91, 17.63], ['liza', 17.88, 21.82], ['liza', 36.86, 41.16], ['mia', 41.41, 44.19], ['lola', 44.44, 49.65], ['mia', 49.9, 52.01], ['lola', 52.26, 56.34], ['mia', 63.98, 66.24], ['lola', 66.49, 67.98], ['liza', 75.27, 77.84], ['mia', 80.36, 82.51], ['lola', 82.76, 84.78], ['mia', 85.03, 88.55], ['liza', 88.8, 93.01], ['mia', 108.17, 110.85], ['liza', 111.1, 113.72], ['mia', 113.97, 116.04], ['maam', 120.71, 129.21], ['liza', 129.46, 133.44], ['maam', 133.69, 138.54], ['mia', 143.8, 145.96]];
 const rnd = (o) => JSON.stringify(o, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v));
-const clip = (p) => { const g = p.g; g.save(); g.translate(232, CLIP_Y); g.rotate(-0.5); g.fillStyle = '#d8342c'; g.strokeStyle = '#1c1420'; g.lineWidth = 7; g.beginPath(); g.roundRect(-30, -12, 60, 24, 12); g.fill(); g.stroke(); g.restore(); };
-const CLIP_Y = 272;
+const at = (f, list) => { let v = list[0][1]; for (const [t, x] of list) if (f >= S(t)) v = x; return v; };
+const speaking = (f, name, seed) => { for (const [who, a, b] of LINES) if (who === name && f >= S(a) && f < S(b)) return talk(f, S(a), S(b), seed); return {}; };
+const walking = (w) => (w.amt > 0 ? { gait: w.gait, dir: w.dir, amt: w.amt, facing: w.dir, look: w.dir, bob: bounce(w.gait, w.amt), sway: 0 } : {});
+const during = (f, a, b) => f >= S(a) && f < S(b);
+
 export const actorsAt = (f, T) => {
   Object.assign(T.OUTFITS, CAST);
   const out = [];
-  const put = (id, who, x, s, o, z = 0) => { const p2 = { ...alive(f, id.length + s * 10), seed: 40 + id.length, ...o }; out.push({ key: id + rnd(p2), draw: (p) => { T.romanFront(p, who, p2); if (who.startsWith('mia')) clip(p); }, x, y: DECK, z, s, tint: '#ffffff' }); };
-  if (f < 660) { put('liza', 'liza', 0.42, 1.0, { facing: -1, expr: 'e_sad', headTilt: 8 }); put('mia2', 'mia2', -0.45, 0.56, { facing: 1, expr: 'e_happy' }, 0.1); }
-  else if (f < 1230) { put('lizaw', 'lizaWork', 29.65, 1.0, { facing: 1, expr: 'e_sad', headTilt: 9 }); put('ethan', 'ethan', 30.55, 0.6, { facing: -1, expr: 'e_happy' }, 0.1); }
-  else if (f < 2850) { put('nena', 'nena', 59.3, 0.96, { facing: 1, expr: 'e_thinking' }); put('mia4', 'mia4', 60.0, 0.66, { facing: 1, expr: 'e_shy' }, 0.1); put('liza', 'liza', 60.75, 1.0, { facing: -1, expr: 'e_happy' }); }
-  else if (f < 3600) { put('liza', 'liza', 60.38, 1.0, { facing: -1, expr: 'e_happy', headTilt: 9 }); put('mia4', 'mia4', 59.65, 0.66, { facing: 1, expr: 'e_thinking' }, 0.1); }
-  else { put('maam', 'maam', 30.1, 1.02, { facing: -1, expr: 'e_scared' }); }
+  const person = (id, outfit, voice, x, s, seed, o, z = 0, w) => {
+    let q = { ...alive(f, seed), seed: 40 + seed, ...o, ...(voice ? speaking(f, voice, seed) : {}), ...(w ? walking(w) : {}) };
+    if (voice) q.lip = lipFor(voice, f);
+    out.push({ key: id + outfit + rnd({ ...q, item: q.item ? Object.keys(q.item).join() + (q.itemId || '') : 0 }), draw: (p) => { T.romanFront(p, outfit, q); if (outfit.startsWith('mia')) clip(p); }, x, y: DECK, z, s, tint: '#ffffff' });
+  };
+  const thing = (key, draw, x, s, z = 0, extra = {}) => out.push({ key, draw, x, y: DECK, z, s, tint: '#ffffff', ...extra });
+
+  // ---- airport ----
+  if (f < S(27)) {
+    const leave = travel(f, S(21.9), S(25.6), 0.42, 2.6);
+    person('liza', 'liza', 'liza', leave.x, 1.0, 1, { facing: -1, expr: at(f, [[0, 'e_sad'], [17.88, 'e_happy'], [21, 'e_crying']]), headTilt: during(f, 13.9, 21.8) ? 8 : 4 }, 0, leave);
+    person('mia', 'mia2', 'mia', -0.45, 0.56, 2, { facing: 1, expr: at(f, [[0, 'e_happy'], [22.5, 'e_thinking'], [24.5, 'e_sad']]) }, 0.1);
+  }
+  // ---- Canada ----
+  if (during(f, 22, 42.5)) {
+    person('lizaw', 'lizaWork', 'liza', 29.65, 1.0, 3, { facing: 1, expr: at(f, [[0, 'e_sad'], [29, 'e_happy'], [33.39, 'e_sad'], [39, 'e_crying']]), headTilt: 9, ...(during(f, 33.4, 41) ? { L: 'belly', R: 'reach' } : {}) });
+    person('ethan', 'ethan', null, 30.4, 0.6, 4, { facing: -1, expr: 'e_happy', R: 'hold', item: bear, ...(f >= S(35) ? { blink: 1, headTilt: 10 } : {}) }, 0.1);
+  }
+  // ---- province house ----
+  if (f >= S(40)) {
+    // Lola
+    if (f < S(93.3) + 40) {
+      const go = travel(f, S(93.3), S(96), 59.3, 58.0);
+      person('nena', 'nena', 'lola', go.x, 0.96, 5, { facing: 1, expr: at(f, [[0, 'e_thinking'], [44.44, 'e_happy'], [52.26, 'e_sad'], [56.59, 'e_thinking'], [66.49, 'e_happy'], [75, 'e_surprised'], [82.76, 'e_sad']]), ...(during(f, 44.4, 49.6) ? { headTilt: 7 } : {}) }, 0, go);
+    }
+    // Mia at four: beside Lola, then hides behind her, comes to Mama on the fifth night
+    const hide = travel(f, S(77.9), S(79.8), 60.0, 59.05, 0.66), come = travel(f, S(105.2), S(108), 59.05, 59.95, 0.66), w = f < S(105.2) ? hide : come;
+    const mx = f < S(93.3) ? hide.x : f < S(105.2) ? 59.65 + (f < S(99) ? -0.3 : 0.15) * 1 : come.x < 59.5 ? 59.8 : come.x;
+    let m = { facing: 1, expr: at(f, [[0, 'e_thinking'], [63.98, 'e_surprised'], [66.49, 'e_happy'], [75.27, 'e_scared'], [80.36, 'e_shy'], [85.03, 'e_scared'], [88.8, 'e_shy'], [99.26, 'e_thinking'], [105, 'e_shy'], [111.5, 'e_surprised'], [113.97, 'e_happy'], [118.4, 'e_surprised'], [129.5, 'e_thinking'], [138.79, 'e_sad'], [143.8, 'e_crying']]) };
+    if (during(f, 57, 75)) m = { ...m, R: 'hold', item: shoe };
+    person('mia', 'mia4', 'mia', f < S(93.3) ? hide.x : mx, 0.66, 2, m, during(f, 78.6, 93.3) ? -0.12 : 0.1, f < S(93.3) ? hide : null);
+    // shoe parcels pile up month after month
+    for (const [i, t] of [57, 58.6, 60.2, 61.8].entries()) if (during(f, t, 75)) thing('parcel' + i, parcel, 60.5 + (i % 2) * 0.3, 0.75, 0.05 + i * 0.05);
+    // Liza comes home
+    if (f >= S(68.2)) {
+      const home = travel(f, S(70), S(75), 62.1, 60.75), near = travel(f, S(99.3), S(101.5), 60.75, 60.42);
+      const lx = f < S(99.3) ? home.x : near.x;
+      let l = { facing: -1, expr: at(f, [[0, 'e_thinking'], [72, 'e_happy'], [80.36, 'e_surprised'], [83, 'e_sad'], [88.8, 'e_crying'], [93.26, 'e_sad'], [99.26, 'e_happy'], [116.29, 'e_happy'], [118.4, 'e_surprised'], [120.71, 'e_scared'], [129.46, 'e_crying'], [138.79, 'e_sad'], [143.8, 'e_crying']]) };
+      if (during(f, 75.27, 78)) l = { ...l, L: 'up', R: 'up' };
+      if (during(f, 80.36, 93)) l = { ...l, headTilt: 9 };
+      if (during(f, 99.26, 102.2)) l = { ...l, R: 'reach', L: 'hang' };
+      if (during(f, 101.5, 102.2)) l = { ...l, item: comb, itemId: 'comb' };
+      if (during(f, 102.2, 105.1)) l = { ...l, R: 'hold', item: plate, itemId: 'plate' };
+      if (f >= S(118.4)) l = { ...l, R: 'cheek', item: phone, itemId: 'phone' };
+      if (f >= S(138.79)) l = { ...l, R: 'hold', headTilt: 9 };
+      let extra = speaking(f, 'liza', 6); if (f >= S(118.4)) { delete extra.L; delete extra.R; delete extra.from; delete extra.k; }
+      const moving = f < S(99.3) ? home : near;
+      let q = { ...alive(f, 8), seed: 41, ...l, ...extra, ...walking(moving), lip: lipFor('liza', f) };
+      if (f >= S(118.4)) q = { ...q, L: 'hang', R: 'hold', from: undefined, k: undefined };
+      out.push({ key: 'lizah' + rnd({ ...q, item: q.itemId || 0 }), draw: (p) => T.romanFront(p, 'liza', q), x: lx, y: DECK, z: 0, s: 1.0, tint: '#ffffff' });
+    }
+    for (const [a, b] of [[120.3, 129.4], [133.2, 138.8]]) if (during(f, a, b)) {
+      const k = Math.min(1, (f - S(a)) / 14, (S(b) - f) / 14);
+      const o = { ...alive(f, 9), seed: 52, expr: a > 130 ? 'e_thinking' : 'e_scared', ...speaking(f, 'maam', 1), lip: lipFor('maam', f) };
+      out.push({ key: 'call' + rnd(o), draw: call(T, o), x: 61.05, y: DECK + 0.55, z: 0.1, s: 0.78, tint: '#ffffff', alpha: k, blob: false, shadow: false });
+    }
+  }
   return out;
 };
