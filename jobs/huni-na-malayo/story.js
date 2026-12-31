@@ -6,7 +6,7 @@ export const SHOTS = [{ id: 'take', a: 0, b: TOTAL - 1, light: 'moon' }];
 export const shotAt = () => SHOTS[0];
 export const ALIVE = { rim: 0.4, wind: 1, clouds: 0, motes: 40, leaves: 0 };
 const L = (o) => ({ az: -30, el: 36, sky: '#7a88b8', ground: '#3a3040', hemi: 1.15, sun: '#a9c4ff', sunI: 1.4, fog: '#1c2444', fogNear: 30, fogFar: 300, skyTop: '#070b1f', skyHor: '#263260', sat: 1.0, waterDeep: '#1d2a46', waterShal: '#34486a', glint: '#a9c4ff', vig: 0.34, shadowExt: 14, ...o });
-export const LIGHTS = { moon: L({}), lamp: L({ sun: '#ffb060', sunI: 1.5, sky: '#6a6290', ground: '#4a3028', hemi: 1.0, el: 30, vig: 0.4 }), dark: L({ sun: '#c88450', sunI: 0.9, sky: '#3e4470', ground: '#241a22', hemi: 0.8, el: 26, vig: 0.52, sat: 0.9 }) };
+export const LIGHTS = { moon: L({}), lamp: L({ sun: '#ffbc70', sunI: 2.1, sky: '#a89ab8', ground: '#8a6248', hemi: 1.75, az: 20, el: 40, vig: 0.34, sat: 1.05 }), dark: L({ sun: '#d09058', sunI: 1.3, sky: '#6a70a8', ground: '#4a3440', hemi: 1.25, az: 20, el: 34, vig: 0.46, sat: 0.95 }) };
 const mixC = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const blend = (a, b, t) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'number' ? v * (1 - t) + b[k] * t : mixC(v, b[k], t)]));
 const MOODS = [[0, 'moon'], [3.4, 'lamp'], [46.6, 'dark']];
@@ -31,7 +31,7 @@ const outside = (k) => {
   k.stones(90); for (let i = 0; i < 50; i++) k.tuft((k.pick([-1, 1])) * k.vary(1.3, 0.8), k.vary(1, 1) - 0.5);
 };
 const inside = (k) => {
-  const { THREE } = k;
+  const { THREE, mesh } = k; const before = [];
   k.flat(9, 9, '#8a6a40', 0, 1, 0.01); for (let x = -4.2; x < 4.3; x += 0.22) k.flat(0.018, 9, '#5a4026', x, 1, 0.018);
   k.box(9, 6, 0.1, '#7a5e38', 0, 3, -2.3);
   for (let x = -4.2; x < 4.3; x += 0.19) k.cyl(0.035, 0.035, 3.0, k.pick(['#a8854c', '#9a7842', '#b69458']), x, 1.5, -2.22);
@@ -50,12 +50,13 @@ const inside = (k) => {
   // banig mat
   k.flat(1.5, 1.15, '#c9a85c', -0.6, -0.15, 0.024); for (let i = -4; i <= 4; i++) k.flat(0.05, 1.15, i % 2 ? '#8a3a34' : '#4f6a3a', -0.6 + i * 0.16, -0.15, 0.03);
   // gasera on a low bench
-  k.table(0.12, -0.85, 0.44, '#6e4a2c', 0.3); k.cyl(0.07, 0.09, 0.07, '#9a7a3a', 0.12, 0.37, -0.85); k.cyl(0.05, 0.065, 0.14, '#ffe2a0', 0.12, 0.47, -0.85); k.ball(0.035, '#fff0b0', 0.12, 0.49, -0.83, 0.8, 1.7, 0.8); k.cyl(0.045, 0.045, 0.03, '#9a7a3a', 0.12, 0.56, -0.85);
+  k.table(-0.12, 0.2, 0.3, '#8a6238', 0.16);
   // things on the wall
   k.box(0.7, 0.05, 0.2, '#5a4026', -1.25, 1.75, -2.08); k.cyl(0.1, 0.12, 0.22, '#c0653a', -1.42, 1.89, -2.08); k.cyl(0.07, 0.07, 0.16, '#a9d4e8', -1.12, 1.86, -2.08);
   k.box(0.012, 0.5, 0.012, '#2a1c18', -1.15, 2.55, -1.95); k.ball(0.17, '#b59a6a', -1.15, 2.25, -1.95, 1, 0.8, 0.6);
   const basket = k.mesh(new THREE.TorusGeometry(0.2, 0.035, 8, 18), '#a8854c', 2.45, 1.7, -2.05); basket.castShadow = false;
   k.pot(-1.75, -1.3, 0.8); k.slippers(0.75, 0.55, '#5a3a5a'); k.cyl(0.16, 0.13, 0.24, '#b59a6a', 2.25, 0.12, -1.4);
+  const probe = mesh(new THREE.BoxGeometry(0.001, 0.001, 0.001), '#000000', 0, -1, 0); probe.parent.children.forEach((m) => { if (m.isMesh && Math.abs(m.position.x - probe.position.x) < 6) m.castShadow = false; });
 };
 export const SETS = [{ x: 0, seed: 517, build: outside }, { x: 30, seed: 523, build: inside }];
 
@@ -81,18 +82,25 @@ export const camAt = planCam([
   { t: 43.93, on: [29.35, 29.5], y: 0.8 },
   { t: 47.2, on: [31.15, 31.35], y: 1.0, wide: true },
   { t: 49.71, on: [31.2, 31.3], y: 1.2 },
-  { t: 52.68, on: [28.95, 29.55], y: 0.9, wide: true },
+  { t: 52.68, on: [28.95, 29.55], y: 0.85 },
 ], { near: 4.4 });
 export const dofAt = (f) => ({ focus: camAt(f).pos[2], cinf: 6 });
 
 // ---------------- props and creatures ----------------
 const INK = '#1c1420';
+const gasera = (p) => { const g = p.g; const r = g.createRadialGradient(300, 800, 10, 300, 800, 290); r.addColorStop(0, 'rgba(255,200,90,0.6)'); r.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = r; g.beginPath(); g.arc(300, 800, 290, 0, 7); g.fill(); p.poly([[245, 975], [355, 975], [330, 905], [270, 905]], '#b08a3a', 10); p.poly([[268, 905], [332, 905], [345, 820], [318, 740], [282, 740], [255, 820]], '#ffe8b0', 9); p.poly([[300, 770], [322, 838], [300, 868], [278, 838]], '#ff9a2a', 5); p.ell(300, 738, 36, 12, '#b08a3a', 8); };
 const bolo = { draw: (p) => { p.poly([[285, 560], [318, 560], [320, 480], [283, 480]], '#6e4a2c', 9); p.poly([[283, 482], [322, 482], [352, 250], [318, 215], [288, 300]], '#c9d2dc', 9); }, grip: [300, 525], s: 0.62 };
-const garlic = (p) => { for (const x of [225, 375]) { p.stroke([[x, 300], [x, 500]], 8, '#6e5430'); for (let i = 0; i < 4; i++) p.ell(x + (i % 2 ? 18 : -18), 350 + i * 45, 28, 26, '#f4efe0', 8); } };
+const garlic = (p) => { for (const x of [225, 375]) { p.stroke([[x, 270], [x, 520]], 11, '#8a7a3a'); for (let i = 0; i < 4; i++) { const cx = x + (i % 2 ? 24 : -24), cy = 350 + i * 52; p.poly([[cx, cy - 40], [cx + 15, cy - 18], [cx + 33, cy + 8], [cx + 20, cy + 29], [cx - 20, cy + 29], [cx - 33, cy + 8], [cx - 15, cy - 18]], '#f2e8e4', 8); p.stroke([[cx, cy - 22], [cx - 8, cy + 24]], 5, '#b890a8'); } } };
 const salt = (p) => { for (let i = 0; i < 17; i++) p.ell(150 + i * 19, 962 + (i % 3) * 5, 15, 9, '#f6f6fa', 4); };
 const moon = (p) => { const g = p.g; g.fillStyle = '#f4f0d0'; g.beginPath(); g.arc(300, 600, 170, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(380, 550, 160, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; };
-const lurker = (flap) => (p) => { p.poly([[300, 560], [120, 470 - flap], [40, 600 - flap], [130, 640], [90, 760], [200, 710], [230, 850], [370, 850], [400, 710], [510, 760], [470, 640], [560, 600 - flap], [480, 470 - flap]], '#0b0a16', 6); p.ell(300, 590, 90, 100, '#0b0a16', 0); for (const x of [266, 334]) p.ell(x, 585, 17, 9, '#ff5a2a', 0); };
+const lurker = (flap) => (p) => { const k = '#0b0a16';
+  p.poly([[180, 700], [190, 560], [250, 500], [340, 490], [420, 540], [455, 640], [430, 720], [360, 690], [250, 700]], k, 6);
+  p.ell(225, 540, 75, 80, k, 0);
+  for (const [x, y] of [[150, 660], [165, 720], [205, 750], [260, 690], [300, 640]]) p.stroke([[225, 490], [x + 20, y - 110 + flap], [x, y + flap]], 11, k);
+  for (const [a, b] of [[[380, 600], [500, 560 - flap]], [[330, 640], [110, 760]]]) { p.stroke([a, [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 60], b], 24, k); for (const d of [-24, 0, 24]) p.stroke([b, [b[0] + d, b[1] + 55]], 8, k); }
+  for (const x of [200, 252]) p.ell(x, 548, 13, 7, '#ff5a2a', 0); };
 const tongue = (len, wig, cut) => (p) => { const n = 16, pts = []; for (let i = 0; i <= n; i++) { const u = i / n; pts.push([300 + Math.sin(u * 9 + wig) * 26 * u, 62 + (len - 62) * u]); } p.stroke(cut ? pts.slice(0, 7) : pts, 17, INK); p.stroke(cut ? pts.slice(0, 7) : pts, 8, '#b8324a'); };
+const slash = (p) => { const g = p.g; g.lineCap = 'round'; for (const [w, c] of [[46, 'rgba(190,220,255,0.55)'], [16, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(360, 620, 250, Math.PI * 0.9, Math.PI * 1.45); g.stroke(); } };
 const eyes = (open) => (p) => { const g = p.g; const r = g.createRadialGradient(300, 560, 40, 300, 560, 290); r.addColorStop(0, 'rgba(6,4,12,0.96)'); r.addColorStop(0.62, 'rgba(6,4,12,0.85)'); r.addColorStop(1, 'rgba(6,4,12,0)'); g.fillStyle = r; g.beginPath(); g.ellipse(300, 600, 250, 330, 0, 0, 7); g.fill(); for (const x of [240, 360]) { g.fillStyle = '#ffd23a'; g.beginPath(); g.ellipse(x, 480, 38, 24 * open + 1, x < 300 ? 0.25 : -0.25, 0, 7); g.fill(); g.fillStyle = '#200808'; g.beginPath(); g.ellipse(x, 480, 6, 22 * open + 0.5, 0, 0, 7); g.fill(); } };
 
 // ---------------- acting ----------------
@@ -108,8 +116,12 @@ const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const onBanig = (T, o) => (p) => {
   const g = p.g;
   g.save(); g.translate(0, 225); g.beginPath(); g.rect(-200, -400, 1000, 1070); g.clip(); T.romanFront(p, 'liza2', o); g.restore(); p.rot = null;
-  p.poly([[175, 885], [215, 835], [240, 870], [262, 810], [300, 790], [345, 815], [368, 868], [405, 840], [450, 890], [470, 975], [140, 975]], '#3f6a8a', 10);
-  p.stroke([[215, 915], [425, 915]], 16, '#e8e2d0'); p.stroke([[185, 950], [440, 950]], 10, '#e8e2d0');
+  // round pregnant belly with her hands on it, then the kumot
+  p.ell(300, 805, 100, 80, '#e8d27a', 9);
+  if (o.L === 'belly') p.ell(228, 815, 21, 21, '#d29a6e', 8);
+  if (o.R === 'belly') p.ell(372, 815, 21, 21, '#d29a6e', 8);
+  p.poly([[195, 875], [255, 858], [300, 866], [345, 858], [405, 875], [455, 915], [472, 975], [128, 975], [145, 915]], '#3f6a8a', 10);
+  p.stroke([[190, 912], [410, 912]], 16, '#e8e2d0'); p.stroke([[158, 950], [442, 950]], 10, '#e8e2d0');
 };
 
 export const actorsAt = (f, T) => {
@@ -120,7 +132,7 @@ export const actorsAt = (f, T) => {
   if (f < S(6)) {
     card('moon', moon, 1.7, 3.3, -9, 1.5);
     const flap = Math.round(14 * Math.sin(f * 0.16));
-    card('roof' + flap, lurker(flap), 0.25, 2.35 + 0.03 * Math.sin(f * 0.08), -2.0, 0.62, { alpha: clamp01(f / 25) });
+    card('roof' + flap, lurker(flap), 0.2, 2.1 + 0.03 * Math.sin(f * 0.08), -2.0, 0.95, { alpha: clamp01(f / 25) });
   }
   // ---- Liza ----
   let q = { ...alive(f, 1), seed: 41, facing: 1, look: 0.6, expr: at(f, [[0, 'e_thinking'], [11.3, 'e_scared'], [18, 'e_thinking'], [24.86, 'e_shy'], [27, 'e_happy'], [29.5, 'e_scared'], [43.93, 'e_happy'], [50.5, 'e_thinking'], [52.4, 'e_scared']]), L: 'belly', R: 'belly', ...speaking(f, 'Liza', 2) };
@@ -131,7 +143,7 @@ export const actorsAt = (f, T) => {
   card('liza' + rnd(q), onBanig(T, q), 29.4, 0, 0, 0.92, { tint: f >= S(46.6) ? '#c4aaa4' : '#f0dcc8' });
   // ---- Lola ----
   const toDoor = travel(f, S(21.6), S(23.4), 30.25, 31.1, 0.92), back = travel(f, S(25.2), S(27.6), 31.1, 30.2, 0.92), leave = travel(f, S(44.2), S(46.8), 30.2, 31.25, 0.92);
-  const w = f < S(25.2) ? toDoor : f < S(44.2) ? back : leave, x = w.x - 0.4 * clamp01((f - S(37.3)) / 40) * (1 - clamp01((f - S(42.6)) / 40));
+  const w = f < S(25.2) ? toDoor : f < S(44.2) ? back : leave, x = w.x - 0.1 * clamp01((f - S(37.3)) / 40) * (1 - clamp01((f - S(42.6)) / 40));
   let n = { ...alive(f, 5), seed: 45, facing: -1, look: -0.5, expr: at(f, [[0, 'e_thinking'], [15.68, 'e_happy'], [20.22, 'e_thinking'], [28.9, 'e_angry'], [33, 'e_surprised'], [37.3, 'e_angry'], [41, 'e_thinking'], [47.2, 'e_scared']]), ...speaking(f, 'Lola', 3) };
   if (during(f, 20.3, 21.7)) n = { ...n, R: 'up', facing: 1, look: 0.6, from: ['hang', 'hang'], k: clamp01((f - S(20.3)) / 14) };
   if (during(f, 23.4, 25.1)) n = { ...n, sit: 0.7, crouch: true, tilt: 9, R: 'down' };
@@ -142,6 +154,7 @@ export const actorsAt = (f, T) => {
   if (f >= S(47.2)) n = { ...n, facing: f >= S(49.71) ? -1 : 1, look: f >= S(49.71) ? -0.8 : 0.9, R: 'hang', L: 'hang', from: undefined, k: undefined, sway: 0, bob: 0 };
   n.lip = lipFor('Lola', f);
   card('iska' + rnd({ ...n, item: n.item ? 1 : 0 }), (p) => { T.romanFront(p, 'iska', n); if (!n.sit) { p.stroke([[232, 432], [270, 500], [300, 545]], 30, '#6b4426'); p.stroke([[368, 432], [330, 500], [300, 545]], 30, '#6b4426'); } }, x, 0, -0.1, 0.92, { tint: f >= S(46.6) ? '#c4aaa4' : '#f0dcc8', blob: true, shadow: true });
+  card('gasera' + (f % 12 < 6 ? 0 : 1), gasera, 29.88, 0.17, 0.2, 0.55 + (f % 12 < 6 ? 0 : 0.004), { tint: '#ffffff' });
   // ---- garlic at the window, salt at the door ----
   if (f >= S(21.3)) card('garlic', garlic, 30.45, 0.85, -1.95, 1.0, { tint: '#e8d8c4' });
   if (f >= S(24.1)) card('salt', salt, 31.45, 0.02, -1.6, 0.9);
@@ -150,6 +163,7 @@ export const actorsAt = (f, T) => {
     const grow = clamp01((f - S(32.6)) / 110), cut = f >= S(39.7), len = Math.round(90 + 670 * grow), wig = Math.round(f * 0.14 * 10) / 10;
     card('tongue' + len + wig + cut, tongue(len, wig, cut), 29.31, 0.95 + (cut ? (f - S(39.7)) * 0.05 : 0), -1.0, 1.0, { alpha: cut ? clamp01(1 - (f - S(40.4)) / 20) : 1 });
   }
+  if (during(f, 39.55, 39.95)) card('slash', slash, 29.4, 0.9, -0.6, 0.8, { alpha: clamp01(1 - (f - S(39.7)) / 8) });
   // ---- it flies off past the window ----
   if (during(f, 40.5, 43.2)) { const u = (f - S(40.5)) / 80, flap = Math.round(40 * Math.sin(f * 0.6)); card('fly' + flap, lurker(flap), 29.5 + u * 1.7, 1.75 + u * 1.2, -1.85, 0.55, { alpha: clamp01(1.2 - u) }); }
   // ---- last beat: something beside her ----
