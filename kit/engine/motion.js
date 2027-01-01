@@ -137,7 +137,7 @@ export const putDown = (f, f0, item) => {
 
 /** Which way a walk looks on screen: +1 right, -1 left, for a move from [x,z] to [x,z] seen by camera C = camAt(f).
  *  travel().dir only knows the world axis it was given, so ALWAYS pass this as dir (and facing) or the character
- *  moonwalks. There is no walk toward/away from the camera yet: keep walks mostly across the screen. */
+ *  moonwalks. For walks in any direction (toward/away from the camera too) use walkPath. */
 export const screenDir = (C, from, to) => Math.sign((to[0] - from[0]) * -(C.look[2] - C.pos[2]) + (to[1] - from[1]) * (C.look[0] - C.pos[0])) || 1;
 
 /** ONE-TAKE CAMERA (owner approved 2026-12-29), planCam builds on this.
@@ -276,4 +276,26 @@ export const wordAt = (words, word, nth = 1) => {
   const hit = words.filter((w) => clean(w.word) === clean(word))[nth - 1];
   if (!hit) throw new Error('wordAt: no word "' + word + '" #' + nth);
   return hit.start;
+};
+
+/** WALK ANYWHERE on the floor. keys = [{ f, x, z }]: between two keys the character walks that straight line
+ *  (same x,z twice = stand). Route keys around furniture using the floor plan. C = camAt(f). Returns
+ *  { x, z, opts }: put x, z on the actor and spread opts into romanFront. Picks side, front or back view. */
+export const walkPath = (f, keys, C, s = 1) => {
+  const cyc = 4 * 60 * 0.00225 * s;
+  let done = 0, x = keys[0].x, z = keys[0].z, o = { amt: 0, facing: 0, look: 0 };
+  for (let i = 0; i + 1 < keys.length; i++) {
+    const a = keys[i], b = keys[i + 1], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
+    if (f >= b.f) { done += len; x = b.x; z = b.z; continue; }
+    if (f < a.f || !len) break;
+    const u = (f - a.f) / (b.f - a.f), d = len * u;
+    x = a.x + dx * u; z = a.z + dz * u;
+    const cx = C.pos[0] - x, cz = C.pos[2] - z, toward = (dx * cx + dz * cz) / (len * (Math.hypot(cx, cz) || 1));
+    const depth = Math.abs(toward) > 0.64, dir = depth ? 1 : screenDir(C, [a.x, a.z], [b.x, b.z]);
+    const gait = (done + d) / cyc, amt = clamp(Math.min(d, len - d) / (cyc * 0.3));
+    o = { gait, dir, amt, depth, back: depth && toward < 0, facing: depth ? 0 : dir, look: depth ? 0 : dir,
+      bob: bounce(gait) * amt, sway: depth ? 0.35 * Math.sin(gait * Math.PI * 2) * amt : 0 };
+    break;
+  }
+  return { x, z, opts: o };
 };
