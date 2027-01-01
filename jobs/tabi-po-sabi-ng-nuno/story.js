@@ -50,7 +50,7 @@ export const camAt = planCam([
   { t: 7.51, on: [AX, NX + 0.2], y: 0.7, wide: true }, { t: 11.34, on: [NX, MX], who: MX, y: 1.2 },
   { t: 13.75, on: [NX, MX], who: NX + 0.05, y: 0.55 }, { t: 15.73, on: [0.5], prop: { x: 0.5, y: 0.42, z: 0.4, dist: 1.25 } },
   { t: 19.23, on: [NX, MX], who: 0.85, y: 1.15 }, { t: 22.29, on: [NX, MX], who: NX, y: 0.6 },
-  { t: 25.37, on: [NX, MX], who: 0.8, y: 1.05 }, { t: 27.86, on: [-1.5, 1.55], y: 0.75, wide: true },
+  { t: 25.37, on: [NX, MX], who: 0.8, y: 1.05 }, { t: 27.86, on: [-1.25, 1.35], y: 0.75, wide: true },
 ]);
 export const dofAt = (f) => ({ focus: Math.hypot(...camAt(f).pos.map((v, i) => v - camAt(f).look[i])), cinf: 5 });
 
