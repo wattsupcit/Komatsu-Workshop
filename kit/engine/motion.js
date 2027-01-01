@@ -186,7 +186,37 @@ export const usePhone = (f, f0, item) => { const k = M.smooth(ramp(f, f0, f0 + 1
 export const openDoor = (f, f0) => ({ open: M.smooth(ramp(f, f0 + 16, f0 + 44)), opts: f < f0 ? {} :
   { R: 'knob', from: ['hang', 'hang'], k: M.smooth(ramp(f, f0, f0 + 14)) * (1 - M.smooth(ramp(f, f0 + 30, f0 + 46))) } });
 
-/** CAMERA PLANNER (owner rule): one take, glide, STOP, hold. A move LANDS as each new line starts; mostly push-ins.
+// ---------- FLY CAMERA (boss 2027-01-01): full Stick3D-Pack camera mechanics, port of heistCam.js ----------
+// One Catmull-Rom path through many keys. No cuts, no holds unless two keys are identical. y is height above DECK.
+const crv = (a, b, c, d, u) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u);
+/** Follow an actor: a key's pos or look = followActor('name', [dx, dy, dz]), relative to their chest. */
+export const followActor = (who, off = [0, 0, 0]) => ({ who, off });
+/** Orbit an actor from angle a0 to a1 (radians, 0 = front). Spread into the keys list. Keep within +-1.2: cards are flat. */
+export const orbit = (t0, t1, who, { a0 = -0.8, a1 = 0.8, r = 3.8, h = 0.5, fov = 46 } = {}) =>
+  [0, 1, 2, 3, 4].map((i) => { const u = i / 4, a = a0 + (a1 - a0) * u; return [t0 + (t1 - t0) * u, followActor(who, [r * Math.sin(a), h, r * Math.cos(a)]), followActor(who), fov, 0]; });
+/** keys = [[t seconds, pos, look, fov, roll radians]]; track = { name: (t) => [x, y above DECK, z] } (feet);
+ *  shakes = [[t, strength]] impact shakes. Returns camAt(f). */
+export const flyCam = (keys, { track = {}, shakes = [], DECK = 6, fps = 30 } = {}) => {
+  const K = [keys[0], ...keys, keys[keys.length - 1]];
+  const res = (p, t) => {
+    if (Array.isArray(p)) return [p[0], DECK + p[1], p[2]];
+    if (!track[p.who]) throw new Error('flyCam: no track for ' + p.who);
+    const a = track[p.who](t); return [a[0] + p.off[0], DECK + a[1] + 0.8 + p.off[1], a[2] + p.off[2]];
+  };
+  const camAt = (f) => {
+    const t = f / fps; let i = 1; while (i < K.length - 3 && t >= K[i + 1][0]) i++;
+    const q = [K[i - 1], K[i], K[i + 1], K[i + 2]], u = clamp((t - q[1][0]) / (q[2][0] - q[1][0] || 1));
+    const v = (j) => { const P = q.map((k) => res(k[j], t)); return [0, 1, 2].map((n) => crv(P[0][n], P[1][n], P[2][n], P[3][n], u)); };
+    const pos = v(1), look = v(2);
+    for (const [s, k = 1] of shakes) if (t > s && t < s + 0.55) { const a = Math.exp(-(t - s) / 0.16) * 0.09 * k; pos[0] += a * Math.sin(t * 91); pos[1] += a * Math.sin(t * 77 + 1); pos[2] += a * Math.sin(t * 63 + 2); }
+    pos[1] = Math.max(DECK + 0.3, pos[1]);
+    return { pos, look, fov: Math.max(14, crv(...q.map((k) => k[3] ?? 46), u)), roll: crv(...q.map((k) => k[4] ?? 0), u), flash: 0 };
+  };
+  camAt.report = keys.map(([t, , look]) => { const x = Array.isArray(look) ? look[0] : track[look.who](t)[0]; return { t, who: x, follow: x }; });
+  return camAt;
+};
+
+/** LEGACY, only so older episodes still render. New videos use flyCam. Was:: one take, glide, STOP, hold. A move LANDS as each new line starts; mostly push-ins.
  *  shots = [{ t: second the line starts, on: [x of everyone who must be in frame], y: look height above DECK,
  *    who: speaker x (push in on them), follow or to: where someone walks during the hold, wide: true (new place/person/reveal),
  *    prop: { x, y, z, dist } (macro on a prop) }]

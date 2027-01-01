@@ -489,7 +489,7 @@ window.renderFrame = (f) => {
   const front = sp.z < 0; sp.applyMatrix4(camera.projectionMatrix);
   dofU.sunUv.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); dofU.rays.value = front ? (L.el < 20 ? 0.45 : 0.18) : 0; dofU.rayCol.value.set(L.sun);
   // motion blur only on fast camera swoops
-  const Cp = camAt(Math.max(0, f - 1)), dx = C.pos[0] - Cp.pos[0], dy = C.pos[1] - Cp.pos[1], v = Math.hypot(dx, dy);
+  const Cp = camAt(Math.max(0, f - 1)), dx = C.pos[0] - Cp.pos[0], dy = C.pos[1] - Cp.pos[1], v = Math.hypot(dx, dy, C.pos[2] - Cp.pos[2]);
   const k = v > 0.12 ? Math.min(0.04, (v - 0.12) * 0.15) / v : 0; dofU.mb.value.set(dx * k, dy * k);
   renderer.setRenderTarget(null); renderer.render(dofScene, fsCam);
   return true;
