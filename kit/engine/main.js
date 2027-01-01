@@ -4,7 +4,7 @@ import * as P from './paint.js';
 import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt } from './story.js';
 import * as STORY from './story.js';
 import { buildSets } from './sets.js';
-// optional "alive" effects: a story turns them on with  export const ALIVE = { rim, wind, clouds, motes, leaves }  (no ALIVE = old look)
+// optional "alive" effects: a story turns them on with export const ALIVE = { rim, wind, clouds, motes, leaves } (no ALIVE = old look)
 const ALIVE = STORY.ALIVE || {};
 const trees = [];
 
@@ -17,7 +17,10 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(40, W / H, 0.08, 1500);
+const isClosedSet = !!(STORY.SETS && STORY.SETS.length && STORY.SETS.every((s) => s.noBackdrop));
+const CAM_NEAR = STORY.CAM_NEAR ?? 0.15;
+const CAM_FAR = STORY.CAM_FAR ?? (isClosedSet ? 120 : 1500);
+const camera = new THREE.PerspectiveCamera(40, W / H, CAM_NEAR, CAM_FAR);
 const rx = (a) => a * Math.PI / 180;
 
 // ---------- materials ----------
@@ -61,7 +64,7 @@ const waterNd = new THREE.ShaderMaterial({
 
 // ---------- helpers ----------
 const add = (geo, mat, x = 0, y = 0, z = 0, parent = scene, opts = {}) => {
-  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = opts.cast ?? true; m.receiveShadow = true; parent.add(m); return m;
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = opts.cast ?? true; m.receiveShadow = opts.receive ?? true; parent.add(m); return m;
 };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const uvScale = (geo, su, sv) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); return geo; };
@@ -75,13 +78,14 @@ const tbox = (w, h, d, t = 2) => {
 
 // ---------- sky ----------
 const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, sunCol: { value: new THREE.Color() }, sunSize: { value: 0 } };
-const sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 16), new THREE.ShaderMaterial({
+const skyRadius = Math.min(1200, CAM_FAR * 0.8);
+const sky = new THREE.Mesh(new THREE.SphereGeometry(skyRadius, 32, 16), new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
   fragmentShader: `uniform vec3 top, hor, sunDir, sunCol; uniform float sunSize; varying vec3 vP;
-    void main(){ float h = clamp(vP.y,0.,1.); vec3 c = mix(hor, top, pow(h, .55)); if(vP.y<0.) c = hor;
-      float s = dot(normalize(vP), normalize(sunDir)); c += sunCol * (smoothstep(1.-sunSize, 1.-sunSize*.6, s) + .35*pow(max(s,0.), 24.)*step(.001,sunSize));
-      gl_FragColor = vec4(c,1.); }`,
+  void main(){ float h = clamp(vP.y,0.,1.); vec3 c = mix(hor, top, pow(h, .55)); if(vP.y<0.) c = hor;
+  float s = dot(normalize(vP), normalize(sunDir)); c += sunCol * (smoothstep(1.-sunSize, 1.-sunSize*.6, s) + .35*pow(max(s,0.), 24.)*step(.001,sunSize));
+  gl_FragColor = vec4(c,1.); }`,
 }));
 sky.userData.sky = true; scene.add(sky);
 
@@ -100,21 +104,21 @@ const waterU = { t: { value: 0 }, deep: { value: new THREE.Color('#2f6f8f') }, s
 const waterMat = new THREE.ShaderMaterial({
   uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...waterU }, fog: true,
   vertexShader: `#include <fog_pars_vertex>
-    varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vec4 mvPosition = viewMatrix*w; gl_Position = projectionMatrix*mvPosition;
-    #include <fog_vertex>
-    }`,
+  varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vec4 mvPosition = viewMatrix*w; gl_Position = projectionMatrix*mvPosition;
+  #include <fog_vertex>
+  }`,
   fragmentShader: `#include <fog_pars_fragment>
-    uniform float t; uniform vec3 deep, shal, glint; varying vec3 vW;
-    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
-    float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
-    void main(){ vec2 p = vW.xz*vec2(.35,.12) + vec2(0., -t*.25);
-      float n = noise(p) * .6 + noise(p*2.3 + 7.) * .4; float edge = smoothstep(10., 17., abs(vW.x));
-      vec3 c = mix(deep, shal, .35 + .4*n + .4*edge);
-      float streak = smoothstep(.72, .78, noise(vW.xz*vec2(.8,.09) + vec2(0., -t*.6))) * (1.-edge*.5);
-      c = mix(c, glint, streak*.75);
-      gl_FragColor = vec4(c,1.);
-      #include <fog_fragment>
-    }`,
+  uniform float t; uniform vec3 deep, shal, glint; varying vec3 vW;
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+  float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+  void main(){ vec2 p = vW.xz*vec2(.35,.12) + vec2(0., -t*.25);
+  float n = noise(p) * .6 + noise(p*2.3 + 7.) * .4; float edge = smoothstep(10., 17., abs(vW.x));
+  vec3 c = mix(deep, shal, .35 + .4*n + .4*edge);
+  float streak = smoothstep(.72, .78, noise(vW.xz*vec2(.8,.09) + vec2(0., -t*.6))) * (1.-edge*.5);
+  c = mix(c, glint, streak*.75);
+  gl_FragColor = vec4(c,1.);
+  #include <fog_fragment>
+  }`,
 });
 const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 2300), waterMat); water.rotation.x = -Math.PI / 2; water.position.y = 0;
 water.userData.nd = waterNd; water.receiveShadow = false; scene.add(water);
@@ -228,11 +232,14 @@ for (let i = 0; i < 14; i++) { const a = rt() * Math.PI * 2, d = 520 + rt() * 20
 // clouds: painted billboards far away (no fog, no ink)
 const clouds = [];
 { const r = P.rng(90);
+  const cloudScale = isClosedSet ? (CAM_FAR * 0.7) / 900 : 1;
   for (let i = 0; i < 14; i++) {
     const c = document.createElement('canvas'); c.width = 600; c.height = 400; const pen = new T.Pen(c.getContext('2d')); pen.ol = 0;
     pen.g.translate(300, 200); pen.g.scale(1.4, 1.2); pen.g.translate(-300, -200); T.fxCloud(pen, i + 1);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.667), new THREE.MeshBasicMaterial({ map: P.tex(c), transparent: true, fog: false, depthWrite: false }));
-    const a = r() * Math.PI * 2, d = 650 + r() * 250; m.position.set(Math.cos(a) * d, 120 + r() * 160, Math.sin(a) * d); m.scale.setScalar(160 + r() * 140);
+    const a = r() * Math.PI * 2, d = (650 + r() * 250) * cloudScale;
+    m.position.set(Math.cos(a) * d, (120 + r() * 160) * cloudScale, Math.sin(a) * d);
+    m.scale.setScalar((160 + r() * 140) * cloudScale);
     m.userData.ndSkip = true; m.renderOrder = -1; scene.add(m); clouds.push(m);
   } }
 
@@ -262,10 +269,11 @@ function alive(f, C) {
 }
 
 // ---------- set engine (opt-in: story.js exports SETS) ----------
+const setRegistry = {};
 if (STORY.SETS) {
   for (const c of world.children) c.visible = false; water.visible = false; trees.length = 0;
   const g = new THREE.Group(); scene.add(g);
-  buildSets(THREE, { add, toon, M, P, world: g, trees, D: DECK }, STORY.SETS);
+  buildSets(THREE, { add, toon, M, P, world: g, trees, D: DECK, registry: setRegistry }, STORY.SETS);
 }
 
 // ---------- helmet prop (3D) ----------
@@ -333,10 +341,10 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     for (int i=0;i<16;i++){ float a = float(i)*.785398 + (i>7 ? .39 : 0.); float k = i>7 ? .5 : 1.;
       vec2 o = vec2(cos(a), sin(a))*rr*k/res; vec4 s = texture2D(nd, uv+o);
       float ds = s.a; bool card = dot(s.rgb,s.rgb) < .01;
-      if (card && ds > 0.) continue;            // character cards: never outlined by the world ink
-      if (card) ds = 1e4;                        // sky
+      if (card && ds > 0.) continue; // character cards: never outlined by the world ink
+      if (card) ds = 1e4; // sky
       vec3 ns = s.rgb*2.-1.;
-      e = max(e, smoothstep(.006, .02, (ds - d)/d));                           // depth jump, near side only
+      e = max(e, smoothstep(.006, .02, (ds - d)/d)); // depth jump, near side only
       if (!card && abs(ds-d)/d < .06) e = max(e, smoothstep(.88, .72, dot(n, ns)) * .9); // crease
     }
     return e * (1. - smoothstep(140., 520., d)*.8);
@@ -390,7 +398,6 @@ function applyLight(L, f) {
   waterU.deep.value.set(L.waterDeep); waterU.shal.value.set(L.waterShal); waterU.glint.value.set(L.glint);
 }
 function placeSun(L, focus) {
-  // sun direction from azimuth/elevation in world space
   const az = rx(L.az), el = rx(L.el); tmpV.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
   skyU.sunDir.value.copy(tmpV);
   sun.position.copy(focus).addScaledVector(tmpV, 80); sun.target.position.copy(focus);
@@ -398,8 +405,22 @@ function placeSun(L, focus) {
 }
 
 function worldState(S, f) {
+  // named interactive set props (registered via k.named(id, obj) in world.js)
+  if (S && S.hide) {
+    for (const [id, obj] of Object.entries(setRegistry)) obj.visible = !S.hide[id];
+  } else {
+    for (const obj of Object.values(setRegistry)) obj.visible = true;
+  }
+  if (S && S.props) {
+    for (const [id, st] of Object.entries(S.props)) {
+      const obj = setRegistry[id]; if (!obj || !st) continue;
+      if (st.visible !== undefined) obj.visible = !!st.visible;
+      if (st.pos) obj.position.set(st.pos[0], DECK + st.pos[1], st.pos[2]);
+      if (st.rot) obj.rotation.set(st.rot[0] || 0, st.rot[1] || 0, st.rot[2] || 0);
+    }
+  }
   // temple collapse
-  const k = S.collapse; // 0..1+
+  const k = S.collapse || 0; // 0..1+
   columns.forEach((c, i) => {
     const ord = (i * 7) % columns.length, t = Math.min(1, Math.max(0, (k * 1.6 - ord / columns.length * 0.6)));
     const e = t * t; c.rotation.set(0, 0, 0); c.position.copy(c.userData.base);
@@ -413,7 +434,7 @@ function worldState(S, f) {
   bannerG.visible = S.banner !== 'gone';
   bannerG.rotation.x = S.banner === 'fall' ? -Math.min(1.45, Math.pow(Math.max(0, S.bannerFall), 2) * 1.45) : 0;
   const pa = bannerCloth.geometry.attributes.position, base = bannerCloth.userData.cloth;
-  for (let i = 0; i < pa.count; i++) { const x = base[i * 3], y = base[i * 3 + 1]; const amp = (1.4 - (y + 1.4)) * 0; pa.setZ(i, Math.sin(f * 0.18 + x * 3.2 + y * 1.3) * 0.08 * (x + 0.7)); }
+  for (let i = 0; i < pa.count; i++) { const x = base[i * 3], y = base[i * 3 + 1]; pa.setZ(i, Math.sin(f * 0.18 + x * 3.2 + y * 1.3) * 0.08 * (x + 0.7)); }
   pa.needsUpdate = true;
   // age: moss / ivy on the gate and the hut
   for (const m of gateStone) m.material = S.old ? M.stoneMoss : M.stone;
@@ -485,7 +506,7 @@ window.renderFrame = (f) => {
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   // lens
   dofU.focus.value = D.focus; dofU.cinf.value = D.cinf; dofU.near.value = D.near ?? 1;
-  const sp = skyU.sunDir.value.clone().normalize().multiplyScalar(1000).add(camera.position).applyMatrix4(camera.matrixWorldInverse);
+  const sp = skyU.sunDir.value.clone().normalize().multiplyScalar(skyRadius).add(camera.position).applyMatrix4(camera.matrixWorldInverse);
   const front = sp.z < 0; sp.applyMatrix4(camera.projectionMatrix);
   dofU.sunUv.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); dofU.rays.value = front ? (L.el < 20 ? 0.45 : 0.18) : 0; dofU.rayCol.value.set(L.sun);
   // motion blur only on fast camera swoops
