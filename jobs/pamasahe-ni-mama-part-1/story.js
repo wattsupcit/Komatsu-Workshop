@@ -127,7 +127,7 @@ export const actorsAt = (f, T) => {
     else { const w = t < 69.6 ? travel(f, S(68.4), S(69.6), -0.6, 0.6) : travel(f, S(69.6), S(72.2), 0.6, 3.0); if (t < 72.2) dad(w.x, { R: 'reach', facing: 1, headTilt: 7 }, { walk: w, busy: true, z: -1.0 }); }
   } else if (t < 105.8) {
     const w = travel(f, S(76.2), S(77.4), 0.55, 0.05), kneel = M.smooth(ramp(f, S(81.19), S(82.6)));
-    if (t < 86.3) dad(w.x, { sit: 0.75 * kneel, crouch: kneel > 0, headTilt: 7 * kneel, ...(t >= 76.61 && t < 86.3 ? { L: 'reach', R: t >= 81.19 ? 'cheek' : 'hang' } : {}) }, { walk: w, busy: t >= 76.61 });
+    if (t < 86.3) dad(w.x, { sit: 1.9 * kneel, crouch: kneel > 0, headTilt: 7 * kneel, ...(t >= 76.61 && t < 86.3 ? { L: 'reach', R: t >= 81.19 ? 'cheek' : 'hang' } : {}) }, { walk: w, busy: t >= 76.61 });
     else if (t < 96.25) dad(-1.25, { facing: 1, sit: 0.75, crouch: true, headTilt: 10, R: 'cheek' }, { busy: true, z: -0.7 });
   } else if (t < 140.5) {
     if (t < 118.83) withPhone(0.4, { item: C.can, sit: t < 115.18 ? 0.65 : 0, crouch: t < 115.18, headTilt: t < 112.54 ? 8 : 3 }, { tag: 'pry' });
