@@ -92,20 +92,6 @@ export const laugh = (f, f0, seed = 0) => {
   return { bob: 0.05 * b, headTilt: -9 * on - 3 * b, tilt: -2 * b };
 };
 
-/** One continuous shot (default camera). stops = [{f, pos, look, fov, path?, move?}]: f is the frame the camera
- *  ARRIVES (= start of the new line). It holds with a small push-in that resets at every stop, then glides.
- *  move = glide length in frames (default 27, longer for big jumps). path = via-points that bend the way in. */
-export const glideTrack = (stops, total, { move = 27, push = 0.05, kicks = [] } = {}) => {
-  const keys = [];
-  stops.forEach((s, i) => {
-    const n = stops[i + 1], start = i ? s.f : 0;
-    const leave = n ? Math.max(start + 1, n.f - (n.move ?? move)) : Math.max(start + 1, total - 1);
-    const k = { pos: s.pos, look: s.look, fov: s.fov, roll: s.roll || 0 };
-    keys.push({ ...k, f: start, path: s.path }, { ...k, f: leave, fov: s.fov * (1 - push) });
-  });
-  return (f) => camFromKeys(keys, f, { creep: 0, kicks });
-};
-
 // ---------- livelier acting (new, opt-in; spread into romanFront opts over alive()) ----------
 const on = (f, f0, d = 8) => M.smooth(ramp(f, f0, f0 + d));
 /** Cheer: two hops with arms up. air lifts the card: y + 0.2 * air. */
@@ -154,7 +140,7 @@ export const putDown = (f, f0, item) => {
  *  moonwalks. There is no walk toward/away from the camera yet: keep walks mostly across the screen. */
 export const screenDir = (C, from, to) => Math.sign((to[0] - from[0]) * -(C.look[2] - C.pos[2]) + (to[1] - from[1]) * (C.look[0] - C.pos[0])) || 1;
 
-/** ONE-TAKE CAMERA (owner approved 2026-12-29), use this instead of glideTrack for new videos.
+/** ONE-TAKE CAMERA (owner approved 2026-12-29), planCam builds on this.
  *  keys = [{ f, pos, look, fov }]: f is the first frame of a new line = the frame the move LANDS on.
  *  Between moves the camera is completely still. Returns camAt(f). Push in more often than out. */
 export const oneTake = (keys, move = 32) => (f) => {
@@ -200,42 +186,43 @@ export const usePhone = (f, f0, item) => { const k = M.smooth(ramp(f, f0, f0 + 1
 export const openDoor = (f, f0) => ({ open: M.smooth(ramp(f, f0 + 16, f0 + 44)), opts: f < f0 ? {} :
   { R: 'knob', from: ['hang', 'hang'], k: M.smooth(ramp(f, f0, f0 + 14)) * (1 - M.smooth(ramp(f, f0 + 30, f0 + 46))) } });
 
-/** CAMERA PLANNER (owner rule): one take, a move LANDS as each new line starts, then holds still; mostly push-ins.
- *  shots = [{ t: second the line starts, on: [x of everyone who must be in frame], y: look height above DECK, wide: true for a new place / new person / reveal }]
+/** CAMERA PLANNER (owner rule): one take, glide, STOP, hold. A move LANDS as each new line starts; mostly push-ins.
+ *  shots = [{ t: second the line starts, on: [x of everyone who must be in frame], y: look height above DECK,
+ *    who: speaker x (push in on them), follow or to: where someone walks during the hold, wide: true (new place/person/reveal),
+ *    prop: { x, y, z, dist } (macro on a prop) }]
  *  Returns camAt(f); camAt.report lists each move and flags weak ones. */
-export const planCamOld = (shots, { DECK = 6, fps = 30, fov = 36, move = 32, near = 5.2, far = 7.6, fly = true } = {}) => {
+export const planCam = (shots, { DECK = 6, fps = 30, fov = 36, move = 32, near = 5.2, far = 7.6 } = {}) => {
   const half = Math.tan((fov * Math.PI) / 360) * 0.5625, keys = [], report = [];
   let prev = null;
   for (const s of shots) {
-    const on = [...s.on, ...(s.to || [])]; // to = where someone walks during the hold, so they stay framed
+    const close = !!prev && !s.wide && !s.prop && s.who != null;
+    const to = [].concat(s.to ?? [], s.follow ?? []);
+    const on = close ? [s.who, ...to] : [...s.on, ...to];
     const lo = Math.min(...on), hi = Math.max(...on);
-    let x = (lo + hi) / 2, y = s.y ?? 0.95;
-    const fit = Math.max(near, ((hi - lo) / 2 + 0.3) / (half * 0.85));
-    let d, kind;
-    if (!prev || s.wide) { d = Math.max(far, fit); kind = prev ? 'pull' : 'open'; }
+    let x = (lo + hi) / 2, y = (s.y ?? 0.95) + (close ? 0.15 : 0), z = 0, d, kind;
+    const fit = Math.max(close ? 3.9 : near, ((hi - lo) / 2 + 0.3) / (half * 0.85));
+    if (s.prop) { const m = s.prop; x = m.x; y = m.y ?? 1; z = m.z ?? 0; d = m.dist ?? 1.3; kind = 'macro'; }
+    else if (!prev || s.wide) { d = Math.max(far, fit); kind = prev ? 'pull' : 'open'; }
     else {
-      d = Math.max(fit, Math.min(prev.d * 0.83, 6.3));
+      d = close ? fit : Math.max(fit, Math.min(prev.d * 0.83, 6.3));
       const side = Math.abs(x - prev.x) / (half * prev.d);
-      if (Math.abs(d - prev.d) / prev.d < 0.12 && side < 0.35) { // too small to notice
-        if (prev.d * 0.82 >= fit) d = prev.d * 0.82; else d = Math.max(fit, prev.d * 1.22);
-      }
+      if (Math.abs(d - prev.d) / prev.d < 0.12 && side < 0.35) d = prev.d * 0.82 >= fit * 0.85 ? prev.d * 0.82 : Math.max(fit, prev.d * 1.22); // too small to notice
       kind = d < prev.d * 0.95 ? 'push' : d > prev.d * 1.05 ? 'pull' : 'glide';
     }
     const weak = !!prev && Math.abs(d - prev.d) / prev.d < 0.12 && Math.abs(x - prev.x) / (half * prev.d) < 0.3;
-    keys.push({ f: Math.round(s.t * fps), pos: [x, DECK + y + 0.4, d], look: [x, DECK + y, 0], fov, move });
-    report.push({ t: s.t, kind, d: +d.toFixed(2), x: +x.toFixed(2), weak });
+    keys.push({ f: Math.round(s.t * fps), pos: [x, DECK + y + (s.prop ? 0.1 : 0.4), z + d], look: [x, DECK + y, z], fov, move });
+    report.push({ t: s.t, kind, d: +d.toFixed(2), x: +x.toFixed(2), weak, who: close ? s.who : null, follow: close ? (s.follow ?? s.who) : null, prop: !!s.prop });
     prev = { x, d };
   }
   const line = oneTake(keys, move);
-  // fly-through (boss 2027-01-01): travel on a curve with a slight bank; holds and framing are unchanged
-  const camAt = !fly ? line : (f) => {
+  // travel on a curve with a slight bank; the camera is completely still between moves
+  const camAt = (f) => {
     const C = line(f);
     let i = 0; while (i + 1 < keys.length && f >= keys[i + 1].f) i++;
     const a = keys[i], b = keys[i + 1]; if (!b) return C;
-    const start = Math.max(a.f, b.f - (b.move ?? move)); if (f <= start || f >= b.f) return C;
+    const start = Math.max(a.f, b.f - move); if (f <= start || f >= b.f) return C;
     const u = Math.sin(Math.PI * M.smooth(ramp(f, start, b.f))), side = i % 2 ? -1 : 1;
-    const gap = Math.hypot(b.pos[0] - a.pos[0], b.pos[1] - a.pos[1], b.pos[2] - a.pos[2]);
-    const swing = Math.min(2.2, 0.6 + gap * 0.25);
+    const swing = Math.min(2.2, 0.6 + Math.hypot(...b.pos.map((v, n) => v - a.pos[n])) * 0.25);
     return { ...C, pos: [C.pos[0] + side * swing * u, C.pos[1] + 0.35 * swing * u, C.pos[2] + 0.3 * swing * u], roll: 2 * side * u };
   };
   camAt.report = report; return camAt;
@@ -252,54 +239,6 @@ export const walkers = (f, T, DECK, list) => list.flatMap((w, i) => {
   const gait = d / (0.54 * s), q = { ...alive(f, i + 3), seed: 70 + i, expr: 'neutral', gait, dir, amt: 1, facing: dir, look: dir, bob: bounce(gait), sway: 0, R: 'hang', ...(w.bag ? { bag: true } : {}) };
   return [{ key: 'bg' + i + JSON.stringify(q, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)), draw: (p) => T.romanFront(p, w.look, q), x: w.x0 + dir * d, y: DECK, z: w.z ?? -1.2, s, tint: '#a59fb4' }];
 });
-
-// ---------- Stick3D-style camera (port of heistCam.js): one Catmull-Rom path, never fully still ----------
-const cr1 = (a, b, c, d, u) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u);
-/** keys = [[t seconds, pos, look, fov, roll degrees]] */
-export const pathCam = (keys, fps = 30) => {
-  const K = [keys[0], ...keys, keys[keys.length - 1]];
-  return (f) => {
-    const t = f / fps; let i = 1; while (i < K.length - 3 && t >= K[i + 1][0]) i++;
-    const q = [K[i - 1], K[i], K[i + 1], K[i + 2]], u = Math.max(0, Math.min(1, (t - q[1][0]) / (q[2][0] - q[1][0] || 1)));
-    const v = (j) => q[1][j].map((_, n) => cr1(q[0][j][n], q[1][j][n], q[2][j][n], q[3][j][n], u));
-    const pos = v(1); pos[2] = Math.max(2.6, pos[2]);
-    return { pos, look: v(2), fov: cr1(...q.map((k) => k[3]), u), roll: cr1(...q.map((k) => k[4]), u), flash: 0 };
-  };
-};
-/** Same shot list as before. Add who: <x of the speaker> to push in on them; without it the shot frames everyone in on. */
-/** Same shot list as before, plus optional per shot: who: <speaker x> (push in), follow: <end x> (track a walker from who),
- *  crane: true (start high and swoop down), y: <head height above DECK>. */
-export const planCam = (shots, { DECK = 6, fps = 30 } = {}) => {
-  const keys = [], report = [], half = Math.tan((36 * Math.PI) / 360) * 0.5625;
-  shots.forEach((s, i) => {
-    const next = shots[i + 1]?.t ?? s.t + 4, dur = next - s.t, side = i % 2 ? -1 : 1, y = DECK + (s.y ?? 0.95);
-    const lo = Math.min(...s.on, ...(s.to || [])), hi = Math.max(...s.on, ...(s.to || []));
-    const wide = s.wide || i === 0, close = !wide && s.who != null;
-    const x = close ? s.who : (lo + hi) / 2, x1 = close && s.follow != null ? s.follow : x;
-    const d = close ? 3.9 : Math.max(wide ? 8.5 : 5.2, ((hi - lo) / 2 + 0.3) / (half * 0.85));
-    const lift = wide ? 1.6 : 0.35, swing = wide ? 2.2 : 0.8, ly = y + (close ? 0.15 : 0);
-    if (s.prop) { // macro: { x, y (above DECK), z, dist }
-      const m = s.prop, md = m.dist ?? 1.3, my = DECK + (m.y ?? 1), mz = m.z ?? 0;
-      for (const [t, k] of [[s.t, 1], [s.t + Math.max(dur * 0.6, dur - 0.55), 0.85]]) keys.push([t, [m.x + side * 0.15 * k, my + 0.1 * k, mz + md * k], [m.x, my, mz], 32, 0]);
-      report.push({ t: s.t, who: null, follow: null, prop: true }); return;
-    }
-    const key = (t, at, off, up, dist, fov, roll) => keys.push([t, [at + off, y + up, dist], [at, ly, 0], fov, roll]);
-    if (s.orbit || s.lead) { // orbit: arc round the subject. lead: stay ahead of a walker (follow = end x)
-      const dir = s.lead ? Math.sign(x1 - x) || 1 : side, od = close ? 3.9 : d;
-      for (let n = 0; n <= 3; n++) {
-        const u = n / 3, cx = x + (x1 - x) * u, ang = s.lead ? dir * 0.5 : side * (u - 0.5) * 0.9; // small angles: the characters are flat cards
-        keys.push([s.t + u * Math.max(0.5, dur - 0.55), [cx + Math.sin(ang) * od, y + lift, Math.cos(ang) * od], [cx, ly, 0], 37, 0]);
-      }
-      report.push({ t: s.t, who: close ? s.who : null, follow: close ? x1 : null }); return;
-    }
-    if (s.crane) key(s.t, x, side * swing, 3.2, d * 1.4, 50, side * 2);
-    else key(s.t, x, side * swing, lift, d, wide ? 44 : 37, side * 1.5);
-    key(s.t + dur * 0.5, (x + x1) / 2, side * swing * 0.25, lift * 0.6, d * 0.9, 35, 0);
-    key(s.t + Math.max(dur * 0.6, dur - 0.55), x1, -side * swing * 0.4, lift * 0.45, d * 0.86, 34, -side * 0.8);
-    report.push({ t: s.t, who: close ? s.who : null, follow: close ? x1 : null });
-  });
-  const camAt = pathCam(keys, fps); camAt.report = report; return camAt;
-};
 
 /** Word-level sync: words = [{ word, start (s) }]. Time of the nth use of a word, for a shot's t. */
 export const wordAt = (words, word, nth = 1) => {

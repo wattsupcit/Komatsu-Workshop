@@ -101,8 +101,8 @@ Keep the engine sections: toon materials, ink contract, `add`/`tbox`, sky, light
 - A detached part (e.g. a lifted helmet) is its own card, aligned with `headCenter(seed)`: y = DECK + (partY − hc) × 0.00225.
 
 ### 4.5 Motion: smooth and alive (`web/motion.js`)
-- **Cameras: one continuous shot, no cuts (default).** `const cam = glideTrack(stops, TOTAL)`, then `camAt = (f) => ({ ...cam(f), flash: 0 })`. One stop per line, `f` = the frame that line starts (from the SRT, else phrases.json). The camera glides, lands on the line, holds with a small push-in, then moves again. Push in more often than pull out.
-  - Glide 27 f by default. Set `move` to 36-50 for big jumps, or place the two spots closer together. Check mid-glide stills for empty frames, railings and heads in the way.
+- **Cameras: one continuous shot, no cuts (default).** `export const camAt = planCam([{ t, on, who, y, wide }, ...])`, one shot per line, `t` = the second that line starts. The camera glides, lands on the line, stops and holds, then moves again. Push in more often than pull out.
+  - Glide 32 f by default (`planCam(shots, { move })`). Check mid-glide stills for empty frames, railings and heads in the way.
   - Use camera cuts only if the user asks for them.
 - **One connected set**: every moment has its own spot in one world, and its characters are there from frame 0, so nobody pops in on screen. Change light, focus and world state gradually during glides, or while off camera. No white flashes.
 - **Characters never freeze**: apply `idle(f, seed)` to every card, `blinkAt` blinks, and head bobs on stressed words.
