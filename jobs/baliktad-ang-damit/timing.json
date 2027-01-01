@@ -1,0 +1,121 @@
+{
+ "duration": 58.84,
+ "frames30": 1765,
+ "tail": 1.5,
+ "phrases": [
+  {
+   "who": "Narrator",
+   "text": "Naligaw si Mang Ben sa sarili niyang bakuran.",
+   "s": 0.0,
+   "e": 2.66
+  },
+  {
+   "who": "Aling Nena",
+   "text": "Ben! Lumalamig na ang sinigang!",
+   "s": 2.91,
+   "e": 5.55
+  },
+  {
+   "who": "Mang Ben",
+   "text": "Andiyan na! Limang hakbang na lang!",
+   "s": 5.8,
+   "e": 8.01
+  },
+  {
+   "who": "Narrator",
+   "text": "Pero pagkatapos ng limang hakbang... puno ng saging ulit.",
+   "s": 8.26,
+   "e": 12.12
+  },
+  {
+   "who": "Mang Ben",
+   "text": "Teka... ikaw na naman?",
+   "s": 12.37,
+   "e": 14.23
+  },
+  {
+   "who": "Narrator",
+   "text": "Iniwan niya ang tsinelas niya bilang palatandaan... Lumakad. Umikot. Balik sa tsinelas.",
+   "s": 14.48,
+   "e": 20.83
+  },
+  {
+   "who": "Aling Nena",
+   "text": "Ben, tatlong beses ka nang dumaan sa bintana!",
+   "s": 21.08,
+   "e": 24.35
+  },
+  {
+   "who": "Mang Ben",
+   "text": "Eh bakit hindi mo ako tinawag?",
+   "s": 24.6,
+   "e": 26.14
+  },
+  {
+   "who": "Aling Nena",
+   "text": "Tinawag kita! Kumaway ka lang!",
+   "s": 26.39,
+   "e": 28.75
+  },
+  {
+   "who": "Narrator",
+   "text": "Sa likod ng puno, may humahagikgik. Isang tikbalang.",
+   "s": 29.0,
+   "e": 33.13
+  },
+  {
+   "who": "Tikbalang",
+   "text": "Isa pang ikot, Manong.",
+   "s": 33.38,
+   "e": 35.61
+  },
+  {
+   "who": "Narrator",
+   "text": "Naalala ni Mang Ben ang bilin ng lola niya.",
+   "s": 35.86,
+   "e": 38.37
+  },
+  {
+   "who": "Mang Ben",
+   "text": "Baliktarin ang damit!",
+   "s": 38.62,
+   "e": 40.08
+  },
+  {
+   "who": "Narrator",
+   "text": "Binaliktad niya ang kamiseta, at biglang lumitaw ang pinto.",
+   "s": 40.33,
+   "e": 43.83
+  },
+  {
+   "who": "Tikbalang",
+   "text": "Ha? Ganoon lang 'yon?",
+   "s": 44.08,
+   "e": 45.63
+  },
+  {
+   "who": "Narrator",
+   "text": "Kaya sinubukan din ng tikbalang.",
+   "s": 45.88,
+   "e": 48.07
+  },
+  {
+   "who": "Tikbalang",
+   "text": "Ang galing... teka. Nasaan ako?",
+   "s": 48.32,
+   "e": 51.09
+  },
+  {
+   "who": "Narrator",
+   "text": "Maya-maya, may kumatok sa bintana.",
+   "s": 51.34,
+   "e": 54.35
+  },
+  {
+   "who": "Tikbalang",
+   "text": "Manong... saan po ba ang daan pauwi?",
+   "s": 54.6,
+   "e": 57.34
+  }
+ ]
+}
