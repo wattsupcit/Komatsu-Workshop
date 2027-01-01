@@ -1,5 +1,5 @@
 # White Lady, Labada Day (one-shot, komatsu, Taglish, 45-60 s, folklore with an invented twist)
-Status: script approved. Foundation stage only; build happens on the next account.
+Status: FOUNDATION DONE. voice.mp3 (48.8 s, 1463 frames), timing.json, cast.json, web/lips.js are ready. Next account: cast designs, story.js, stills, preview, boss review, render. lipFor names: Luz, Marites, Junjun. voice_raw.mp3 is the untouched original.
 
 ## Story brief
 Places (new, connected by a door): old sala at midnight -> backyard wash area, night into sunny morning.
