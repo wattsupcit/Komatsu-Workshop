@@ -1,0 +1,82 @@
+{
+ "file": "voices.mp3",
+ "boxes": [
+  "Narrator",
+  "Juan",
+  "Nanay",
+  "Aswang"
+ ],
+ "lines": [
+  [
+   "Narrator",
+   "Walang makatalo sa aswang… hanggang makilala niya si Juan."
+  ],
+  [
+   "Narrator",
+   "Si Juan, ang pinakatamad sa buong baryo."
+  ],
+  [
+   "Nanay",
+   "[gasps] Juan! Isara mo ang bintana, may aswang!"
+  ],
+  [
+   "Juan",
+   "[tired] Bukas na lang, Nay."
+  ],
+  [
+   "Narrator",
+   "Kaya pagsapit ng hatinggabi…"
+  ],
+  [
+   "Aswang",
+   "[angry] Gising! Kakainin kita!"
+  ],
+  [
+   "Juan",
+   "[bored] Sige po. Pakipatay na lang ng ilaw."
+  ],
+  [
+   "Aswang",
+   "Tumayo ka! Tumakbo ka! Bawal sa amin kumain ng nakahiga!"
+  ],
+  [
+   "Juan",
+   "Eh di… maghintay po kayo."
+  ],
+  [
+   "Narrator",
+   "Naghintay siya. Isang oras. Dalawa. Tatlo."
+  ],
+  [
+   "Aswang",
+   "[softly] Kahit umupo ka lang… please."
+  ],
+  [
+   "Juan",
+   "Pakiabot muna ng unan."
+  ],
+  [
+   "Narrator",
+   "At iniabot nga niya. Pinaypayan pa niya."
+  ],
+  [
+   "Narrator",
+   "Hanggang tumilaok ang manok."
+  ],
+  [
+   "Aswang",
+   "[gasps] Hala, umaga na!"
+  ],
+  [
+   "Nanay",
+   "[excited] Anak! Niligtas mo kami!"
+  ],
+  [
+   "Juan",
+   "[slowly] Nay… pakisara naman po ng bintana."
+  ]
+ ],
+ "narrator": [
+  "Narrator"
+ ]
+}
