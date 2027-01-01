@@ -351,9 +351,10 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     vec2 q = vUv-.5; c *= 1. - vig*dot(q*vec2(1.,.75), q*vec2(1.,.75))*2.2;
     c = mix(c, vec3(1.), flash);
     gl_FragColor = vec4(c,1.); }` }));
-const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 }, sunUv: { value: new THREE.Vector2() }, rays: { value: 0 }, rayCol: { value: new THREE.Color() } };
+const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 }, sunUv: { value: new THREE.Vector2() }, rays: { value: 0 }, rayCol: { value: new THREE.Color() }, mb: { value: new THREE.Vector2() } };
 const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near, rays; uniform vec2 sunUv; uniform vec3 rayCol; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near, rays; uniform vec2 sunUv, mb; uniform vec3 rayCol; varying vec2 vUv;
+  vec3 blurred(){ vec3 a = vec3(0.); for (int i=0;i<9;i++) a += texture2D(src, vUv + mb*(float(i)/8. - .5)).rgb; return a/9.; }
   float coc(vec2 uv){ float d = texture2D(nd, uv).a; if (d <= 0.) d = 2000.; float k = 1. - focus/d; return k > 0. ? cinf*k : min(-k*cinf*near, cinf*1.4); }
   vec3 fx(vec3 c){
     // bloom removed (owner, 2026-12-29): its 32 sparse samples left faint glowing copies around faces and collars
@@ -368,7 +369,7 @@ const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `va
   }
   void main(){
     float c0 = coc(vUv);
-    if (cinf < .5 || c0 < .6) { gl_FragColor = linearToOutputTexel(vec4(fx(texture2D(src, vUv).rgb), 1.)); return; }
+    if (cinf < .5 || c0 < .6) { gl_FragColor = linearToOutputTexel(vec4(fx(blurred()), 1.)); return; }
     vec3 acc = vec3(0.); float wsum = 0.;
     for (int i=0;i<48;i++){ float fi = float(i); float r = sqrt((fi+.5)/48.); float a = fi*2.39996;
       vec2 o = vec2(cos(a), sin(a))*r*c0/res; float cs = coc(vUv+o);
@@ -487,6 +488,9 @@ window.renderFrame = (f) => {
   const sp = skyU.sunDir.value.clone().normalize().multiplyScalar(1000).add(camera.position).applyMatrix4(camera.matrixWorldInverse);
   const front = sp.z < 0; sp.applyMatrix4(camera.projectionMatrix);
   dofU.sunUv.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); dofU.rays.value = front ? (L.el < 20 ? 0.45 : 0.18) : 0; dofU.rayCol.value.set(L.sun);
+  // motion blur only on fast camera swoops
+  const Cp = camAt(Math.max(0, f - 1)), dx = C.pos[0] - Cp.pos[0], dy = C.pos[1] - Cp.pos[1], v = Math.hypot(dx, dy);
+  const k = v > 0.12 ? Math.min(0.04, (v - 0.12) * 0.15) / v : 0; dofU.mb.value.set(dx * k, dy * k);
   renderer.setRenderTarget(null); renderer.render(dofScene, fsCam);
   return true;
 };
