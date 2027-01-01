@@ -494,5 +494,14 @@ window.renderFrame = (f) => {
   renderer.setRenderTarget(null); renderer.render(dofScene, fsCam);
   return true;
 };
+// wall / prop check (no drawing): is the view of the subject blocked, or did the camera pass through something?
+window.auditWalls = (f) => {
+  const C = camAt(f), P = camAt(Math.max(0, f - 1)); worldState(worldAt(f), f); scene.updateMatrixWorld(true);
+  const skip = new Set([sky, ...clouds, ...cards.flatMap((c) => [c.mesh, c.blob])]), solid = [];
+  scene.traverseVisible((o) => { if (o.isMesh && !skip.has(o) && !o.material.transparent && !o.userData.sky) solid.push(o); });
+  const hit = (a, b) => { const from = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(from), len = d.length();
+    return len > 0.001 && new THREE.Raycaster(from, d.normalize(), 0, len - 0.05).intersectObjects(solid, false).length > 0; };
+  return { blocked: hit(C.pos, C.look), through: hit(P.pos, C.pos) };
+};
 window.TOTAL = TOTAL;
 window.ready = true;

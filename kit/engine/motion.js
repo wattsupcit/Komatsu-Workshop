@@ -278,7 +278,20 @@ export const planCam = (shots, { DECK = 6, fps = 30 } = {}) => {
     const x = close ? s.who : (lo + hi) / 2, x1 = close && s.follow != null ? s.follow : x;
     const d = close ? 3.9 : Math.max(wide ? 8.5 : 5.2, ((hi - lo) / 2 + 0.3) / (half * 0.85));
     const lift = wide ? 1.6 : 0.35, swing = wide ? 2.2 : 0.8, ly = y + (close ? 0.15 : 0);
+    if (s.prop) { // macro: { x, y (above DECK), z, dist }
+      const m = s.prop, md = m.dist ?? 1.3, my = DECK + (m.y ?? 1), mz = m.z ?? 0;
+      for (const [t, k] of [[s.t, 1], [s.t + Math.max(dur * 0.6, dur - 0.55), 0.85]]) keys.push([t, [m.x + side * 0.15 * k, my + 0.1 * k, mz + md * k], [m.x, my, mz], 32, 0]);
+      report.push({ t: s.t, who: null, follow: null, prop: true }); return;
+    }
     const key = (t, at, off, up, dist, fov, roll) => keys.push([t, [at + off, y + up, dist], [at, ly, 0], fov, roll]);
+    if (s.orbit || s.lead) { // orbit: arc round the subject. lead: stay ahead of a walker (follow = end x)
+      const dir = s.lead ? Math.sign(x1 - x) || 1 : side, od = close ? 3.9 : d;
+      for (let n = 0; n <= 3; n++) {
+        const u = n / 3, cx = x + (x1 - x) * u, ang = s.lead ? dir * 0.5 : side * (u - 0.5) * 0.9; // small angles: the characters are flat cards
+        keys.push([s.t + u * Math.max(0.5, dur - 0.55), [cx + Math.sin(ang) * od, y + lift, Math.cos(ang) * od], [cx, ly, 0], 37, 0]);
+      }
+      report.push({ t: s.t, who: close ? s.who : null, follow: close ? x1 : null }); return;
+    }
     if (s.crane) key(s.t, x, side * swing, 3.2, d * 1.4, 50, side * 2);
     else key(s.t, x, side * swing, lift, d, wide ? 44 : 37, side * 1.5);
     key(s.t + dur * 0.5, (x + x1) / 2, side * swing * 0.25, lift * 0.6, d * 0.9, 35, 0);
@@ -286,4 +299,12 @@ export const planCam = (shots, { DECK = 6, fps = 30 } = {}) => {
     report.push({ t: s.t, who: close ? s.who : null, follow: close ? x1 : null });
   });
   const camAt = pathCam(keys, fps); camAt.report = report; return camAt;
+};
+
+/** Word-level sync: words = [{ word, start (s) }]. Time of the nth use of a word, for a shot's t. */
+export const wordAt = (words, word, nth = 1) => {
+  const clean = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const hit = words.filter((w) => clean(w.word) === clean(word))[nth - 1];
+  if (!hit) throw new Error('wordAt: no word "' + word + '" #' + nth);
+  return hit.start;
 };

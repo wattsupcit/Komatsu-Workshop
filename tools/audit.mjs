@@ -33,7 +33,7 @@ for (let f = 0; f < S.TOTAL; f += +step) {
   const people = [];
   S.actorsAt(f, T).forEach((a, i) => {
     isChar = false; a.draw(pen);
-    if (!isChar || (a.z ?? 0) < -0.8) return; // props and background walkers
+    if (!isChar || (a.z ?? 0) < -0.8 || shot?.prop) return; // props and background walkers
     people.push({ a, i });
     if (shot?.who != null && (a.x < Math.min(shot.who, shot.follow) - 0.2 || a.x > Math.max(shot.who, shot.follow) + 0.2)) return; // others may be cropped in close-ups
     const s = a.s || 1, at = (dx, dy) => project(C, [a.x + dx * s, a.y + dy * s, a.z]);
