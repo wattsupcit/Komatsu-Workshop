@@ -401,6 +401,7 @@ export const romanFront = (p, key, opts = {}) => {
     if (O.wear === "blouse") { skirt(O.skirt, 0.55, 1.12); line([[-0.36, 0.01], [0, 0.24], [0.36, 0.01]], O.trim, 3.2 * u); line([[-0.62, 0.7], [0.62, 0.7]], O.trim, 0.07 * h); buttons(3, 0.34, 0.58); }
     if (O.wear === "uniform") { skirt(O.skirt, 0.62, 1.1, true); collar(O.trim); poly([[0, 0.14], [-0.26, 0.06], [-0.24, 0.3]], O.ribbon); poly([[0, 0.14], [0.26, 0.06], [0.24, 0.3]], O.ribbon); poly([[0, 0.14], [0.16, 0.46], [0, 0.4], [-0.16, 0.46]], O.ribbon); }
     if (O.wear === "duster") { skirt(O.tunic, 0.82, 1.2); line([[-0.34, 0.01], [0, 0.18], [0.34, 0.01]], O.trim, 3 * u); for (const [x, y] of [[-0.4, 0.4], [0.36, 0.34], [0.02, 0.6], [-0.3, 0.86], [0.42, 0.82], [-0.55, 1.18], [0.12, 1.1], [0.62, 1.22], [-0.08, 1.34]]) if (!seated || Y(y) < mixN(sole, hipY + 0.4 * HH)) p.ell(X(x), Y(y), 3 * u, 3 * u, O.trim, 0); }
+    if (O.wear === "gown") { skirt(O.tunic, 1.34, 1.38, true); line([[-0.34, 0.01], [0, 0.2], [0.34, 0.01]], O.trim, 3 * u); line([[-0.64, 0.7], [0.64, 0.7]], O.trim, 0.06 * h); }
     if (O.wear === "crop") { collar(O.trim); line([[-0.66, 0.8], [0.66, 0.8]], O.trim, 0.08 * h); poly([[0.24, 0.4], [0.56, 0.4], [0.54, 0.56], [0.26, 0.56]], null, 1.6 * u); }
   }
   if (O.armor) for (const s of [-1, 1]) { // shoulder plates
