@@ -1,18 +1,18 @@
 ---
 name: cartoon-ultra-promax
-description: Make a vertical animated cartoon short. Offers 10 ideas, writes the script, then turns the user's voiceover into a finished MP4 with music and SFX at half the voice level. Use for any cartoon short or animated story video request.
+description: Make a vertical animated cartoon short. Offers 10 ideas, writes the script, then turns the user's voiceover into a finished MP4 with SFX at half the voice level and no background music. Use for any cartoon short or animated story video request.
 ---
 
 # Cartoon-Ultra-Promax: idea -> script -> voiceover -> finished MP4
 
-The look: flat 2D bean-head cartoon characters (canvas-drawn "cards" with plum outlines) in a colourful 3D world with black ink outlines, painted textures, depth-of-field and gliding cameras. The output is 1080x1920, 30 fps, matching the voiceover plus a **1.5 s ending hold** after the final spoken word so punchlines land cleanly. The user's voice is unchanged. The music bed and SFX are synthesized and sit at **50 % of the voice level**.
+The look: flat 2D bean-head cartoon characters (canvas-drawn "cards" with plum outlines) in a colourful 3D world with black ink outlines, painted textures, depth-of-field and gliding cameras. The output is 1080x1920, 30 fps, matching the voiceover plus a **1.5 s ending hold** after the final spoken word so punchlines land cleanly. The user's voice is unchanged. SFX are synthesized and sit at **50 % of the voice level**. There is **no background music**: the owner adds it in CapCut.
 
 ## Rules
 - Stories, characters and shots are always original. Never recreate another creator's video shot for shot. Offer an original take on the same idea instead.
 - No real, named living people as characters, and no brand mascots or logos.
 - No captions unless the user asks. Diegetic text (a carved message, a sign) is fine, and it must read correctly (not mirrored).
 - Never edit or re-time the voice. The picture is timed to it, every visual reaction lands 0-3 frames before its word, and **every short ends with a 1.5 s visual reaction hold** (`tools/dialogue.py` adds `tail: 1.5` by default; single-voice shorts pass `--tail 1.5` to `timing.py` and `mix.py`).
-- **Audio levels:** the music bed sits at 50 % of the voice level (-6 dB, gated RMS), or silent when the owner adds music externally. SFX sit at 50 % or slightly less, with peaks capped so no hit pokes out over the narration. Always mix with `mix.py`, never by hand.
+- **Audio:** no background music, because the owner adds their own in CapCut. `music.wav` is always pure silence, the same length as the voice (the file must still exist, or the render skips the whole audio mix). SFX sit at 50 % of the voice level or slightly less, with peaks capped so no hit pokes out over the narration. Always mix with `mix.py`, never by hand.
 - Keep the user informed with a task list. Send a **labeled contact sheet** (`halfsec.sh` / `sheet.py`) covering action transitions before firing the long render.
 
 ## 3-Account Handoff Contract (Komatsu Forge -> Komatsu-Workshop)
@@ -79,7 +79,7 @@ Build from `sets.js` helpers (`k.texMat`, `k.wallArt`, `k.calendar`, `k.frame`, 
 3. `bash halfsec.sh <TOTAL>` (or `relay.py stills` + `sheet.py`) — produces labeled 0.5 s contact sheets (`f0000 (0.0s)` etc.) showing every action start, middle, and end transition. Inspect them and show the owner for approval.
 
 ### 4.7 Sound (`audio.py` -> stems -> `mix.py`)
-Write `music.wav` and `sfx.wav` at `TOTAL / 30` seconds, then mix with `python3 tools/mix.py voice.mp3 music.wav sfx.wav` (handles silent `music.wav` cleanly). Lock picture timing before mixing.
+`audio.py` writes `music.wav` (pure silence) and `sfx.wav` at `TOTAL / 30` seconds, then mix with `python3 tools/mix.py voice.mp3 music.wav sfx.wav` (ignore its printed music level). Lock picture timing before mixing. The example `audio.py` that `setup.sh` copies is out of date: it synthesizes music and writes `mix_raw.wav` itself. Reuse only its SFX code.
 
 ### 4.8 Render (fire-and-stop)
 Commit & verify with `python3 tools/relay.py save <slug> "<msg>"`, then dispatch `python3 tools/relay.py dispatch <slug> 12` and stop immediately without waiting on GitHub Actions.

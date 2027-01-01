@@ -24,7 +24,7 @@ Render workshop for **Cartoon-Ultra-Promax** vertical shorts (1080x1920, 30 fps)
 - **`tools/`** — Repo-level workflow & QA helpers:
   - `dialogue.py` — Multi-speaker voice stitcher with automatic **1.5 s ending hold**, `timing.json`, and `lips.js` generation.
   - `lips.py` — Frame-accurate mouth shapes on twos (`M/A/E/O/S`).
-  - `mix.py` — Level-locked audio stem mixer (-6 dB music / capped SFX, silent-stem safe).
+  - `mix.py` — Level-locked audio stem mixer (capped SFX; `music.wav` stays silent, the owner adds music in CapCut).
   - `audit.mjs` — Pre-render framing, blocked-face, teleport, 1-frame back-flip, and prop-duplication checker.
   - `walls.mjs` — Headless raycast check for blocked views or camera-through-wall clips.
   - `halfsec.sh` — Renders labeled 0.5 s contact sheets (`half_sheet_*.jpg`) for motion review before full render.

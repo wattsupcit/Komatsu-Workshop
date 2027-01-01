@@ -1,6 +1,6 @@
 # Cartoon-Ultra-Promax kit
 Audio in, finished vertical cartoon short out. 2D bean-head cards in an inked, painted 3D world
-(three.js in headless Chromium, no Remotion and no GPU needed), with a synthesized music bed and SFX.
+(three.js in headless Chromium, no Remotion and no GPU needed), with synthesized SFX and no background music (the owner adds it in CapCut).
 
 - `engine/` renderer: world helpers, cards, ink pass, lens blur, grade (`main.js`), painted textures (`paint.js`),
   cast drawing (`roman.js` on top of the Pen library from mromidev/claude-animated-shorts, fetched by setup),
