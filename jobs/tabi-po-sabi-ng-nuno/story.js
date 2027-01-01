@@ -47,10 +47,10 @@ export const CAST = {
 const NX = 0.15, MX = 0.95, AX = -0.9;
 export const camAt = planCam([
   { t: 0, on: [AX, 0.4], prop: { x: -0.35, y: 0.65, z: 0, dist: 5.4 } }, { t: 4.03, on: [NX], who: NX, y: 0.4 },
-  { t: 7.51, on: [AX, NX + 0.2], y: 0.7 }, { t: 11.34, on: [NX, MX], who: MX, y: 1.2 },
-  { t: 13.75, on: [NX, MX], who: NX + 0.05, y: 0.55 }, { t: 15.73, on: [0.5], prop: { x: 0.5, y: 0.72, z: 0.4, dist: 1.25 } },
+  { t: 7.51, on: [AX, NX + 0.2], y: 0.7, wide: true }, { t: 11.34, on: [NX, MX], who: MX, y: 1.2 },
+  { t: 13.75, on: [NX, MX], who: NX + 0.05, y: 0.55 }, { t: 15.73, on: [0.5], prop: { x: 0.5, y: 0.42, z: 0.4, dist: 1.25 } },
   { t: 19.23, on: [NX, MX], who: 0.85, y: 1.15 }, { t: 22.29, on: [NX, MX], who: NX, y: 0.6 },
-  { t: 25.37, on: [NX, MX], who: 0.8, y: 1.05 }, { t: 27.86, on: [AX, MX], y: 0.75 },
+  { t: 25.37, on: [NX, MX], who: 0.8, y: 1.05 }, { t: 27.86, on: [-1.5, 1.55], y: 0.75, wide: true },
 ]);
 export const dofAt = (f) => ({ focus: Math.hypot(...camAt(f).pos.map((v, i) => v - camAt(f).look[i])), cinf: 5 });
 
@@ -109,7 +109,7 @@ export const actorsAt = (f, T) => {
   const bump = during(f, 0.4, 3.6) || during(f, 4.03, 7.3);
   const h = f < S(3.2) ? (bump ? Math.max(0, Math.sin(f * 0.9)) * 18 : 0) : f < S(8.4) ? 24 + 46 * sm(f, 3.2, 3.9) + (bump ? Math.abs(Math.sin(f * 0.6)) * 22 : 0) : 70 + 190 * sm(f, 8.4, 8.9);
   if (f < S(0.4)) thing('planks', planks, NX, 0, 0.12, 0.8);
-  else thing('lid' + Math.round(h), lid(h, h > 6), NX, 0.004, -0.12, 0.8);
+  else thing('lid' + Math.round(h), lid(h, h > 6), NX, 0.004, -0.12, 0.8, { tint: '#ffdca8' });
   // ---- nuno ----
   if (f >= S(3.4)) {
     const peek = sm(f, 3.6, 4.1), rise = sm(f, 8.7, 10.2);
@@ -140,9 +140,9 @@ export const actorsAt = (f, T) => {
     if (f >= S(28.4)) thing('steam' + (f % 24), steam(f), MX - 0.16, 0.1, 0.12, 0.62);
   }
   // ---- the tiny title ----
-  if (during(f, 14.4, 19.2)) { const u = sm(f, 15.9, 16.9), big = during(f, 15.5, 19.2); thing('title' + Math.round(u * 20), title(u), big ? 0.5 : 0.52, big ? 0.24 : 0.1, 0.4, big ? 0.72 : 0.42); }
+  if (during(f, 14.4, 19.2)) { const u = sm(f, 15.9, 16.9), big = during(f, 15.5, 19.2); thing('title' + Math.round(u * 20), title(u), big ? 0.5 : 0.52, big ? -0.22 : 0.1, 0.4, big ? 0.72 : 0.42); }
   // ---- shock mark and tong-its cards ----
-  if (during(f, 1.0, 2.4)) thing('bang', bang, AX, 0.55, 0.1, 0.5);
+  if (during(f, 1.0, 2.4)) thing('bang', bang, AX, 0.82, 0.1, 0.5);
   if (during(f, 19.4, 20.6)) thing('bang', bang, MX + 0.05, 1.05, 0.1, 0.55);
   if (during(f, 23.6, 25.3)) for (let i = 0; i < 5; i++) { const t = cl((f - S(23.6) - i * 5) / 24); if (t <= 0) continue; const r = Math.round(t * 9 + i * 1.3 * 2);
     thing('card' + i + '_' + r, card1(r * 0.6, i % 2), NX + 0.15 + t * (0.15 + i * 0.09), -0.55 + Math.sin(t * Math.PI * 0.85) * (1.0 + (i % 3) * 0.12), 0.25 + i * 0.01, 0.55); }
