@@ -203,7 +203,7 @@ export const openDoor = (f, f0) => ({ open: M.smooth(ramp(f, f0 + 16, f0 + 44)),
 /** CAMERA PLANNER (owner rule): one take, a move LANDS as each new line starts, then holds still; mostly push-ins.
  *  shots = [{ t: second the line starts, on: [x of everyone who must be in frame], y: look height above DECK, wide: true for a new place / new person / reveal }]
  *  Returns camAt(f); camAt.report lists each move and flags weak ones. */
-export const planCam = (shots, { DECK = 6, fps = 30, fov = 36, move = 32, near = 5.2, far = 7.6 } = {}) => {
+export const planCam = (shots, { DECK = 6, fps = 30, fov = 36, move = 32, near = 5.2, far = 7.6, fly = true } = {}) => {
   const half = Math.tan((fov * Math.PI) / 360) * 0.5625, keys = [], report = [];
   let prev = null;
   for (const s of shots) {
@@ -226,7 +226,19 @@ export const planCam = (shots, { DECK = 6, fps = 30, fov = 36, move = 32, near =
     report.push({ t: s.t, kind, d: +d.toFixed(2), x: +x.toFixed(2), weak });
     prev = { x, d };
   }
-  const camAt = oneTake(keys, move); camAt.report = report; return camAt;
+  const line = oneTake(keys, move);
+  // fly-through (boss 2027-01-01): travel on a curve with a slight bank; holds and framing are unchanged
+  const camAt = !fly ? line : (f) => {
+    const C = line(f);
+    let i = 0; while (i + 1 < keys.length && f >= keys[i + 1].f) i++;
+    const a = keys[i], b = keys[i + 1]; if (!b) return C;
+    const start = Math.max(a.f, b.f - (b.move ?? move)); if (f <= start || f >= b.f) return C;
+    const u = Math.sin(Math.PI * M.smooth(ramp(f, start, b.f))), side = i % 2 ? -1 : 1;
+    const gap = Math.hypot(b.pos[0] - a.pos[0], b.pos[1] - a.pos[1], b.pos[2] - a.pos[2]);
+    const swing = Math.min(2.2, 0.6 + gap * 0.25);
+    return { ...C, pos: [C.pos[0] + side * swing * u, C.pos[1] + 0.35 * swing * u, C.pos[2] + 0.3 * swing * u], roll: 2 * side * u };
+  };
+  camAt.report = report; return camAt;
 };
 
 // ---------- background people ----------
