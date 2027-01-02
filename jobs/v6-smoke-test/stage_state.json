@@ -1,11 +1,11 @@
 {
   "slug": "v6-smoke-test",
   "pipeline_version": "6.0",
-  "current_stage": 1,
+  "current_stage": 2,
   "stages": {
     "1": {
       "name": "Foundation",
-      "status": "awaiting_approval",
+      "status": "approved",
       "substeps": {
         "1A": {
           "done": true,
@@ -27,18 +27,18 @@
         }
       },
       "completed_at": "2027-01-02T12:01:34Z",
-      "approved_at": null,
-      "boss_notes": ""
+      "approved_at": "2027-01-02T12:02:26Z",
+      "boss_notes": "Boss: Approve"
     },
     "2": {
       "name": "World Builder",
-      "status": "locked",
+      "status": "in_progress",
       "substeps": {
         "2A": {
-          "done": false,
-          "summary": "",
-          "commit": null,
-          "at": null
+          "done": true,
+          "summary": "set structure, openings, warm/cool lighting",
+          "commit": "2c4f140",
+          "at": "2027-01-02T12:03:04Z"
         },
         "2B": {
           "done": false,
@@ -92,11 +92,11 @@
     }
   },
   "handoff": {
-    "updated_at": "2027-01-02T12:01:34Z",
+    "updated_at": "2027-01-02T12:03:04Z",
     "last_account": "",
-    "last_summary": "[Stage 1 DONE] Script, world contract, floor plan and draft VO ready.",
-    "next_substep": "BOSS_APPROVE_STAGE_1",
-    "next_action": "WAIT FOR BOSS APPROVAL on Stage 1. Do NOT start Stage 2 until Boss approves.",
+    "last_summary": "[2A] set structure, openings, warm/cool lighting",
+    "next_substep": "2B",
+    "next_action": "Add set dressing, foreground parallax, interactive furniture (k.chair/bed/door/windowOpening/surface), and persistent k.prop3D items (Stage 2B).",
     "blockers": []
   }
 }
