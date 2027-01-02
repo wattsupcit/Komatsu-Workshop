@@ -45,6 +45,22 @@ export function buildSets(THREE, ctx, SETS) {
   };
   let patchIdx = 0;
   /** Layered ground patch (dirt clearing, path, puddle) with automatic height stepping (>= 0.018m) and polygonOffset so it never Z-fights. */
+  const glowCache = {};
+  /** Practical glowing lamp / gasera / bulb halo + optional warm PointLight so 2.5D lit character planes catch real warm pools. */
+  const lampGlow = (x, y, z, col = '#ffcf78', radius = 0.55, intensity = 1.6, dist = 7) => {
+    const grp = new THREE.Group(); grp.position.set(O + x, D + y, z); world.add(grp);
+    if (intensity > 0) {
+      const pt = new THREE.PointLight(col, intensity, dist, 1.6);
+      grp.add(pt);
+    }
+    const rgb = new THREE.Color(col);
+    const key = `${Math.round(rgb.r * 255)},${Math.round(rgb.g * 255)},${Math.round(rgb.b * 255)}`;
+    const tex = glowCache[key] || (glowCache[key] = P.tex(P.radial(key, 0.72)));
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const sp = new THREE.Sprite(mat); sp.scale.set(radius * 2, radius * 2, 1); sp.userData.ndSkip = true; sp.renderOrder = 3;
+    grp.add(sp);
+    return grp;
+  };
   const groundPatch = (x, z, sx = 1, sz = 1, matOrCol = '#9a7a58', y = null) => {
     const base = typeof matOrCol === 'string' ? C(matOrCol) : matOrCol;
     const mat = base.polygonOffset ? base : Object.assign(base.clone(), { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
@@ -209,7 +225,7 @@ export function buildSets(THREE, ctx, SETS) {
       }
     }
   }
-  const k = { mesh, box, flat, cyl, ball, pick, vary, bush, tuft, palm, house, stones, ground, can, slippers, pot, table, plate, tin, frame, calendar, windowP, chicken, bunting, room, canv, texMat, wallArt, rug, groundPatch, named, C, P, THREE };
+  const k = { mesh, box, flat, cyl, ball, pick, vary, bush, tuft, palm, house, stones, ground, can, slippers, pot, table, plate, tin, frame, calendar, windowP, chicken, bunting, room, canv, texMat, wallArt, rug, groundPatch, lampGlow, named, C, P, THREE };
   for (const s of SETS) {
     O = s.x; r = P.rng(s.seed || 1);
     if (s.build) { s.build(k); continue; }

@@ -8,8 +8,10 @@ import { buildSets } from './sets.js';
 const ALIVE = STORY.ALIVE || {};
 const trees = [];
 
-const W = 1080, H = 1920;
+const SCALE = Math.min(1, Math.max(0.25, Number(new URLSearchParams(window.location.search).get('scale')) || 1));
+const W = Math.round(1080 * SCALE), H = Math.round(1920 * SCALE);
 const canvas = document.getElementById('c');
+canvas.width = W; canvas.height = H;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -289,38 +291,114 @@ const helmet = new THREE.Group(); scene.add(helmet); helmet.visible = false;
   crest.rotation.z = Math.PI / 2; crest.rotation.y = Math.PI / 2; crest.scale.set(1, 1, 0.6);
 }
 
-// ---------- cards ----------
+// ---------- cards (v5: 2.5D lit normal-mapped planes + camera-driven turn context) ----------
 const DW = 1000, PAD = (DW - 600) / 2, CW = DW * 2, CH = 2000, CM = 2.25; // card is DW wide so stretched arms fit; art is still drawn on 600x1000, centred
 const cardGeo = new THREE.PlaneGeometry(CM * DW / 1000, CM); cardGeo.translate(0, CM / 2 - CM * 0.025, 0);
 const blobTex = P.tex(P.radial('20,14,30', 0.6));
+const cardGrad = (() => {
+  const N = 32, d = new Uint8Array(N * 4);
+  for (let i = 0; i < N; i++) {
+    const u = i / (N - 1);
+    const v = Math.round(98 + 157 * Math.pow(u, 0.78));
+    d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
+  }
+  const t = new THREE.DataTexture(d, N, 1);
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+})();
+const NW = 128, NH = 256;
+const _nScratch = document.createElement('canvas'); _nScratch.width = NW; _nScratch.height = NH;
+const _nSG = _nScratch.getContext('2d', { willReadFrequently: true });
+const _nH0 = new Float32Array(NW * NH), _nH1 = new Float32Array(NW * NH);
+function updateCardNormal(srcCanvas, dstCanvas) {
+  _nSG.clearRect(0, 0, NW, NH);
+  _nSG.drawImage(srcCanvas, 0, 0, NW, NH);
+  const px = _nSG.getImageData(0, 0, NW, NH).data;
+  for (let i = 0; i < NW * NH; i++) _nH0[i] = px[i * 4 + 3] / 255;
+  const blurPass = (rad) => {
+    const inv = 1 / (rad * 2 + 1);
+    for (let y = 0; y < NH; y++) {
+      const row = y * NW;
+      for (let x = 0; x < NW; x++) {
+        let s = 0;
+        for (let k = -rad; k <= rad; k++) s += _nH0[row + Math.max(0, Math.min(NW - 1, x + k))];
+        _nH1[row + x] = s * inv;
+      }
+    }
+    for (let x = 0; x < NW; x++) {
+      for (let y = 0; y < NH; y++) {
+        let s = 0;
+        for (let k = -rad; k <= rad; k++) s += _nH1[Math.max(0, Math.min(NH - 1, y + k)) * NW + x];
+        _nH0[y * NW + x] = s * inv;
+      }
+    }
+  };
+  blurPass(5); blurPass(4);
+  const g = dstCanvas.getContext('2d'), out = g.createImageData(NW, NH), d = out.data;
+  const str = 5.2;
+  for (let y = 0; y < NH; y++) {
+    const ym = Math.max(0, y - 1) * NW, yp = Math.min(NH - 1, y + 1) * NW, row = y * NW;
+    for (let x = 0; x < NW; x++) {
+      const xm = Math.max(0, x - 1), xp = Math.min(NW - 1, x + 1);
+      const gx = (_nH0[row + xp] - _nH0[row + xm]) * str;
+      const gy = (_nH0[yp + x] - _nH0[ym + x]) * str;
+      const nx = -gx, ny = gy, nz = 1.0, inv = 1 / Math.hypot(nx, ny, nz);
+      const o = (row + x) * 4;
+      d[o] = (nx * inv * 0.5 + 0.5) * 255;
+      d[o + 1] = (ny * inv * 0.5 + 0.5) * 255;
+      d[o + 2] = (nz * inv * 0.5 + 0.5) * 255;
+      d[o + 3] = 255;
+    }
+  }
+  g.putImageData(out, 0, 0);
+}
 class Card {
   constructor(scale = 1) {
     [this.c, this.g] = (() => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return [c, c.getContext('2d')]; })();
     this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 4;
-    this.mat = new THREE.MeshBasicMaterial({ map: this.t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: true });
-    this.mesh = new THREE.Mesh(cardGeo, this.mat); this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = true;
+    this.nc = Object.assign(document.createElement('canvas'), { width: NW, height: NH });
+    this.nt = new THREE.CanvasTexture(this.nc); this.nt.minFilter = this.nt.magFilter = THREE.LinearFilter;
+    this.matLit = new THREE.MeshToonMaterial({ map: this.t, normalMap: this.nt, normalScale: new THREE.Vector2(1.15, 1.15), gradientMap: cardGrad, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide, fog: true, emissive: new THREE.Color('#241c28'), emissiveIntensity: 0.2 });
+    this.matFlat = new THREE.MeshBasicMaterial({ map: this.t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: true });
+    this.mat = this.matLit;
+    this.mesh = new THREE.Mesh(cardGeo, this.matLit); this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = true; this.mesh.receiveShadow = true;
     this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.t, alphaTest: 0.5 });
     this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     this.blob.rotation.x = -Math.PI / 2; this.blob.userData.ndSkip = true; this.blob.renderOrder = 1;
     scene.add(this.mesh); scene.add(this.blob); this.key = ''; this.mesh.visible = this.blob.visible = false;
   }
-  draw(key, fn) {
-    if (key === this.key) return; this.key = key;
+  draw(key, fn, camCtx = null, lit = true) {
+    const ls = Math.round(Math.max(-1, Math.min(1, camCtx ? camCtx.lightSide : -1)) * 2) / 2;
+    const ct = camCtx && camCtx.hasWorldYaw ? Math.round(camCtx.camTurn * 10) / 10 : null;
+    const cb = camCtx && camCtx.hasWorldYaw ? (camCtx.camBack ? 1 : 0) : null;
+    const fullKey = `${key}|ls${ls}${ct !== null ? `|ct${ct}|cb${cb}` : ''}|l${lit ? 1 : 0}`;
+    if (fullKey === this.key) return; this.key = fullKey;
     const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH); g.setTransform(2, 0, 0, 2, PAD * 2, 0);
-    const p = new T.Pen(g); fn(p);
+    const prevCtx = globalThis.__CAM_CTX;
+    globalThis.__CAM_CTX = camCtx;
+    const p = new T.Pen(g);
+    try { fn(p, camCtx); } finally { globalThis.__CAM_CTX = prevCtx; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.globalCompositeOperation = 'source-atop';
-    const a = g.createLinearGradient(PAD * 2 + 300, 0, PAD * 2 + 960, 0); a.addColorStop(0, 'rgba(255,190,100,.16)'); a.addColorStop(0.5, 'rgba(255,205,140,0)'); a.addColorStop(1, 'rgba(35,15,90,.2)');
+    const x0 = ls <= 0 ? PAD * 2 + 300 : PAD * 2 + 960;
+    const x1 = ls <= 0 ? PAD * 2 + 960 : PAD * 2 + 300;
+    const strength = 0.5 + 0.5 * Math.abs(ls);
+    const a = g.createLinearGradient(x0, 0, x1, 0);
+    a.addColorStop(0, `rgba(255,205,130,${((lit ? 0.11 : 0.15) * strength).toFixed(3)})`);
+    a.addColorStop(0.5, 'rgba(255,210,150,0)');
+    a.addColorStop(1, `rgba(35,15,90,${((lit ? 0.13 : 0.2) * strength).toFixed(3)})`);
     g.fillStyle = a; g.fillRect(0, 0, CW, CH);
-    const b = g.createLinearGradient(0, CH * 0.55, 0, CH); b.addColorStop(0, 'rgba(40,20,60,0)'); b.addColorStop(1, 'rgba(30,10,60,.5)');
+    const b = g.createLinearGradient(0, CH * 0.58, 0, CH); b.addColorStop(0, 'rgba(40,20,60,0)'); b.addColorStop(1, `rgba(30,10,60,${lit ? '.34' : '.48'})`);
     g.fillStyle = b; g.fillRect(0, 0, CW, CH); g.restore();
-    if (ALIVE.rim) {
+    const rimAmt = ALIVE.rim ?? (lit ? 0.42 : 0);
+    if (rimAmt > 0) {
       const r = this.rimC || (this.rimC = Object.assign(document.createElement('canvas'), { width: CW, height: CH })), x = r.getContext('2d');
       x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, CW, CH); x.drawImage(this.c, 0, 0);
-      x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffe2a8'; x.fillRect(0, 0, CW, CH);
-      x.globalCompositeOperation = 'destination-out'; x.drawImage(this.c, 11, 7);
-      g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = ALIVE.rim; g.drawImage(r, 0, 0); g.restore();
+      x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffe6b8'; x.fillRect(0, 0, CW, CH);
+      const rimDx = ls === 0 ? 0 : (ls < 0 ? 11 : -11);
+      x.globalCompositeOperation = 'destination-out'; x.drawImage(this.c, rimDx, 7);
+      g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = rimAmt; g.drawImage(r, 0, 0); g.restore();
     }
     this.t.needsUpdate = true;
+    if (lit) { updateCardNormal(this.c, this.nc); this.nt.needsUpdate = true; }
   }
 }
 const cards = []; const getCard = (i) => cards[i] || (cards[i] = new Card());
@@ -447,16 +525,32 @@ function worldState(S, f) {
   waterU.t.value = f / 30;
 }
 
+const _camRt = new THREE.Vector3();
 function drawActors(list, cam) {
+  _camRt.setFromMatrixColumn(cam.matrixWorld, 0).normalize();
+  const sceneLightSide = skyU.sunDir.value.dot(_camRt);
   cards.forEach((c) => { c.mesh.visible = c.blob.visible = false; });
   list.forEach((a, i) => {
     const c = getCard(i);
-    c.draw(a.key, a.draw);
+    const camYaw = Math.atan2(cam.position.x - a.x, cam.position.z - a.z);
+    const hasWorldYaw = a.worldYaw !== undefined && a.worldYaw !== null;
+    let camTurn = 0, camBack = false;
+    if (hasWorldYaw) {
+      const rel = Math.atan2(Math.sin(camYaw - a.worldYaw), Math.cos(camYaw - a.worldYaw));
+      camTurn = Math.max(-1, Math.min(1, Math.sin(rel) * 1.15));
+      camBack = Math.cos(rel) < -0.25;
+    }
+    const lit = a.lit !== false;
+    const camCtx = { lightSide: a.lightSide ?? sceneLightSide, hasWorldYaw, camTurn, camBack };
+    c.mat = lit ? c.matLit : c.matFlat;
+    c.mesh.material = c.mat;
+    c.draw(a.key, a.draw, camCtx, lit);
     c.mesh.visible = true; c.mesh.position.set(a.x, a.y, a.z);
     const s = a.s || 1; c.mesh.scale.set(s * (a.flip ? -1 : 1), s, s);
-    c.mesh.rotation.set(0, Math.atan2(cam.position.x - a.x, cam.position.z - a.z) + (a.yaw || 0), a.roll || 0);
+    c.mesh.rotation.set(0, camYaw + (a.yaw || 0), a.roll || 0);
     c.mat.color.set(a.tint || '#ffffff'); c.mat.opacity = a.alpha ?? 1;
     c.mesh.castShadow = a.shadow !== false;
+    c.mesh.receiveShadow = lit && a.receiveShadow !== false;
     c.mesh.renderOrder = a.order || 2;
     if (a.blob !== false && a.y < DECK + 0.5) { c.blob.visible = true; c.blob.position.set(a.x, (a.ground ?? DECK) + 0.025, a.z); c.blob.scale.set(0.95 * s, 0.6 * s, 1); }
   });
@@ -488,7 +582,7 @@ window.renderFrame = (f) => {
   camera.fov = C.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   const W_ = worldAt(f); worldState(W_, f);
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
-  drawActors([...actorsAt(f, T), ...fxAt(f, T)], camera);
+  drawActors([...actorsAt(f, T), ...fxAt(f, T).map((x) => ({ lit: false, ...x }))], camera);
   helmetState(W_.helmet);
   sky.position.copy(camera.position);
   for (const c of clouds) c.quaternion.copy(camera.quaternion);
@@ -502,10 +596,10 @@ window.renderFrame = (f) => {
   if (window.DEBUG_ND) { const dm = new THREE.MeshBasicMaterial({ map: rtNd.texture }); const ds = fs(dm); renderer.setRenderTarget(null); renderer.render(ds, fsCam); return true; }
   // ink + grade
   const D = dofAt(f);
-  inkU.px.value = 2.5; inkU.flash.value = window.DEBUG_E ? -1 : (C.flash || 0); inkU.vig.value = L.vig ?? 0.22;
+  inkU.px.value = 2.5 * SCALE; inkU.flash.value = window.DEBUG_E ? -1 : (C.flash || 0); inkU.vig.value = L.vig ?? 0.22;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   // lens
-  dofU.focus.value = D.focus; dofU.cinf.value = D.cinf; dofU.near.value = D.near ?? 1;
+  dofU.focus.value = D.focus; dofU.cinf.value = D.cinf * SCALE; dofU.near.value = D.near ?? 1;
   const sp = skyU.sunDir.value.clone().normalize().multiplyScalar(skyRadius).add(camera.position).applyMatrix4(camera.matrixWorldInverse);
   const front = sp.z < 0; sp.applyMatrix4(camera.projectionMatrix);
   dofU.sunUv.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); dofU.rays.value = front ? (L.el < 20 ? 0.45 : 0.18) : 0; dofU.rayCol.value.set(L.sun);
@@ -522,7 +616,17 @@ window.auditWalls = (f) => {
   scene.traverseVisible((o) => { if (o.isMesh && !skip.has(o) && !o.material.transparent && !o.userData.sky) solid.push(o); });
   const hit = (a, b) => { const from = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(from), len = d.length();
     return len > 0.001 && new THREE.Raycaster(from, d.normalize(), 0, len - 0.05).intersectObjects(solid, false).length > 0; };
-  return { blocked: hit(C.pos, C.look), through: hit(P.pos, C.pos) };
+  // Head-clearance check: verify no character card head is embedded inside solid geometry (seatbacks, walls)
+  const camFwd = new THREE.Vector3(...C.look).sub(new THREE.Vector3(...C.pos)).normalize();
+  let headClip = false;
+  for (const a of actorsAt(f, T)) {
+    if (a.blob === false) continue; // skip detached FX / non-grounded props
+    const s = a.s || 1;
+    const head = new THREE.Vector3(a.x, a.y + 1.5 * s, a.z ?? 0);
+    const probeStart = head.clone().addScaledVector(camFwd, -0.06);
+    if (new THREE.Raycaster(probeStart, camFwd, 0, 0.14).intersectObjects(solid, false).length > 0) { headClip = true; break; }
+  }
+  return { blocked: hit(C.pos, C.look), through: hit(P.pos, C.pos), headClip };
 };
 window.TOTAL = TOTAL;
 window.ready = true;
