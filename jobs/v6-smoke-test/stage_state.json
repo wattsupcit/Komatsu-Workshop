@@ -41,10 +41,10 @@
           "at": "2027-01-02T12:03:04Z"
         },
         "2B": {
-          "done": false,
-          "summary": "",
-          "commit": null,
-          "at": null
+          "done": true,
+          "summary": "door, window, table, persistent mug, dressing",
+          "commit": "1fb0101",
+          "at": "2027-01-02T12:03:07Z"
         },
         "2C": {
           "done": false,
@@ -92,11 +92,11 @@
     }
   },
   "handoff": {
-    "updated_at": "2027-01-02T12:03:04Z",
+    "updated_at": "2027-01-02T12:03:07Z",
     "last_account": "",
-    "last_summary": "[2A] set structure, openings, warm/cool lighting",
-    "next_substep": "2B",
-    "next_action": "Add set dressing, foreground parallax, interactive furniture (k.chair/bed/door/windowOpening/surface), and persistent k.prop3D items (Stage 2B).",
+    "last_summary": "[2B] door, window, table, persistent mug, dressing",
+    "next_substep": "2C",
+    "next_action": "Run tools/export_anchors.mjs <slug> to generate & validate world_anchors.json, and write world_notes.md with 6+ Living World items (Stage 2C).",
     "blockers": []
   }
 }
