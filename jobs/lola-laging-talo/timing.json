@@ -1,0 +1,133 @@
+{
+ "duration": 69.48,
+ "frames30": 2084,
+ "tail": 1.5,
+ "phrases": [
+  {
+   "who": "Narrator",
+   "text": "Nalulugi si Lola Pilar araw-araw. At tuwang-tuwa siya.",
+   "s": 0.0,
+   "e": 4.63
+  },
+  {
+   "who": "Narrator",
+   "text": "Ang tindahan niya, puno ng paninda tuwing umaga.",
+   "s": 4.88,
+   "e": 8.21
+  },
+  {
+   "who": "Tess",
+   "text": "La, dalawang kilong bigas. Lista mo muna.",
+   "s": 8.46,
+   "e": 11.86
+  },
+  {
+   "who": "Lola",
+   "text": "Sige, anak. Isama mo na 'tong itlog.",
+   "s": 12.11,
+   "e": 14.58
+  },
+  {
+   "who": "Boy",
+   "text": "La, sardinas po. Bayad sa sweldo!",
+   "s": 14.83,
+   "e": 18.0
+  },
+  {
+   "who": "Lola",
+   "text": "Kailan ang sweldo mo?",
+   "s": 18.25,
+   "e": 19.45
+  },
+  {
+   "who": "Boy",
+   "text": "Wala pa po akong trabaho.",
+   "s": 19.7,
+   "e": 21.39
+  },
+  {
+   "who": "Lola",
+   "text": "Ay, dagdagan natin ng kape. Pang-apply.",
+   "s": 21.64,
+   "e": 24.62
+  },
+  {
+   "who": "Narrator",
+   "text": "Humaba nang humaba ang listahan. Umabot hanggang kwarto.",
+   "s": 24.87,
+   "e": 28.93
+  },
+  {
+   "who": "Narrator",
+   "text": "Pero isang gabi, sinalanta ng hangin ang tindahan.",
+   "s": 29.18,
+   "e": 32.54
+  },
+  {
+   "who": "Lola",
+   "text": "Diyos ko... ang bubong ko!",
+   "s": 32.79,
+   "e": 35.9
+  },
+  {
+   "who": "Narrator",
+   "text": "Wala siyang pambili ng yero. Umiiyak siyang natulog.",
+   "s": 36.15,
+   "e": 39.6
+  },
+  {
+   "who": "Narrator",
+   "text": "Hatinggabi, may kumalabog sa labas.",
+   "s": 39.85,
+   "e": 42.49
+  },
+  {
+   "who": "Tess",
+   "text": "Dahan-dahan! Magigising si Lola.",
+   "s": 42.74,
+   "e": 45.47
+  },
+  {
+   "who": "Boy",
+   "text": "Aray! Daliri ko 'yan, hindi pako!",
+   "s": 45.72,
+   "e": 48.38
+  },
+  {
+   "who": "Narrator",
+   "text": "Kinaumagahan, bago na ang bubong. Puno ulit ang estante.",
+   "s": 48.63,
+   "e": 52.76
+  },
+  {
+   "who": "Lola",
+   "text": "Sino ang gumawa nito?",
+   "s": 53.01,
+   "e": 54.6
+  },
+  {
+   "who": "Tess",
+   "text": "Bayad-utang po namin, La. Buong kalye.",
+   "s": 54.85,
+   "e": 57.88
+  },
+  {
+   "who": "Narrator",
+   "text": "Naiyak si Lola. Pinunit niya ang listahan.",
+   "s": 58.13,
+   "e": 61.17
+  },
+  {
+   "who": "Boy",
+   "text": "So, La... puwede na ulit umutang?",
+   "s": 61.42,
+   "e": 64.29
+  },
+  {
+   "who": "Lola",
+   "text": "Oo naman. Bagong notebook!",
+   "s": 64.54,
+   "e": 67.98
+  }
+ ]
+}
