@@ -1,0 +1,180 @@
+{
+ "duration": 8.035,
+ "frames30": 241,
+ "tail": 1.5,
+ "draft": true,
+ "phrases": [
+  {
+   "who": "Narrator",
+   "text": "Pag-uwi ni Juan, kape agad ang hinanap niya.",
+   "s": 0.0,
+   "e": 2.462
+  },
+  {
+   "who": "Juan",
+   "text": "Ayos! Mainit pa ang kape ko.",
+   "s": 2.712,
+   "e": 4.634
+  },
+  {
+   "who": "Juan",
+   "text": "Teka, sino ang nagtimpla nito?",
+   "s": 4.884,
+   "e": 6.535
+  }
+ ],
+ "words": [
+  {
+   "line": 0,
+   "who": "Narrator",
+   "w": "Pag-uwi",
+   "s": 0.0,
+   "e": 0.528,
+   "f": 0
+  },
+  {
+   "line": 0,
+   "who": "Narrator",
+   "w": "ni",
+   "s": 0.528,
+   "e": 0.703,
+   "f": 16
+  },
+  {
+   "line": 0,
+   "who": "Narrator",
+   "w": "Juan,",
+   "s": 0.703,
+   "e": 0.879,
+   "f": 21
+  },
+  {
+   "line": 0,
+   "who": "Narrator",
+   "w": "kape",
+   "s": 0.879,
+   "e": 1.231,
+   "f": 26
+  },
+  {
+   "line": 0,
+   "who": "Narrator",
+   "w": "agad",
+   "s": 1.231,
+   "e": 1.583,
+   "f": 37
+  },
+  {
+   "line": 0,
+   "who": "Narrator",
+   "w": "ang",
+   "s": 1.583,
+   "e": 1.759,
+   "f": 47
+  },
+  {
+   "line": 0,
+   "who": "Narrator",
+   "w": "hinanap",
+   "s": 1.759,
+   "e": 2.286,
+   "f": 53
+  },
+  {
+   "line": 0,
+   "who": "Narrator",
+   "w": "niya.",
+   "s": 2.286,
+   "e": 2.462,
+   "f": 69
+  },
+  {
+   "line": 1,
+   "who": "Juan",
+   "w": "Ayos!",
+   "s": 2.712,
+   "e": 2.952,
+   "f": 81
+  },
+  {
+   "line": 1,
+   "who": "Juan",
+   "w": "Mainit",
+   "s": 2.952,
+   "e": 3.433,
+   "f": 89
+  },
+  {
+   "line": 1,
+   "who": "Juan",
+   "w": "pa",
+   "s": 3.433,
+   "e": 3.673,
+   "f": 103
+  },
+  {
+   "line": 1,
+   "who": "Juan",
+   "w": "ang",
+   "s": 3.673,
+   "e": 3.913,
+   "f": 110
+  },
+  {
+   "line": 1,
+   "who": "Juan",
+   "w": "kape",
+   "s": 3.913,
+   "e": 4.394,
+   "f": 117
+  },
+  {
+   "line": 1,
+   "who": "Juan",
+   "w": "ko.",
+   "s": 4.394,
+   "e": 4.634,
+   "f": 132
+  },
+  {
+   "line": 2,
+   "who": "Juan",
+   "w": "Teka,",
+   "s": 4.884,
+   "e": 5.214,
+   "f": 147
+  },
+  {
+   "line": 2,
+   "who": "Juan",
+   "w": "sino",
+   "s": 5.214,
+   "e": 5.544,
+   "f": 156
+  },
+  {
+   "line": 2,
+   "who": "Juan",
+   "w": "ang",
+   "s": 5.544,
+   "e": 5.709,
+   "f": 166
+  },
+  {
+   "line": 2,
+   "who": "Juan",
+   "w": "nagtimpla",
+   "s": 5.709,
+   "e": 6.205,
+   "f": 171
+  },
+  {
+   "line": 2,
+   "who": "Juan",
+   "w": "nito?",
+   "s": 6.205,
+   "e": 6.535,
+   "f": 186
+  }
+ ]
+}

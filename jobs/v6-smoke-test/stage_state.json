@@ -5,7 +5,7 @@
   "stages": {
     "1": {
       "name": "Foundation",
-      "status": "in_progress",
+      "status": "awaiting_approval",
       "substeps": {
         "1A": {
           "done": true,
@@ -20,13 +20,13 @@
           "at": "2027-01-02T12:01:31Z"
         },
         "1C": {
-          "done": false,
-          "summary": "",
-          "commit": null,
-          "at": null
+          "done": true,
+          "summary": "draft voice and word timings generated",
+          "commit": "b4e5abf",
+          "at": "2027-01-02T12:01:34Z"
         }
       },
-      "completed_at": null,
+      "completed_at": "2027-01-02T12:01:34Z",
       "approved_at": null,
       "boss_notes": ""
     },
@@ -92,11 +92,11 @@
     }
   },
   "handoff": {
-    "updated_at": "2027-01-02T12:01:31Z",
+    "updated_at": "2027-01-02T12:01:34Z",
     "last_account": "",
-    "last_summary": "[1B] story_brief, floor_plan, world_contract, cast.json",
-    "next_substep": "1C",
-    "next_action": "Run tools/dialogue.py (real audio or --draft) to generate voice.mp3, timing.json, and lips.js (Stage 1C).",
+    "last_summary": "[Stage 1 DONE] Script, world contract, floor plan and draft VO ready.",
+    "next_substep": "BOSS_APPROVE_STAGE_1",
+    "next_action": "WAIT FOR BOSS APPROVAL on Stage 1. Do NOT start Stage 2 until Boss approves.",
     "blockers": []
   }
 }
