@@ -68,10 +68,10 @@
           "at": "2027-01-02T12:06:06Z"
         },
         "3B": {
-          "done": false,
-          "summary": "",
-          "commit": null,
-          "at": null
+          "done": true,
+          "summary": "camera, doors/window/props, audio mix",
+          "commit": "9969ea2",
+          "at": "2027-01-02T12:06:09Z"
         },
         "3C": {
           "done": false,
@@ -92,11 +92,11 @@
     }
   },
   "handoff": {
-    "updated_at": "2027-01-02T12:06:06Z",
+    "updated_at": "2027-01-02T12:06:09Z",
     "last_account": "",
-    "last_summary": "[3A] cast, rig blocking, persistent prop tracker",
-    "next_substep": "3B",
-    "next_action": "Build continuous flyCam + doorway splines, worldAt(f) doors/windows/props, fxAt, and audio.py + mix.py (Stage 3B).",
+    "last_summary": "[3B] camera, doors/window/props, audio mix",
+    "next_substep": "3C",
+    "next_action": "Run audit.mjs, walls.mjs, and halfsec.sh preview contact sheets with Mute & Pause QA (Stage 3C).",
     "blockers": []
   }
 }
