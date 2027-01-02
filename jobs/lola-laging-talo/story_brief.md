@@ -4,7 +4,7 @@ Place: Lola Pilar's small sari-sari store with her one bedroom behind it, on a s
 Time and weather: sunny morning (1-9), windy rainy night (10-15), clear dawn and morning (16-21). Warm lamp pools against cool night.
 
 ## Characters (all new)
-- Lola Pilar, 70s, storekeeper: grey bun, round glasses, mustard duster, green apron, slippers (base fDuster).
+- Lola Pilar, 70s, storekeeper: grey bun, round glasses, mustard duster, slippers (base fDuster).
 - Tess, about 30, neighbour and mother: black ponytail, coral blouse, denim skirt (base fCasual).
 - Boy, about 22, jobless neighbour: messy black hair, faded blue sando, brown shorts (base mSando).
 

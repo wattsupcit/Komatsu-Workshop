@@ -67,7 +67,7 @@ export const SETS = [{ x: 0, seed: 73, noBackdrop: true, noGround: true, build: 
     }
   });
   // hanging sachet strips and banana bunch by the window
-  for (let i = 0; i < 6; i++) { const x = -0.5 + i * 0.16; for (let j = 0; j < 4; j++) box(0.11, 0.11, 0.015, COL[(i + j) % COL.length], x, 2.03 - j * 0.13, -0.12, 0, 0, NC); }
+  for (let i = 0; i < 2; i++) { const x = -0.58 + i * 0.15; for (let j = 0; j < 4; j++) box(0.11, 0.11, 0.015, COL[(i + j) % COL.length], x, 2.03 - j * 0.13, -0.12, 0, 0, NC); }
   for (let i = 0; i < 6; i++) ball(0.06, '#e8c41f', 1.86 + (i % 3) * 0.07, 1.95 - Math.floor(i / 3) * 0.11, -0.12, 0.7, 1.5, 0.7);
   // counter and floor things
   named('cash_tin', (p) => { p.cyl(0.11, 0.11, 0.15, '#c7ccd0', -0.35, 0.84, 0.1); p.cyl(0.115, 0.115, 0.05, '#b8282b', -0.35, 0.84, 0.1); });
@@ -132,7 +132,7 @@ export const SETS = [{ x: 0, seed: 73, noBackdrop: true, noGround: true, build: 
 
   const lamp = (id, x, y, z, col, power, dist) => named(id, (p) => { const l = new THREE.PointLight(col, power, dist, 1.6); l.position.set(x, y, z); p.group.add(l); p.ball(0.05, '#fff0b0', x, y, z, 1, 1.3, 1, NC); if (id === 'lamp_shop') p.box(0.012, 0.5, 0.012, '#2a2228', x, y + 0.28, z, 0, 0, NC); });
   // lamps (story hides them in daytime)
-  lamp('lamp_shop', 0.4, 2.45, -1.1, '#ffcf78', 2.6, 5);
+  lamp('lamp_shop', -0.25, 2.05, -0.08, '#ffd9a0', 2.2, 4.5);
   lamp('lamp_room', 0.0, 0.95, -5.5, '#ffb45a', 2.4, 4.5);
   lamp('lamp_street', -3.2, 4.2, 1.3, '#ffd9a0', 2.0, 7);
 } }];
