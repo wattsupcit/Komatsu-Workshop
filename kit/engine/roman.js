@@ -359,7 +359,7 @@ export const romanFront = (p, key, opts = {}) => {
     let res;
     switch (pose) {
       case "spear": res = { pts: [s, [X(6), s[1] + 0.42 * HH], [X(10), s[1] + 0.2 * HH]], front: false }; break;
-      case "point": res = { pts: [s, [X(28), s[1] - 0.02 * HH], [X(62), s[1] - 0.1 * HH]], front: false, finger: true }; break;
+      case "point": res = { pts: [s, [X(24), s[1] - 0.02 * HH], [X(48), s[1] - 0.08 * HH]], front: false }; break;
       case "up": res = { pts: [s, [X(14), s[1] - 0.3 * HH], [X(22), s[1] - 0.75 * HH]], front: false }; break;
       case "wave": res = { pts: [s, [X(16), s[1] - 0.2 * HH], [X(30 + 10 * Math.sin(opts.wv || 0)), s[1] - 0.62 * HH]], front: false }; break;
       case "rest": res = { pts: [s, [X(10), s[1] + 0.32 * HH], [X(24 + 5 * Math.sin(opts.wv || 0)), s[1] + 0.16 * HH]], front: true }; break;
@@ -560,9 +560,12 @@ export const romanFront = (p, key, opts = {}) => {
     p.inkRing(bh, ow, thick);
     backHair(p, O, H, cx, hc, light, ow, u, effFacing, "late", headTurn);
     if (O.style !== "curly") {
-      const shadeCol = mul(O.hair, [0.76, 0.74, 0.82]);
-      p.stroke([[cx - 0.32 * H.a, hc - 0.55 * H.b], [cx - 0.2 * H.a, hc + 0.35 * H.b]], 1.4 * u, shadeCol);
-      p.stroke([[cx + 0.32 * H.a, hc - 0.55 * H.b], [cx + 0.2 * H.a, hc + 0.35 * H.b]], 1.4 * u, shadeCol);
+      const shadeCol = mul(O.hair, [0.84, 0.82, 0.88]);
+      p.clip(bh, () => {
+        p.ell(cx + Math.cos(light) * 0.25 * H.a, hc - 0.42 * H.b, 0.42 * H.a, 0.14 * H.b, "rgba(255,245,230,0.14)", 0);
+        p.stroke(curve([cx - 0.46 * H.a, hc - 0.35 * H.b], [cx - 0.56 * H.a, hc + 0.05 * H.b], [cx - 0.34 * H.a, hc + 0.48 * H.b]), 1.2 * u, shadeCol);
+        p.stroke(curve([cx + 0.46 * H.a, hc - 0.35 * H.b], [cx + 0.56 * H.a, hc + 0.05 * H.b], [cx + 0.34 * H.a, hc + 0.48 * H.b]), 1.2 * u, shadeCol);
+      });
     }
   } else if (O.hair) modernHair(p, O.hair, hp, H, cx, hc, light, seed, effFacing);
   if (O.top && !helmet) {

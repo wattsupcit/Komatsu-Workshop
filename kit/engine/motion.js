@@ -112,6 +112,26 @@ export const putDown = (f, f0, item) => {
 
 export const screenDir = (C, from, to) => Math.sign((to[0] - from[0]) * -(C.look[2] - C.pos[2]) + (to[1] - from[1]) * (C.look[0] - C.pos[0])) || 1;
 
+/** Cheated 3/4 worldYaw (radians, 0 = facing +Z) for an actor at (ax, az) looking toward (tx, tz).
+ * Clamps max deflection so characters stay readable in 3/4 view without accidentally flipping to back-view. */
+export const lookYaw = (ax, az, tx, tz, maxRad = 0.58) => {
+  const raw = Math.atan2(tx - ax, tz - az);
+  return clamp(raw, -maxRad, maxRad);
+};
+
+/** Straight-through doorway keyframe triple for flyCam (spread into K: `...doorway(...)`).
+ * Places 3 keyframes aligned with doorway center X/Y before, at, and past the wall plane so the
+ * Catmull-Rom spline glides straight through the opening without clipping the doorframe corner. */
+export const doorway = (t0, t1, doorX, doorY, zBefore, zAfter, look, fov = 50) => {
+  const tm = (t0 + t1) * 0.5;
+  const zm = (zBefore + zAfter) * 0.5;
+  return [
+    [t0, [doorX, doorY, zBefore], look, fov],
+    [tm, [doorX, doorY, zm], look, fov],
+    [t1, [doorX, doorY, zAfter], look, fov],
+  ];
+};
+
 export const oneTake = (keys, move = 32) => (f) => {
   let i = 0; while (i + 1 < keys.length && f >= keys[i + 1].f) i++;
   const a = keys[i], b = keys[i + 1] || a, t = b === a ? 0 : M.smooth(ramp(f, Math.max(a.f, b.f - (b.move ?? move)), b.f));
@@ -212,7 +232,7 @@ export const walkers = (f, T, DECK, list) => list.flatMap((w, i) => {
   const s = w.s ?? 0.8, dir = Math.sign(w.x1 - w.x0), d = Math.max(0, f - (w.start || 0)) / 30 * (w.speed || 0.6);
   if (f < (w.start || 0) || d > Math.abs(w.x1 - w.x0)) return [];
   const gait = d / (0.54 * s), q = { ...alive(f, i + 3), seed: 70 + i, expr: 'neutral', gait, dir, amt: 1, facing: dir, look: dir, bob: bounce(gait), sway: 0, R: 'hang', ...(w.bag ? { bag: true } : {}) };
-  return [{ key: 'bg' + i + JSON.stringify(q, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)), draw: (p) => T.romanFront(p, w.look, q), x: w.x0 + dir * d, y: DECK, z: w.z ?? -1.2, s, tint: '#a59fb4' }];
+  return [{ key: 'bg' + i + JSON.stringify(q, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)), draw: (p) => T.romanFront(p, w.look, q), x: w.x0 + dir * d, y: DECK, z: w.z ?? -1.2, s, worldYaw: dir > 0 ? 1.15 : -1.15, tint: '#a59fb4' }];
 });
 
 export const wordAt = (words, word, nth = 1) => {
@@ -224,13 +244,12 @@ export const wordAt = (words, word, nth = 1) => {
 
 /** WALK ANYWHERE on the floor without corner snaps.
  * keys = [{ f, x, z }]: between two keys the character walks that straight line (same x,z twice = stand).
- * Preserves continuous motion (`amt > 0` and smooth heading) across intermediate waypoint corners so
- * characters never flash front-facing for a split second mid-turn or while exiting through a doorway. */
+ * Returns { x, z, worldYaw, opts } so v5 2.5D character cards automatically rotate smoothly with heading. */
 export const walkPath = (f, keys, C, s = 1) => {
   const cyc = 4 * 60 * 0.00225 * s;
   const segLen = (idx) => (idx >= 0 && idx + 1 < keys.length) ? Math.hypot(keys[idx + 1].x - keys[idx].x, keys[idx + 1].z - keys[idx].z) : 0;
   let done = 0, x = keys[0].x, z = keys[0].z;
-  let lastHeading = { facing: 0, look: 0, back: false, depth: false };
+  let lastHeading = { facing: 0, look: 0, back: false, depth: false, worldYaw: 0 };
   let o = { amt: 0, facing: 0, look: 0 };
 
   const headingOf = (hx, hz, px, pz) => {
@@ -239,7 +258,8 @@ export const walkPath = (f, keys, C, s = 1) => {
     const toward = (hx * cx + hz * cz) / (hl * (Math.hypot(cx, cz) || 1));
     const depth = Math.abs(toward) > 0.62;
     const dir = depth ? 1 : screenDir(C, [px, pz], [px + hx, pz + hz]);
-    return { depth, back: depth && toward < 0, dir, facing: depth ? 0 : dir, look: depth ? 0 : dir };
+    const worldYaw = Math.atan2(hx, hz);
+    return { depth, back: depth && toward < 0, dir, facing: depth ? 0 : dir, look: depth ? 0 : dir, worldYaw };
   };
 
   for (let i = 0; i + 1 < keys.length; i++) {
@@ -248,7 +268,6 @@ export const walkPath = (f, keys, C, s = 1) => {
     if (f >= b.f) { done += len; x = b.x; z = b.z; continue; }
     if (f < a.f) break;
     if (len <= 1e-3) {
-      // Standing stop: preserve facing without snapping to back unless previously stopped
       o = { amt: 0, facing: lastHeading.facing, look: lastHeading.look };
       break;
     }
@@ -256,15 +275,13 @@ export const walkPath = (f, keys, C, s = 1) => {
     const u = clamp((f - a.f) / span), d = len * u;
     x = a.x + dx * u; z = a.z + dz * u;
 
-    // Continuity across waypoint corners: only ramp amt at true starts/stops (adjacent stationary/missing leg)
     const prevMoves = i > 0 && segLen(i - 1) > 1e-3 && (keys[i].f - keys[i - 1].f) > 0;
     const nextMoves = i + 2 < keys.length && segLen(i + 1) > 1e-3 && (keys[i + 2].f - keys[i + 1].f) > 0;
     const dIn = prevMoves ? Infinity : d;
     const dOut = nextMoves ? Infinity : (len - d);
     const rampAmt = clamp(Math.min(dIn, dOut) / (cyc * 0.3));
-    const amt = Math.max(0.18, rampAmt); // never drop to 0 inside an active walking leg
+    const amt = Math.max(0.18, rampAmt);
 
-    // Smooth heading tangent within 0.15m of a continuous corner to prevent single-frame facing flips
     let hx = dx / len, hz = dz / len;
     const cornerR = Math.min(0.18, len * 0.25);
     if (prevMoves && d < cornerR) {
@@ -282,11 +299,10 @@ export const walkPath = (f, keys, C, s = 1) => {
       gait, dir: h.dir, amt, depth: h.depth, back: h.back, facing: h.facing, look: h.look,
       bob: bounce(gait) * amt, sway: h.depth ? 0.35 * Math.sin(gait * Math.PI * 2) * amt : 0,
     };
-    return { x, z, opts: o };
+    return { x, z, worldYaw: h.worldYaw, opts: o };
   }
-  // At or past final key: preserve final heading (including back if walking straight away) instead of snapping front
   if (f >= keys[keys.length - 1].f) {
     o = { amt: 0, facing: lastHeading.facing, look: lastHeading.look, ...(lastHeading.back ? { back: true } : {}) };
   }
-  return { x, z, opts: o };
+  return { x, z, worldYaw: lastHeading.worldYaw, opts: o };
 };
