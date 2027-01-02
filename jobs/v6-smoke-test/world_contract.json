@@ -1,0 +1,11 @@
+{
+  "slug": "v6-smoke-test",
+  "locations": ["living_room"],
+  "furniture": [{ "id": "table_01", "kind": "surface", "note": "holds coffee_mug at start" }],
+  "openings": [
+    { "id": "front_door", "kind": "door", "swing": "inward", "used_by": ["Juan"] },
+    { "id": "side_window", "kind": "window", "style": "slide", "used_by": ["Juan"] }
+  ],
+  "props": [{ "id": "coffee_mug", "art": "coffee", "in_world": true, "start_on": "table_01.left", "end_on": "table_01.right", "persistent": true }],
+  "required_anchors": ["front_door.handle", "table_01.left", "table_01.right"]
+}

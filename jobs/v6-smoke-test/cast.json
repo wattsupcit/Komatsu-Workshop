@@ -1,0 +1,6 @@
+{
+  "boxes": ["Narrator", "Juan"],
+  "lines": [["Narrator", "Pag-uwi ni Juan, kape agad ang hinanap niya."], ["Juan", "Ayos! Mainit pa ang kape ko."], ["Juan", "Teka, sino ang nagtimpla nito?"]],
+  "narrator": ["Narrator"],
+  "tail": 1.5
+}

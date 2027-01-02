@@ -14,10 +14,10 @@
           "at": "2027-01-02T12:01:28Z"
         },
         "1B": {
-          "done": false,
-          "summary": "",
-          "commit": null,
-          "at": null
+          "done": true,
+          "summary": "story_brief, floor_plan, world_contract, cast.json",
+          "commit": "084f2d9",
+          "at": "2027-01-02T12:01:31Z"
         },
         "1C": {
           "done": false,
@@ -92,11 +92,11 @@
     }
   },
   "handoff": {
-    "updated_at": "2027-01-02T12:01:28Z",
+    "updated_at": "2027-01-02T12:01:31Z",
     "last_account": "",
-    "last_summary": "[1A] draft script written, pending Boss review",
-    "next_substep": "1B",
-    "next_action": "Write story_brief.md (One-Table Production Sheet), floor_plan.md, world_contract.json, and cast.json (Stage 1B).",
+    "last_summary": "[1B] story_brief, floor_plan, world_contract, cast.json",
+    "next_substep": "1C",
+    "next_action": "Run tools/dialogue.py (real audio or --draft) to generate voice.mp3, timing.json, and lips.js (Stage 1C).",
     "blockers": []
   }
 }
