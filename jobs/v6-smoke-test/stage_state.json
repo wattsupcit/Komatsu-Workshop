@@ -59,7 +59,7 @@
     },
     "3": {
       "name": "Characters, Puppet Animation, Audio & Render",
-      "status": "in_progress",
+      "status": "awaiting_approval",
       "substeps": {
         "3A": {
           "done": true,
@@ -74,10 +74,10 @@
           "at": "2027-01-02T12:06:09Z"
         },
         "3C": {
-          "done": false,
-          "summary": "",
-          "commit": null,
-          "at": null
+          "done": true,
+          "summary": "audit.mjs, walls.mjs and half-res preview QA passed",
+          "commit": "39838b6",
+          "at": "2027-01-02T12:11:30Z"
         },
         "3D": {
           "done": false,
@@ -86,17 +86,17 @@
           "at": null
         }
       },
-      "completed_at": null,
+      "completed_at": "2027-01-02T12:11:30Z",
       "approved_at": null,
       "boss_notes": ""
     }
   },
   "handoff": {
-    "updated_at": "2027-01-02T12:06:09Z",
+    "updated_at": "2027-01-02T12:11:30Z",
     "last_account": "",
-    "last_summary": "[3B] camera, doors/window/props, audio mix",
-    "next_substep": "3C",
-    "next_action": "Run audit.mjs, walls.mjs, and halfsec.sh preview contact sheets with Mute & Pause QA (Stage 3C).",
+    "last_summary": "[Stage 3 DONE] QA passed; draft preview ready for Boss review.",
+    "next_substep": "BOSS_APPROVE_STAGE_3",
+    "next_action": "WAIT FOR BOSS APPROVAL on Stage 3 preview sheets before running relay.py dispatch.",
     "blockers": []
   }
 }

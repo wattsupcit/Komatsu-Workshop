@@ -1,0 +1,2 @@
+PASS: no framing problems on held frames
+PASS: no camera-speed, frozen-actor, teleport, facing-flip, or prop warnings
