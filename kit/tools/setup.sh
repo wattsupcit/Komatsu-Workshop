@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Creates a new short project:  bash tools/setup.sh <project_dir>
+# Creates a new short project: bash tools/setup.sh <project_dir>
 # Needs: node >= 22.6 (type stripping), python3 + numpy, ffmpeg, git, Playwright Chromium (npx playwright install chromium if missing).
 set -e
-KIT="$(cd "$(dirname "$0")/.." && pwd)"; P="${1:?project dir}"
+KIT="$(cd "$(dirname "$0")/.." && pwd)"; REPO="$(cd "$KIT/.." && pwd)"; P="${1:?project dir}"
 mkdir -p "$P/web/lib" "$P/work" "$P/stills" "$P/out"
 cp "$KIT"/engine/*.js "$KIT"/engine/index.html "$P/web/"
-cp "$KIT"/example/soldier/story.js "$P/web/story.js"        # starting point: rewrite for the new story
-cp "$KIT"/example/soldier/audio.py "$P/audio.py"            # starting point: rewrite the cue table
+cp "$KIT"/example/soldier/story.js "$P/web/story.js" # starting point: rewrite for the new story
+cp "$KIT"/example/soldier/audio.py "$P/audio.py" # starting point: rewrite the cue table
 cp "$KIT"/tools/*.mjs "$KIT"/tools/*.py "$P/" 2>/dev/null || true
+cp "$REPO/tools/walls.mjs" "$REPO/tools/halfsec.sh" "$P/" 2>/dev/null || true
+chmod +x "$P/halfsec.sh" 2>/dev/null || true
 # three.js r160 (module build). npm first, then a sparse git clone (works where only GitHub is reachable).
 if [ ! -f "$P/web/lib/three.module.js" ]; then
   ( cd /tmp && rm -rf _three && mkdir _three && cd _three && npm pack three@0.160.0 >/dev/null 2>&1 && tar xzf three-0.160.0.tgz && cp package/build/three.module.js "$P/web/lib/" ) \
@@ -19,4 +21,4 @@ node -e "const m=require('node:module'),fs=require('fs');fs.writeFileSync('$P/we
 cat "$P/web/toonbase.js" "$P/web/roman.js" $(ls "$P/web/props.js" 2>/dev/null) > "$P/web/toon.js"
 # playwright: use a global install if there is one
 mkdir -p "$P/node_modules"; [ -e "$P/node_modules/playwright" ] || ln -sf "$(npm root -g)/playwright" "$P/node_modules/playwright"
-echo "ready: $P   (after editing cast code run: cat web/toonbase.js web/roman.js web/props.js > web/toon.js)"
+echo "ready: $P (after editing cast code run: cat web/toonbase.js web/roman.js web/props.js > web/toon.js)"

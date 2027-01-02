@@ -43,6 +43,17 @@ export function buildSets(THREE, ctx, SETS) {
     const m = typeof matOrCol === 'string' ? C(matOrCol) : matOrCol;
     return box(w, 0.016, d, m, x, Math.max(0.028, y), z, ry, 0, { cast: false });
   };
+  let patchIdx = 0;
+  /** Layered ground patch (dirt clearing, path, puddle) with automatic height stepping (>= 0.018m) and polygonOffset so it never Z-fights. */
+  const groundPatch = (x, z, sx = 1, sz = 1, matOrCol = '#9a7a58', y = null) => {
+    const base = typeof matOrCol === 'string' ? C(matOrCol) : matOrCol;
+    const mat = base.polygonOffset ? base : Object.assign(base.clone(), { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    const py = y ?? (0.018 + patchIdx * 0.004);
+    patchIdx++;
+    const m = mesh(new THREE.CircleGeometry(1, 40), mat, x, py, z, { cast: false });
+    m.rotation.x = -Math.PI / 2; m.scale.set(sx, sz, 1);
+    return m;
+  };
   /** Register an interactive set prop or group by ID so story.js can toggle visibility or transform via worldAt(f).hide / .props. */
   const named = (id, fnOrObj) => {
     if (typeof fnOrObj === 'function') {
@@ -69,7 +80,7 @@ export function buildSets(THREE, ctx, SETS) {
   const palm = (x, z, h) => { const g = new THREE.Group(); g.position.set(O + x, D, z); world.add(g); trees.push(g); add(new THREE.CylinderGeometry(0.11, 0.2, h, 8), C('#8a6a48'), 0, h / 2, 0, g); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, l = add(new THREE.SphereGeometry(1, 10, 6), C(i % 2 ? '#4f9a45' : '#6fae3e'), Math.cos(a) * 0.85, h - 0.1, Math.sin(a) * 0.85, g); l.scale.set(1, 0.07, 0.24); l.rotation.set(0, -a, -0.35); } };
   const house = (x, z, w, h, wall) => { box(w, h, 2, wall || pick(WALLS), x, h / 2, z); const k = mesh(new THREE.ConeGeometry(w * 0.8, 1, 4), pick(ROOFS), x, h + 0.5, z); k.rotation.y = Math.PI / 4; for (const d of [-0.26, 0.26]) { box(w * 0.24, 0.6, 0.04, '#f6ecd4', x + d * w, h * 0.55, z + 1.02); box(w * 0.18, 0.48, 0.04, '#4a3a44', x + d * w, h * 0.55, z + 1.06); box(w * 0.28, 0.09, 0.22, pick(ROOFS), x + d * w, h * 0.55 + 0.38, z + 1.12); } };
   const stones = (n, w = 7, z0 = -3, z1 = 4.5, c = ['#8f8a82', '#b9a47c', '#9a8064']) => { for (let i = 0; i < n; i++) { const s = vary(0.02, 0.6); ball(s, pick(c), (r() - 0.5) * w, s * 0.3, z0 + r() * (z1 - z0), 1.3, 0.5, 1); } };
-  const ground = (cols, n, w = 7) => { for (let i = 0; i < n; i++) { const m = mesh(new THREE.CircleGeometry(vary(0.35, 0.6), 14), pick(cols), (r() - 0.5) * w, 0.004 + i * 0.0004, r() * 8 - 3, { cast: false }); m.rotation.x = -Math.PI / 2; m.scale.set(1.5, 0.6, 1); } };
+  const ground = (cols, n, w = 7) => { for (let i = 0; i < n; i++) { const base = C(pick(cols)); const mat = Object.assign(base.clone(), { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); const m = mesh(new THREE.CircleGeometry(vary(0.35, 0.6), 14), mat, (r() - 0.5) * w, 0.018 + i * 0.002, r() * 8 - 3, { cast: false }); m.rotation.x = -Math.PI / 2; m.scale.set(1.5, 0.6, 1); } };
   const can = (x, z, c = '#b8282b') => { cyl(0.055, 0.055, 0.14, c, x, 0.07, z); cyl(0.058, 0.058, 0.015, '#c7ccd0', x, 0.145, z); };
   const slippers = (x, z, c) => { for (const d of [0, 0.13]) { box(0.09, 0.025, 0.22, c, x + d, 0.022, z, 0.2); box(0.07, 0.02, 0.012, '#2a2228', x + d, 0.042, z + 0.04, 0.2); } };
   const pot = (x, z, s = 1) => { cyl(0.16 * s, 0.11 * s, 0.24 * s, '#c0653a', x, 0.12 * s, z); cyl(0.18 * s, 0.18 * s, 0.04 * s, '#a85430', x, 0.24 * s, z); bush(x, z, 0.2 * s, 0.2 * s); };
@@ -173,10 +184,15 @@ export function buildSets(THREE, ctx, SETS) {
       mat(0.2, 2.0, 2.0, 1.5); slippers(-0.9, 0.5, '#4a3a44'); box(0.55, 0.3, 0.4, '#b59a6a', 1.35, 0.15, 0.3, -0.3); box(0.57, 0.04, 0.42, '#8a6a48', 1.35, 0.32, 0.3, -0.3); pot(1.5, 1.6); box(0.45, 0.07, 0.45, '#a4763f', -1.2, 0.3, 2.3, 0.3); for (const d of [-0.15, 0.15]) box(0.06, 0.3, 0.06, '#8a6238', -1.2 + d, 0.15, 2.3);
     },
   };
-  // one ground under everything
-  const g = add(new THREE.PlaneGeometry(2400, 2400), M.dirt, 0, D, 0, world, { cast: false }); g.rotation.x = -Math.PI / 2;
   // backdrop strip behind all places (skipped when all sets declare noBackdrop: true)
   const hasBackdrop = !SETS.every((s) => s.noBackdrop);
+  // fallback ground under everything (skipped when all sets build their own ground with noGround: true)
+  if (!SETS.every((s) => s.noGround)) {
+    const gMat = M.dirt.clone();
+    gMat.polygonOffset = true; gMat.polygonOffsetFactor = 4; gMat.polygonOffsetUnits = 4;
+    const gGeo = hasBackdrop ? new THREE.PlaneGeometry(2400, 2400, 32, 32) : new THREE.PlaneGeometry(220, 220, 24, 24);
+    const g = add(gGeo, gMat, 0, D, 0, world, { cast: false }); g.rotation.x = -Math.PI / 2;
+  }
   if (hasBackdrop) {
     const xs = SETS.map((s) => s.x); r = P.rng(99); O = 0;
     for (let x = Math.min(...xs) - 15; x <= Math.max(...xs) + 15; x += 4.2) { house(x + r(), -14 - r() * 3, vary(3), vary(2.8)); bush(x + 2, -11, 0.9); if (r() < 0.4) palm(x + 1, -12, vary(6)); }
@@ -193,7 +209,7 @@ export function buildSets(THREE, ctx, SETS) {
       }
     }
   }
-  const k = { mesh, box, flat, cyl, ball, pick, vary, bush, tuft, palm, house, stones, ground, can, slippers, pot, table, plate, tin, frame, calendar, windowP, chicken, bunting, room, canv, texMat, wallArt, rug, named, C, P, THREE };
+  const k = { mesh, box, flat, cyl, ball, pick, vary, bush, tuft, palm, house, stones, ground, can, slippers, pot, table, plate, tin, frame, calendar, windowP, chicken, bunting, room, canv, texMat, wallArt, rug, groundPatch, named, C, P, THREE };
   for (const s of SETS) {
     O = s.x; r = P.rng(s.seed || 1);
     if (s.build) { s.build(k); continue; }
