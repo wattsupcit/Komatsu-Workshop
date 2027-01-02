@@ -32,7 +32,7 @@
     },
     "2": {
       "name": "World Builder",
-      "status": "in_progress",
+      "status": "awaiting_approval",
       "substeps": {
         "2A": {
           "done": true,
@@ -47,13 +47,13 @@
           "at": "2027-01-02T12:03:07Z"
         },
         "2C": {
-          "done": false,
-          "summary": "",
-          "commit": null,
-          "at": null
+          "done": true,
+          "summary": "world_anchors.json exported, contract passed, world_notes ready",
+          "commit": "dd10e4a",
+          "at": "2027-01-02T12:03:50Z"
         }
       },
-      "completed_at": null,
+      "completed_at": "2027-01-02T12:03:50Z",
       "approved_at": null,
       "boss_notes": ""
     },
@@ -92,11 +92,11 @@
     }
   },
   "handoff": {
-    "updated_at": "2027-01-02T12:03:07Z",
+    "updated_at": "2027-01-02T12:03:50Z",
     "last_account": "",
-    "last_summary": "[2B] door, window, table, persistent mug, dressing",
-    "next_substep": "2C",
-    "next_action": "Run tools/export_anchors.mjs <slug> to generate & validate world_anchors.json, and write world_notes.md with 6+ Living World items (Stage 2C).",
+    "last_summary": "[Stage 2 DONE] Interactive room built, contract passed, anchors exported.",
+    "next_substep": "BOSS_APPROVE_STAGE_2",
+    "next_action": "WAIT FOR BOSS APPROVAL on Stage 2. Do NOT start Stage 3 until Boss approves.",
     "blockers": []
   }
 }

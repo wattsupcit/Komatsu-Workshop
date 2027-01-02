@@ -14,9 +14,9 @@ export const SETS = [{ x: 0, seed: 11, noBackdrop: true, noGround: true, build: 
 
   // back wall with real openings: door x -1.48..-0.52, window x 0.47..1.43 y 0.95..1.95
   const seg = (x0, x1, y0, y1) => box(x1 - x0, y1 - y0, 0.12, wall, (x0 + x1) / 2, (y0 + y1) / 2, -2.4);
-  seg(-2.5, -1.48, 0, 3.2); seg(-0.52, 0.47, 0, 3.2); seg(1.43, 2.5, 0, 3.2);
-  seg(-1.48, -0.52, 2.06, 3.2); seg(0.47, 1.43, 0, 0.95); seg(0.47, 1.43, 1.95, 3.2);
-  for (const s of [-1, 1]) box(0.12, 3.2, 3.4, '#e6d6b0', s * 2.5, 1.6, -0.75);
+  seg(-2.5, -1.48, 0, 4.4); seg(-0.52, 0.47, 0, 4.4); seg(1.43, 2.5, 0, 4.4);
+  seg(-1.48, -0.52, 2.06, 4.4); seg(0.47, 1.43, 0, 0.95); seg(0.47, 1.43, 1.95, 4.4);
+  for (const s of [-1, 1]) box(0.12, 4.4, 3.4, '#e6d6b0', s * 2.5, 2.2, -0.75);
   for (const [x, w] of [[-2.03, 0.9], [-0.03, 0.9], [1.98, 1.0]]) box(w, 0.1, 0.04, trim, x, 0.06, -2.32, 0, 0, NC);
 
   k.door('front_door', -1.0, -2.4, { w: 0.96, h: 2.02, hingeSide: -1, swingDir: 1 });
@@ -33,13 +33,13 @@ export const SETS = [{ x: 0, seed: 11, noBackdrop: true, noGround: true, build: 
   }, { art: 'coffee' });
 
   // warm lamp over the table, cool spill at the window
-  named('pendant', (p) => { p.box(0.012, 0.75, 0.012, '#2a2228', 0, 2.82, -0.9); p.cyl(0.07, 0.24, 0.18, '#e8c41f', 0, 2.38, -0.9); p.ball(0.07, '#ffe2a0', 0, 2.27, -0.9); });
-  lampGlow(0, 2.15, -0.8, '#ffcf78', 0.55, 1.7, 5);
-  lampGlow(1.0, 1.7, -2.0, '#8fb8ff', 0.35, 0.7, 3);
+  named('pendant', (p) => { p.box(0.012, 1.3, 0.012, '#2a2228', 0, 3.53, -0.9); p.cyl(0.07, 0.24, 0.18, '#e8c41f', 0, 2.82, -0.9); p.ball(0.07, '#ffe2a0', 0, 2.71, -0.9); });
+  lampGlow(0, 2.6, -0.8, '#ffcf78', 0.55, 1.7, 5);
+  lampGlow(1.0, 1.7, -2.0, '#8fb8ff', 0.01, 0.5, 3);
 
   // wall clock, picture, shelf
-  cyl(0.2, 0.2, 0.04, '#fbf6e8', -0.03, 2.25, -2.31, Math.PI / 2);
-  named('clock_hand', (p) => { p.box(0.02, 0.15, 0.015, '#2a2228', -0.03, 2.31, -2.28); });
+  cyl(0.2, 0.2, 0.04, '#fbf6e8', -0.03, 2.12, -2.31, Math.PI / 2);
+  named('clock_hand', (p) => { p.box(0.02, 0.15, 0.015, '#2a2228', -0.03, 2.18, -2.28); });
   k.frame(-0.03, 1.55, -2.32, '#e6d6b0');
   k.calendar(1.98, 1.7, -2.32, 0.42, 0.56);
   box(0.7, 0.05, 0.22, wood, -2.0, 1.5, -2.25);
@@ -47,8 +47,8 @@ export const SETS = [{ x: 0, seed: 11, noBackdrop: true, noGround: true, build: 
 
   // floor layers and foreground
   k.rug(1.8, 1.2, '#b8282b', 0, -0.5, 0.025); k.rug(1.5, 0.9, '#e8c41f', 0, -0.5, 0.04);
-  k.pot(1.7, -1.6, 1.2); k.pot(-1.55, 0.9, 1.0);
-  box(0.55, 0.32, 0.4, '#a4763f', 1.75, 0.16, 0.5, 0.3);
+  k.pot(1.7, -1.6, 1.2); k.pot(-0.95, 1.1, 1.0);
+  box(0.5, 0.3, 0.4, '#a4763f', 0.98, 0.15, 0.9, 0.3);
 
   // outside, seen through door and window
   k.house(-2.2, -8, 3.2, 2.8, '#f1e6cc'); k.house(2.4, -9, 3.6, 3.4, '#e0a070');

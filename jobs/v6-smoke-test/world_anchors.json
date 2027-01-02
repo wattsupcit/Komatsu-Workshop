@@ -1,0 +1,304 @@
+{
+  "slug": "v6-smoke-test",
+  "deck": 6,
+  "generated_at": "2027-01-02T12:03:35.990Z",
+  "registry_ids": [
+    "clock_hand",
+    "coffee_mug",
+    "curtain_l",
+    "curtain_r",
+    "front_door",
+    "pendant",
+    "side_window",
+    "table_01"
+  ],
+  "interactable_ids": [
+    {
+      "id": "front_door",
+      "kind": "door"
+    },
+    {
+      "id": "side_window",
+      "kind": "window"
+    },
+    {
+      "id": "table_01",
+      "kind": "surface"
+    }
+  ],
+  "anchors": {
+    "front_door.threshold": {
+      "id": "front_door.threshold",
+      "x": -1,
+      "y": 0,
+      "z": -2.4,
+      "world": [
+        -1,
+        6,
+        -2.4
+      ],
+      "local": [
+        -1,
+        0,
+        -2.4
+      ],
+      "kind": "doorway",
+      "w": 0.96,
+      "h": 2.02,
+      "yaw": 0,
+      "doorId": "front_door"
+    },
+    "front_door.hinge": {
+      "id": "front_door.hinge",
+      "x": -1.48,
+      "y": 1,
+      "z": -2.4,
+      "world": [
+        -1.48,
+        7,
+        -2.4
+      ],
+      "local": [
+        -1.48,
+        1,
+        -2.4
+      ],
+      "kind": "hinge",
+      "doorId": "front_door"
+    },
+    "front_door.handle": {
+      "id": "front_door.handle",
+      "x": -0.65,
+      "y": 0.96,
+      "z": -2.345,
+      "world": [
+        -0.65,
+        6.96,
+        -2.345
+      ],
+      "local": [
+        -0.65,
+        0.96,
+        -2.345
+      ],
+      "kind": "handle",
+      "doorId": "front_door"
+    },
+    "front_door.outside": {
+      "id": "front_door.outside",
+      "x": -1,
+      "y": 0,
+      "z": -3.25,
+      "world": [
+        -1,
+        6,
+        -3.25
+      ],
+      "local": [
+        -1,
+        0,
+        -3.25
+      ],
+      "kind": "stand",
+      "yaw": 0,
+      "doorId": "front_door"
+    },
+    "front_door.inside": {
+      "id": "front_door.inside",
+      "x": -1,
+      "y": 0,
+      "z": -1.55,
+      "world": [
+        -1,
+        6,
+        -1.55
+      ],
+      "local": [
+        -1,
+        0,
+        -1.55
+      ],
+      "kind": "stand",
+      "yaw": 3.141592653589793,
+      "doorId": "front_door"
+    },
+    "side_window.sill": {
+      "id": "side_window.sill",
+      "x": 0.95,
+      "y": 0.95,
+      "z": -2.4,
+      "world": [
+        0.95,
+        6.95,
+        -2.4
+      ],
+      "local": [
+        0.95,
+        0.95,
+        -2.4
+      ],
+      "kind": "window",
+      "sillY": 0.95,
+      "w": 0.96,
+      "h": 1,
+      "yaw": 0,
+      "windowId": "side_window"
+    },
+    "side_window.center": {
+      "id": "side_window.center",
+      "x": 0.95,
+      "y": 1.45,
+      "z": -2.4,
+      "world": [
+        0.95,
+        7.45,
+        -2.4
+      ],
+      "local": [
+        0.95,
+        1.45,
+        -2.4
+      ],
+      "kind": "window",
+      "yaw": 0,
+      "windowId": "side_window"
+    },
+    "side_window.inside": {
+      "id": "side_window.inside",
+      "x": 0.95,
+      "y": 0,
+      "z": -1.85,
+      "world": [
+        0.95,
+        6,
+        -1.85
+      ],
+      "local": [
+        0.95,
+        0,
+        -1.85
+      ],
+      "kind": "stand",
+      "yaw": 3.141592653589793,
+      "windowId": "side_window"
+    },
+    "side_window.outside": {
+      "id": "side_window.outside",
+      "x": 0.95,
+      "y": 0,
+      "z": -2.95,
+      "world": [
+        0.95,
+        6,
+        -2.95
+      ],
+      "local": [
+        0.95,
+        0,
+        -2.95
+      ],
+      "kind": "stand",
+      "yaw": 0,
+      "windowId": "side_window"
+    },
+    "table_01.top": {
+      "id": "table_01.top",
+      "x": 0,
+      "y": 0.7525,
+      "z": -0.9,
+      "world": [
+        0,
+        6.7525,
+        -0.9
+      ],
+      "local": [
+        0,
+        0.7525,
+        -0.9
+      ],
+      "kind": "surface",
+      "surfaceY": 0.7525,
+      "w": 1,
+      "d": 0.6,
+      "yaw": 0,
+      "surfaceId": "table_01"
+    },
+    "table_01.left": {
+      "id": "table_01.left",
+      "x": -0.32,
+      "y": 0.7525,
+      "z": -0.9,
+      "world": [
+        -0.32,
+        6.7525,
+        -0.9
+      ],
+      "local": [
+        -0.32,
+        0.7525,
+        -0.9
+      ],
+      "kind": "surface",
+      "surfaceY": 0.7525,
+      "surfaceId": "table_01"
+    },
+    "table_01.right": {
+      "id": "table_01.right",
+      "x": 0.32,
+      "y": 0.7525,
+      "z": -0.9,
+      "world": [
+        0.32,
+        6.7525,
+        -0.9
+      ],
+      "local": [
+        0.32,
+        0.7525,
+        -0.9
+      ],
+      "kind": "surface",
+      "surfaceY": 0.7525,
+      "surfaceId": "table_01"
+    },
+    "table_01.front": {
+      "id": "table_01.front",
+      "x": 0,
+      "y": 0,
+      "z": -0.18,
+      "world": [
+        0,
+        6,
+        -0.18
+      ],
+      "local": [
+        0,
+        0,
+        -0.18
+      ],
+      "kind": "stand",
+      "yaw": 3.141592653589793,
+      "surfaceId": "table_01"
+    },
+    "coffee_mug.rest": {
+      "id": "coffee_mug.rest",
+      "x": -0.32,
+      "y": 0.7525,
+      "z": -0.9,
+      "world": [
+        -0.32,
+        6.7525,
+        -0.9
+      ],
+      "local": [
+        -0.32,
+        0.7525,
+        -0.9
+      ],
+      "kind": "prop",
+      "propId": "coffee_mug",
+      "art": "coffee",
+      "yaw": 0
+    }
+  }
+}
