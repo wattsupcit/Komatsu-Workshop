@@ -1,0 +1,98 @@
+{
+ "files": {
+  "Narrator": "vo_narrator.mp3",
+  "Lola": "vo_lola.mp3",
+  "Tess": "vo_tess.mp3",
+  "Boy": "vo_boy.mp3"
+ },
+ "lines": [
+  [
+   "Narrator",
+   "[playful] Nalulugi si Lola Pilar araw-araw. At tuwang-tuwa siya."
+  ],
+  [
+   "Narrator",
+   "Ang tindahan niya, puno ng paninda tuwing umaga."
+  ],
+  [
+   "Tess",
+   "La, dalawang kilong bigas. Lista mo muna."
+  ],
+  [
+   "Lola",
+   "Sige, anak. Isama mo na 'tong itlog."
+  ],
+  [
+   "Boy",
+   "La, sardinas po. Bayad sa sweldo!"
+  ],
+  [
+   "Lola",
+   "Kailan ang sweldo mo?"
+  ],
+  [
+   "Boy",
+   "[softly] Wala pa po akong trabaho."
+  ],
+  [
+   "Lola",
+   "Ay, dagdagan natin ng kape. Pang-apply."
+  ],
+  [
+   "Narrator",
+   "Humaba nang humaba ang listahan. Umabot hanggang kwarto."
+  ],
+  [
+   "Narrator",
+   "Pero isang gabi, sinalanta ng hangin ang tindahan."
+  ],
+  [
+   "Lola",
+   "[gasps] Diyos ko... ang bubong ko!"
+  ],
+  [
+   "Narrator",
+   "Wala siyang pambili ng yero. Umiiyak siyang natulog."
+  ],
+  [
+   "Narrator",
+   "Hatinggabi, may kumalabog sa labas."
+  ],
+  [
+   "Tess",
+   "[whispering] Dahan-dahan! Magigising si Lola."
+  ],
+  [
+   "Boy",
+   "[whispering] Aray! Daliri ko 'yan, hindi pako!"
+  ],
+  [
+   "Narrator",
+   "Kinaumagahan, bago na ang bubong. Puno ulit ang estante."
+  ],
+  [
+   "Lola",
+   "Sino ang gumawa nito?"
+  ],
+  [
+   "Tess",
+   "Bayad-utang po namin, La. Buong kalye."
+  ],
+  [
+   "Narrator",
+   "[softly] Naiyak si Lola. Pinunit niya ang listahan."
+  ],
+  [
+   "Boy",
+   "So, La... puwede na ulit umutang?"
+  ],
+  [
+   "Lola",
+   "[chuckles] Oo naman. Bagong notebook!"
+  ]
+ ],
+ "narrator": [
+  "Narrator"
+ ],
+ "tail": 1.5
+}
