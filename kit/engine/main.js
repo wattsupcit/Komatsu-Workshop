@@ -357,7 +357,7 @@ class Card {
     this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 4;
     this.nc = Object.assign(document.createElement('canvas'), { width: NW, height: NH });
     this.nt = new THREE.CanvasTexture(this.nc); this.nt.minFilter = this.nt.magFilter = THREE.LinearFilter;
-    this.matLit = new THREE.MeshToonMaterial({ map: this.t, normalMap: this.nt, normalScale: new THREE.Vector2(1.15, 1.15), gradientMap: cardGrad, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide, fog: true, emissive: new THREE.Color('#241c28'), emissiveIntensity: 0.2 });
+    this.matLit = new THREE.MeshToonMaterial({ map: this.t, normalMap: this.nt, normalScale: new THREE.Vector2(1.35, 1.35), gradientMap: cardGrad, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide, fog: true, emissiveMap: this.t, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.45 });
     this.matFlat = new THREE.MeshBasicMaterial({ map: this.t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: true });
     this.mat = this.matLit;
     this.mesh = new THREE.Mesh(cardGeo, this.matLit); this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = true; this.mesh.receiveShadow = true;
@@ -467,7 +467,10 @@ dofScene.children[0].material.toneMapped = false;
 
 // ---------- per-frame state ----------
 const tmpV = new THREE.Vector3();
+let cardEmissive = 0.45; // card self-light: ~0.20 bright day, ~0.45 night
 function applyLight(L, f) {
+  const bright = Math.max(0, Math.min(1, (L.sunI + L.hemi - 1.5) / 2)); // 0 = night (<=1.5), 1 = day (>=3.5)
+  cardEmissive = 0.45 - 0.25 * bright;
   hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.hemi * 0.6;
   sun.color.set(L.sun); sun.intensity = L.sunI * 1.35;
   scene.fog.color.set(L.fog); scene.fog.near = L.fogNear; scene.fog.far = L.fogFar;
@@ -544,6 +547,7 @@ function drawActors(list, cam) {
     const camCtx = { lightSide: a.lightSide ?? sceneLightSide, hasWorldYaw, camTurn, camBack };
     c.mat = lit ? c.matLit : c.matFlat;
     c.mesh.material = c.mat;
+    if (lit) { c.mat.emissive.set(a.tint || '#ffffff'); c.mat.emissiveIntensity = cardEmissive; }
     c.draw(a.key, a.draw, camCtx, lit);
     c.mesh.visible = true; c.mesh.position.set(a.x, a.y, a.z);
     const s = a.s || 1; c.mesh.scale.set(s * (a.flip ? -1 : 1), s, s);
