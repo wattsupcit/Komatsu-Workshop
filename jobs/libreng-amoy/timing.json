@@ -1,0 +1,154 @@
+{
+ "estimated": true,
+ "duration": 53.79,
+ "frames": 1614,
+ "lines": [
+  {
+   "n": 1,
+   "who": "Narrator",
+   "text": "Siningil si Juan dahil lang umamoy ng ulam.",
+   "start": 0.2,
+   "end": 3.05
+  },
+  {
+   "n": 2,
+   "who": "Narrator",
+   "text": "Tanghaling tapat, kanin lang ang baon niya.",
+   "start": 3.2,
+   "end": 5.74
+  },
+  {
+   "n": 3,
+   "who": "Juan",
+   "text": "Ang bango ng adobo... ito na lang ang uulamin ko.",
+   "start": 5.89,
+   "end": 9.36
+  },
+  {
+   "n": 4,
+   "who": "Narrator",
+   "text": "Singhot, subo. Singhot, subo. Ubos ang kanin.",
+   "start": 9.51,
+   "end": 12.05
+  },
+  {
+   "n": 5,
+   "who": "Aling Bebang",
+   "text": "Hoy! Bayaran mo 'yan!",
+   "start": 12.2,
+   "end": 13.8
+  },
+  {
+   "n": 6,
+   "who": "Juan",
+   "text": "Ang alin po? Wala naman akong kinain!",
+   "start": 13.95,
+   "end": 16.49
+  },
+  {
+   "n": 7,
+   "who": "Aling Bebang",
+   "text": "Inamoy mo! Singkuwenta pesos!",
+   "start": 16.64,
+   "end": 18.24
+  },
+  {
+   "n": 8,
+   "who": "Narrator",
+   "text": "Umabot ang away kay Kapitan.",
+   "start": 18.39,
+   "end": 20.3
+  },
+  {
+   "n": 9,
+   "who": "Aling Bebang",
+   "text": "Kap, ninakaw niya ang bango ng adobo ko!",
+   "start": 20.45,
+   "end": 23.3
+  },
+  {
+   "n": 10,
+   "who": "Kapitan",
+   "text": "Totoo ba, Juan? Inamoy mo?",
+   "start": 23.45,
+   "end": 25.36
+  },
+  {
+   "n": 11,
+   "who": "Juan",
+   "text": "Opo, Kap... ang sarap po, e.",
+   "start": 25.51,
+   "end": 27.74
+  },
+  {
+   "n": 12,
+   "who": "Kapitan",
+   "text": "Kung ganoon... dapat kang magbayad.",
+   "start": 27.89,
+   "end": 29.8
+  },
+  {
+   "n": 13,
+   "who": "Narrator",
+   "text": "Tuwang-tuwa si Aling Bebang. Halos maiyak si Juan.",
+   "start": 29.95,
+   "end": 32.8
+  },
+  {
+   "n": 14,
+   "who": "Juan",
+   "text": "Limang piso lang po ang pera ko.",
+   "start": 32.95,
+   "end": 35.49
+  },
+  {
+   "n": 15,
+   "who": "Kapitan",
+   "text": "Sapat na 'yan. Ihulog mo sa mesa.",
+   "start": 35.64,
+   "end": 38.18
+  },
+  {
+   "n": 16,
+   "who": "Narrator",
+   "text": "Kumalansing ang mga barya.",
+   "start": 38.33,
+   "end": 39.93
+  },
+  {
+   "n": 17,
+   "who": "Kapitan",
+   "text": "Narinig mo, Bebang?",
+   "start": 40.08,
+   "end": 41.36
+  },
+  {
+   "n": 18,
+   "who": "Aling Bebang",
+   "text": "Opo! Akin na po!",
+   "start": 41.51,
+   "end": 43.11
+  },
+  {
+   "n": 19,
+   "who": "Kapitan",
+   "text": "Bayad ka na. Amoy ang kinuha niya... kaya tunog ang bayad.",
+   "start": 43.26,
+   "end": 47.05
+  },
+  {
+   "n": 20,
+   "who": "Aling Bebang",
+   "text": "Ha?!",
+   "start": 47.2,
+   "end": 48.2
+  },
+  {
+   "n": 21,
+   "who": "Juan",
+   "text": "Teka po, Aling Bebang... narinig n'yo ang barya ko. Singkuwenta po!",
+   "start": 48.35,
+   "end": 52.14
+  }
+ ]
+}
