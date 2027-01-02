@@ -1,10 +1,14 @@
-// SET ENGINE (Three.js). Every new story designs its OWN places from the parts in k:
-// export const SETS = [{ x: 0, seed: 41, noBackdrop: true, build: (k) => { ... } }];
+// SET ENGINE (Three.js) — Komatsu Workshop v6
+// Every new story designs its OWN places from the parts in k:
+//   export const SETS = [{ x: 0, seed: 41, noBackdrop: true, noGround: true, build: (k) => { ... } }];
 // Keep places 30 apart; put actors and camera at that x. Ground is at y = DECK. Positions in build() are relative to x.
-// Interactive props: register toggleable world objects with k.named('spare_pillow', group) so story.js can hide/move them via worldAt(f).hide / .props.
+// v6 Interactive World:
+//   Use k.chair / k.bed / k.surface / k.door / k.windowOpening / k.prop3D / k.anchor / k.interactive
+//   so Stage 2 builds real persistent world objects + exact anchors for Stage 3 puppet rigs.
 const OWNERS = { site: ['busog-pa-ako'], kitchen: ['busog-pa-ako'], party: ['busog-pa-ako'], bedroom: ['busog-pa-ako'], house: ['busog-pa-ako', 'huwag-munang-buksan'] };
+
 export function buildSets(THREE, ctx, SETS) {
-  const { add, toon, M, P, world, trees, D, registry = {} } = ctx;
+  const { add, toon, M, P, world, trees, D, registry = {}, anchors = {}, interactables = {} } = ctx;
   const cache = {}, C = (c) => cache[c] || (cache[c] = toon({ color: c }));
   let O = 0, r = P.rng(1);
   const mesh = (g, c, x, y, z, opts) => add(g, typeof c === 'string' ? C(c) : c, O + x, D + y, z, world, opts);
@@ -15,14 +19,11 @@ export function buildSets(THREE, ctx, SETS) {
   const pick = (a) => a[Math.floor(r() * a.length)], vary = (v, k = 0.2) => v * (1 - k + r() * 2 * k);
 
   // ---- anti-flicker painted material & flat wall/floor helpers ----
-  /** Create a Canvas2D for painted set textures. */
   const canv = (draw, w = 256, h = 256) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
-  /** Anti-shimmer painted toon material (uses P.tex: SRGB + RepeatWrapping + mipmaps + anisotropy 4). */
   const texMat = (cv, u = 1, v = 1, opts = {}) => {
     const t = P.tex(cv, u, v);
     return toon({ map: t, color: opts.color || '#ffffff', ...opts });
   };
-  /** Flat wall decor (calendars, posters, signs, art) painted onto ONE plane with polygonOffset — never stack tiny 3D boxes on walls. */
   const wallArt = (w, h, draw, x, y, z, { ry = 0, cw = 256, ch = 320, border = null } = {}) => {
     const cv = canv((g, W, H) => { draw(g, W, H); }, cw, ch);
     const t = new THREE.CanvasTexture(cv);
@@ -38,15 +39,12 @@ export function buildSets(THREE, ctx, SETS) {
     }
     return g;
   };
-  /** Floor mat / banig / rug with safe vertical clearance (>= 0.015m above floor top) to prevent Z-fighting. */
   const rug = (w, d, matOrCol, x, z, y = 0.03, ry = 0) => {
     const m = typeof matOrCol === 'string' ? C(matOrCol) : matOrCol;
     return box(w, 0.016, d, m, x, Math.max(0.028, y), z, ry, 0, { cast: false });
   };
   let patchIdx = 0;
-  /** Layered ground patch (dirt clearing, path, puddle) with automatic height stepping (>= 0.018m) and polygonOffset so it never Z-fights. */
   const glowCache = {};
-  /** Practical glowing lamp / gasera / bulb halo + optional warm PointLight so 2.5D lit character planes catch real warm pools. */
   const lampGlow = (x, y, z, col = '#ffcf78', radius = 0.55, intensity = 1.6, dist = 7) => {
     const grp = new THREE.Group(); grp.position.set(O + x, D + y, z); world.add(grp);
     if (intensity > 0) {
@@ -70,27 +68,253 @@ export function buildSets(THREE, ctx, SETS) {
     m.rotation.x = -Math.PI / 2; m.scale.set(sx, sz, 1);
     return m;
   };
-  /** Register an interactive set prop or group by ID so story.js can toggle visibility or transform via worldAt(f).hide / .props. */
+
+  const makeLocalK = (grp) => {
+    const localAdd = (geo, c, x = 0, y = 0, z = 0, opts = {}) => add(geo, typeof c === 'string' ? C(c) : c, x, y, z, grp, opts);
+    return {
+      group: grp,
+      box: (w, h, d, c, x, y, z, ry = 0, rz = 0, opts) => { const m = localAdd(new THREE.BoxGeometry(w, h, d), c, x, y, z, opts); m.rotation.set(0, ry, rz); return m; },
+      cyl: (a, b, h, c, x, y, z, rx = 0, rz = 0, opts) => { const m = localAdd(new THREE.CylinderGeometry(a, b, h, 12), c, x, y, z, opts); m.rotation.set(rx, 0, rz); return m; },
+      ball: (s, c, x, y, z, sx = 1, sy = 1, sz = 1, opts) => { const m = localAdd(new THREE.SphereGeometry(s, 12, 8), c, x, y, z, opts); m.scale.set(sx, sy, sz); return m; },
+      mesh: (geo, c, x, y, z, opts) => localAdd(geo, c, x, y, z, opts),
+    };
+  };
+
   const named = (id, fnOrObj) => {
     if (typeof fnOrObj === 'function') {
       const grp = new THREE.Group(); grp.position.set(O, D, 0); world.add(grp);
-      const localAdd = (geo, c, x = 0, y = 0, z = 0, opts = {}) => add(geo, typeof c === 'string' ? C(c) : c, x, y, z, grp, opts);
-      fnOrObj({
-        group: grp,
-        box: (w, h, d, c, x, y, z, ry = 0, rz = 0, opts) => { const m = localAdd(new THREE.BoxGeometry(w, h, d), c, x, y, z, opts); m.rotation.set(0, ry, rz); return m; },
-        cyl: (a, b, h, c, x, y, z, rx = 0, rz = 0, opts) => { const m = localAdd(new THREE.CylinderGeometry(a, b, h, 12), c, x, y, z, opts); m.rotation.set(rx, 0, rz); return m; },
-        ball: (s, c, x, y, z, sx = 1, sy = 1, sz = 1, opts) => { const m = localAdd(new THREE.SphereGeometry(s, 12, 8), c, x, y, z, opts); m.scale.set(sx, sy, sz); return m; },
-        mesh: (geo, c, x, y, z, opts) => localAdd(geo, c, x, y, z, opts),
-      });
+      fnOrObj(makeLocalK(grp));
+      grp.userData.basePos = grp.position.clone();
+      grp.userData.baseRot = grp.rotation.clone();
       registry[id] = grp;
       return grp;
+    }
+    if (fnOrObj && fnOrObj.position && !fnOrObj.userData.basePos) {
+      fnOrObj.userData.basePos = fnOrObj.position.clone();
+      fnOrObj.userData.baseRot = fnOrObj.rotation.clone();
     }
     registry[id] = fnOrObj;
     return fnOrObj;
   };
 
+  // ---- v6 INTERACTIVE WORLD & ANCHOR SYSTEM ----
+  const anchor = (id, pos, meta = {}) => {
+    const [x, y, z] = pos;
+    const entry = {
+      id,
+      x: +(O + x).toFixed(4),
+      y: +y.toFixed(4),
+      z: +z.toFixed(4),
+      world: [+(O + x).toFixed(4), +(D + y).toFixed(4), +z.toFixed(4)],
+      local: [+x.toFixed(4), +y.toFixed(4), +z.toFixed(4)],
+      ...meta,
+    };
+    anchors[id] = entry;
+    return entry;
+  };
+
+  const rotXZ = (lx, lz, ry) => [
+    lx * Math.cos(ry) + lz * Math.sin(ry),
+    -lx * Math.sin(ry) + lz * Math.cos(ry),
+  ];
+
+  const interactive = (id, spec = {}, buildFn = null) => {
+    const { x = 0, y = 0, z = 0, ry = 0, kind = 'custom', subAnchors = {} } = spec;
+    const grp = new THREE.Group();
+    grp.position.set(O + x, D + y, z);
+    grp.rotation.y = ry;
+    world.add(grp);
+    const localK = makeLocalK(grp);
+    const hook = buildFn ? buildFn(localK, grp) : null;
+    grp.userData.basePos = grp.position.clone();
+    grp.userData.baseRot = grp.rotation.clone();
+    registry[id] = grp;
+    for (const [subName, subVal] of Object.entries(subAnchors)) {
+      const [lx, ly, lz] = subVal.pos || subVal;
+      const [rx_, rz_] = rotXZ(lx, lz, ry);
+      anchor(`${id}.${subName}`, [x + rx_, y + ly, z + rz_], {
+        parentId: id,
+        kind: subVal.kind || kind,
+        yaw: subVal.yaw ?? ry,
+        ...(typeof subVal === 'object' && !Array.isArray(subVal) ? subVal.meta : {}),
+      });
+    }
+    interactables[id] = {
+      id, kind, group: grp,
+      apply: (hook && typeof hook.apply === 'function') ? hook.apply : null,
+      reset: (hook && typeof hook.reset === 'function') ? hook.reset : null,
+    };
+    return grp;
+  };
+
+  const chair = (id, x, z, {
+    seatY = 0.45, w = 0.44, d = 0.44, backH = 0.46, ry = 0,
+    color = '#9a6a3c', legColor = '#6b4426', backrest = true,
+  } = {}) => {
+    const fx = Math.sin(ry), fz = Math.cos(ry);
+    const grp = interactive(id, { x, y: 0, z, ry, kind: 'seat' }, (l) => {
+      l.box(w, 0.055, d, color, 0, seatY - 0.028, 0);
+      const lx = w * 0.5 - 0.04, lz = d * 0.5 - 0.04;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        l.box(0.048, seatY - 0.03, 0.048, legColor, sx * lx, (seatY - 0.03) * 0.5, sz * lz);
+      }
+      if (backrest) {
+        l.box(w, 0.07, 0.045, color, 0, seatY + backH - 0.04, -lz);
+        l.box(w * 0.88, 0.05, 0.035, color, 0, seatY + backH * 0.52, -lz);
+        for (const sx of [-1, 1]) l.box(0.048, backH, 0.048, legColor, sx * lx, seatY + backH * 0.5, -lz);
+      }
+    });
+    anchor(`${id}.seat`, [x, seatY, z], { kind: 'seat', seatY, yaw: ry, chairId: id });
+    anchor(`${id}.front`, [x + fx * (d * 0.5 + 0.34), 0, z + fz * (d * 0.5 + 0.34)], { kind: 'stand', yaw: ry + Math.PI, chairId: id });
+    anchor(`${id}.back`, [x - fx * (d * 0.5 + 0.34), 0, z - fz * (d * 0.5 + 0.34)], { kind: 'stand', yaw: ry, chairId: id });
+    return grp;
+  };
+
+  const bed = (id, x, z, {
+    w = 1.75, d = 0.96, h = 0.44, ry = 0,
+    wood = '#7a5434', sheet = '#f1e6cc', blanket = '#3d6a8a', pillow = '#fbf6e8',
+  } = {}) => {
+    const fx = Math.sin(ry), fz = Math.cos(ry);
+    const matTop = h + 0.14;
+    const grp = interactive(id, { x, y: 0, z, ry, kind: 'bed' }, (l) => {
+      l.box(w, 0.11, d, wood, 0, h - 0.05, 0);
+      l.box(w - 0.05, 0.14, d - 0.05, sheet, 0, h + 0.07, 0);
+      l.box(w * 0.62, 0.08, d - 0.02, blanket, w * 0.17, matTop + 0.02, 0);
+      l.box(0.36, 0.12, d * 0.64, pillow, -w * 0.34, matTop + 0.05, 0);
+      l.box(0.08, h + 0.48, d, wood, -w * 0.5 - 0.03, (h + 0.48) * 0.5, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        l.box(0.08, h, 0.08, '#5a3a24', sx * (w * 0.5 - 0.06), h * 0.5, sz * (d * 0.5 - 0.06));
+      }
+    });
+    anchor(`${id}.lie`, [x, matTop, z], { kind: 'bed', bedY: matTop, yaw: ry, bedId: id });
+    anchor(`${id}.sitEdge`, [x + fx * (d * 0.42), matTop, z + fz * (d * 0.42)], { kind: 'seat', seatY: matTop, yaw: ry, bedId: id });
+    anchor(`${id}.side`, [x + fx * (d * 0.5 + 0.42), 0, z + fz * (d * 0.5 + 0.42)], { kind: 'stand', yaw: ry, bedId: id });
+    return grp;
+  };
+
+  const surface = (id, x, z, w = 1.2, d = 0.65, h = 0.72, {
+    color = '#8a6238', legColor = null, ry = 0, topThick = 0.065,
+  } = {}) => {
+    const lc = legColor || color;
+    const fx = Math.sin(ry), fz = Math.cos(ry);
+    const rx = Math.cos(ry), rz = -Math.sin(ry);
+    const topY = h + topThick * 0.5;
+    const grp = interactive(id, { x, y: 0, z, ry, kind: 'surface' }, (l) => {
+      l.box(w, topThick, d, color, 0, h, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        l.box(0.06, h, 0.06, lc, sx * (w * 0.5 - 0.08), h * 0.5, sz * (d * 0.5 - 0.08));
+      }
+    });
+    anchor(`${id}.top`, [x, topY, z], { kind: 'surface', surfaceY: topY, w, d, yaw: ry, surfaceId: id });
+    anchor(`${id}.left`, [x - rx * (w * 0.32), topY, z - rz * (w * 0.32)], { kind: 'surface', surfaceY: topY, surfaceId: id });
+    anchor(`${id}.right`, [x + rx * (w * 0.32), topY, z + rz * (w * 0.32)], { kind: 'surface', surfaceY: topY, surfaceId: id });
+    anchor(`${id}.front`, [x + fx * (d * 0.5 + 0.42), 0, z + fz * (d * 0.5 + 0.42)], { kind: 'stand', yaw: ry + Math.PI, surfaceId: id });
+    return grp;
+  };
+
+  const door = (id, x, z, {
+    w = 0.96, h = 2.02, ry = 0, color = '#7a4a2a', frameColor = '#5a3a24',
+    knobColor = '#e8c34a', hingeSide = -1, swingDir = 1, maxDeg = 95, frame = true,
+  } = {}) => {
+    const fx = Math.sin(ry), fz = Math.cos(ry);
+    const maxRad = (maxDeg * Math.PI) / 180;
+    const pivot = new THREE.Group();
+    const grp = interactive(id, { x, y: 0, z, ry, kind: 'door' }, (l, root) => {
+      if (frame) {
+        l.box(0.08, h + 0.08, 0.14, frameColor, -w * 0.5 - 0.04, (h + 0.08) * 0.5, 0);
+        l.box(0.08, h + 0.08, 0.14, frameColor, w * 0.5 + 0.04, (h + 0.08) * 0.5, 0);
+        l.box(w + 0.16, 0.09, 0.16, frameColor, 0, h + 0.045, 0);
+      }
+      pivot.position.set(hingeSide * (w * 0.5), 0, 0);
+      root.add(pivot);
+      const leafOffset = -hingeSide * (w * 0.5);
+      const pk = makeLocalK(pivot);
+      pk.box(w - 0.02, h - 0.02, 0.055, color, leafOffset, h * 0.5, 0);
+      pk.box(w * 0.72, h * 0.34, 0.068, frameColor, leafOffset, h * 0.72, 0, 0, 0, { cast: false });
+      pk.box(w * 0.72, h * 0.34, 0.068, frameColor, leafOffset, h * 0.28, 0, 0, 0, { cast: false });
+      const knobX = -hingeSide * (w - 0.13);
+      pk.ball(0.042, knobColor, knobX, 0.96, 0.055);
+      pk.ball(0.042, knobColor, knobX, 0.96, -0.055);
+      return {
+        reset: () => { pivot.rotation.y = 0; },
+        apply: (amt) => {
+          const v = typeof amt === 'number' ? amt : (amt && amt.open) || 0;
+          pivot.rotation.y = hingeSide * swingDir * v * maxRad;
+        },
+      };
+    });
+    const [hx, hz] = rotXZ(hingeSide * (w * 0.5), 0, ry);
+    const [kx, kz] = rotXZ(-hingeSide * (w * 0.5 - 0.13), 0.055, ry);
+    anchor(`${id}.threshold`, [x, 0, z], { kind: 'doorway', w, h, yaw: ry, doorId: id });
+    anchor(`${id}.hinge`, [x + hx, 1.0, z + hz], { kind: 'hinge', doorId: id });
+    anchor(`${id}.handle`, [x + kx, 0.96, z + kz], { kind: 'handle', doorId: id });
+    anchor(`${id}.outside`, [x - fx * 0.85, 0, z - fz * 0.85], { kind: 'stand', yaw: ry, doorId: id });
+    anchor(`${id}.inside`, [x + fx * 0.85, 0, z + fz * 0.85], { kind: 'stand', yaw: ry + Math.PI, doorId: id });
+    return grp;
+  };
+
+  const windowOpening = (id, x, y, z, {
+    w = 1.25, h = 1.05, ry = 0, frameColor = '#7a5434', glassColor = '#a9d4e8',
+    style = 'slide', maxOpen = 0.48,
+  } = {}) => {
+    const fx = Math.sin(ry), fz = Math.cos(ry);
+    const grp = interactive(id, { x, y, z, ry, kind: 'window' }, (l, root) => {
+      l.box(w + 0.12, 0.07, 0.12, frameColor, 0, h * 0.5 + 0.03, 0);
+      l.box(w + 0.12, 0.08, 0.16, frameColor, 0, -h * 0.5 - 0.03, 0.02);
+      l.box(0.07, h, 0.12, frameColor, -w * 0.5 - 0.03, 0, 0);
+      l.box(0.07, h, 0.12, frameColor, w * 0.5 + 0.03, 0, 0);
+      if (style === 'shutter') {
+        const pL = new THREE.Group(), pR = new THREE.Group();
+        pL.position.set(-w * 0.5, 0, 0.03); pR.position.set(w * 0.5, 0, 0.03);
+        root.add(pL, pR);
+        makeLocalK(pL).box(w * 0.49, h - 0.04, 0.04, frameColor, w * 0.245, 0, 0);
+        makeLocalK(pR).box(w * 0.49, h - 0.04, 0.04, frameColor, -w * 0.245, 0, 0);
+        return {
+          reset: () => { pL.rotation.y = 0; pR.rotation.y = 0; },
+          apply: (amt) => {
+            const v = typeof amt === 'number' ? amt : (amt && amt.open) || 0;
+            const ang = v * 1.45;
+            pL.rotation.y = -ang; pR.rotation.y = ang;
+          },
+        };
+      }
+      const sash = new THREE.Group();
+      root.add(sash);
+      const sk = makeLocalK(sash);
+      const gMat = toon({ color: glassColor, transparent: true, opacity: 0.45 });
+      sk.box(w - 0.06, h * 0.48, 0.025, gMat, 0, -h * 0.24, 0.02, 0, 0, { cast: false });
+      sk.box(w - 0.04, 0.045, 0.045, frameColor, 0, -h * 0.46, 0.025);
+      sk.box(w - 0.04, 0.045, 0.045, frameColor, 0, -0.01, 0.025);
+      l.box(w - 0.06, h * 0.48, 0.02, gMat, 0, h * 0.24, -0.02, 0, 0, { cast: false });
+      return {
+        reset: () => { sash.position.y = 0; },
+        apply: (amt) => {
+          const v = typeof amt === 'number' ? amt : (amt && amt.open) || 0;
+          sash.position.y = v * h * maxOpen;
+        },
+      };
+    });
+    anchor(`${id}.sill`, [x, y - h * 0.5, z], { kind: 'window', sillY: y - h * 0.5, w, h, yaw: ry, windowId: id });
+    anchor(`${id}.center`, [x, y, z], { kind: 'window', yaw: ry, windowId: id });
+    anchor(`${id}.inside`, [x + fx * 0.55, 0, z + fz * 0.55], { kind: 'stand', yaw: ry + Math.PI, windowId: id });
+    anchor(`${id}.outside`, [x - fx * 0.55, 0, z - fz * 0.55], { kind: 'stand', yaw: ry, windowId: id });
+    return grp;
+  };
+
+  const prop3D = (id, x, y, z, buildFn, { art = null, ry = 0 } = {}) => {
+    const grp = new THREE.Group();
+    grp.position.set(O + x, D + y, z);
+    grp.rotation.y = ry;
+    world.add(grp);
+    if (typeof buildFn === 'function') buildFn(makeLocalK(grp), grp);
+    grp.userData.basePos = grp.position.clone();
+    grp.userData.baseRot = grp.rotation.clone();
+    registry[id] = grp;
+    anchor(`${id}.rest`, [x, y, z], { kind: 'prop', propId: id, art, yaw: ry });
+    return grp;
+  };
+
   const WALLS = ['#e6d6b0', '#3f9aa6', '#e0a070', '#f1e6cc', '#c9d8a8', '#d9b3b0'], ROOFS = ['#b8282b', '#8a4a32', '#3d6a8a', '#c0653a'], GREEN = ['#3f7f3a', '#4f9a45', '#6c9a42', '#7ab648'];
-  // ---- parts ----
   const bush = (x, z, s = 0.5, y = 0) => { const c = pick(GREEN); for (let i = 0; i < 7; i++) ball(s * vary(0.55, 0.35), i % 3 ? c : pick(GREEN), x + (r() - 0.5) * s * 1.5, y + s * (0.35 + r() * 0.55), z + (r() - 0.5) * s * 0.6); };
   const tuft = (x, z) => { for (let i = 0; i < 6; i++) { const m = mesh(new THREE.BoxGeometry(0.012, vary(0.065, 0.4), 0.012), pick(['#6c9a42', '#8aaa48', '#a2b85a']), x + (i - 3) * 0.014, 0.028, z + (r() - 0.5) * 0.05); m.rotation.z = (i - 2.5) * 0.22; } };
   const palm = (x, z, h) => { const g = new THREE.Group(); g.position.set(O + x, D, z); world.add(g); trees.push(g); add(new THREE.CylinderGeometry(0.11, 0.2, h, 8), C('#8a6a48'), 0, h / 2, 0, g); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, l = add(new THREE.SphereGeometry(1, 10, 6), C(i % 2 ? '#4f9a45' : '#6fae3e'), Math.cos(a) * 0.85, h - 0.1, Math.sin(a) * 0.85, g); l.scale.set(1, 0.07, 0.24); l.rotation.set(0, -a, -0.35); } };
@@ -126,14 +350,12 @@ export function buildSets(THREE, ctx, SETS) {
     box(9, 6, 0.2, wall, 0, 3, -2.6); box(9, 0.95, 0.04, trim, 0, 0.48, -2.47); box(9, 0.07, 0.07, '#f1e6cc', 0, 0.98, -2.44);
     for (let x = -4; x < 4.2; x += 0.6) box(0.02, 0.9, 0.02, floor, x, 0.47, -2.44, 0, 0, { cast: false });
     for (const s of [-1, 1]) box(0.2, 6, 4, wall, s * 4.4, 3, -0.6);
-    // upper wall: rafters, high shelf, hanging things, so tall frames are never blank
     box(9, 0.16, 0.2, '#6e4a34', 0, 3.55, -2.4); for (const x of [-2.1, 0, 2.1]) box(0.13, 1.6, 0.12, '#6e4a34', x, 4.35, -2.42);
     box(1.7, 0.06, 0.28, '#7a5434', -0.9, 2.95, -2.35); for (let i = 0; i < 4; i++) { const h = vary(0.26); box(vary(0.28), h, 0.2, pick(['#b59a6a', '#3d6a8a', '#c0653a', '#f1e6cc']), -1.55 + i * 0.43, 2.98 + h / 2, -2.33); }
     calendar(0.95, 2.9, -2.45, 0.42, 0.56);
     for (const x of [-1.6, 1.5]) { box(0.012, 0.5, 0.012, '#2a2228', x, 3.25, -2.2); cyl(0.14, 0.11, 0.18, pick(['#5c5a57', '#b8282b']), x, 2.95, -2.2); }
     box(0.012, 0.9, 0.012, '#2a2228', 0.15, 3.75, -1.6); cyl(0.05, 0.2, 0.18, '#3f9aa6', 0.15, 3.25, -1.6); ball(0.07, '#ffd27a', 0.15, 3.13, -1.6);
   };
-  // ---- recipes ----
   const PLACES = {
     site() {
       ground(['#b98a52', '#a97a48', '#c39660'], 34); for (const x of [-0.55, -0.2]) flat(0.14, 8, '#8a6238', x + 1.1, 1.5, 0.018, 0.18);
@@ -200,9 +422,7 @@ export function buildSets(THREE, ctx, SETS) {
       mat(0.2, 2.0, 2.0, 1.5); slippers(-0.9, 0.5, '#4a3a44'); box(0.55, 0.3, 0.4, '#b59a6a', 1.35, 0.15, 0.3, -0.3); box(0.57, 0.04, 0.42, '#8a6a48', 1.35, 0.32, 0.3, -0.3); pot(1.5, 1.6); box(0.45, 0.07, 0.45, '#a4763f', -1.2, 0.3, 2.3, 0.3); for (const d of [-0.15, 0.15]) box(0.06, 0.3, 0.06, '#8a6238', -1.2 + d, 0.15, 2.3);
     },
   };
-  // backdrop strip behind all places (skipped when all sets declare noBackdrop: true)
   const hasBackdrop = !SETS.every((s) => s.noBackdrop);
-  // fallback ground under everything (skipped when all sets build their own ground with noGround: true)
   if (!SETS.every((s) => s.noGround)) {
     const gMat = M.dirt.clone();
     gMat.polygonOffset = true; gMat.polygonOffsetFactor = 4; gMat.polygonOffsetUnits = 4;
@@ -225,7 +445,11 @@ export function buildSets(THREE, ctx, SETS) {
       }
     }
   }
-  const k = { mesh, box, flat, cyl, ball, pick, vary, bush, tuft, palm, house, stones, ground, can, slippers, pot, table, plate, tin, frame, calendar, windowP, chicken, bunting, room, canv, texMat, wallArt, rug, groundPatch, lampGlow, named, C, P, THREE };
+  const k = {
+    mesh, box, flat, cyl, ball, pick, vary, bush, tuft, palm, house, stones, ground, can, slippers, pot, table, plate, tin,
+    frame, calendar, windowP, chicken, bunting, room, canv, texMat, wallArt, rug, groundPatch, lampGlow, named,
+    anchor, interactive, chair, bed, surface, door, windowOpening, prop3D, anchors, interactables, C, P, THREE,
+  };
   for (const s of SETS) {
     O = s.x; r = P.rng(s.seed || 1);
     if (s.build) { s.build(k); continue; }

@@ -1,7 +1,8 @@
-// Pre-render story audit (framing + camera turn speed + motion/prop sanity without rendering).
+// Pre-render story audit (Komatsu Workshop v6).
 // Checks: 80% safe framing (interior & exterior), blocked faces, camera turn speed (<= 2.5 deg/f),
-// frozen on-screen characters (> 12f), actor teleports, 1-sample back-view flips,
-// held items left on idle/reaction poses, and duplicate/detached prop cards.
+// frozen on-screen characters (> 12f, rig-aware), actor teleports, 1-sample back-view flips,
+// held items (R & L) left on idle/reaction poses, prop conservation (never simultaneously held & visible in world),
+// duplicate/detached prop cards, and Stage 1->2 world_contract / world_anchors consistency.
 // Usage: node tools/audit.mjs jobs/<slug>/story.js [step=5]
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,11 +17,24 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-'));
 fs.cpSync(new URL('../kit/engine', import.meta.url), tmp, { recursive: true });
 fs.copyFileSync(file, path.join(tmp, 'story.js'));
 const jobDir = path.dirname(path.resolve(file));
-for (const sib of ['lips.js', 'cast.js', 'world.js']) {
+for (const sib of ['lips.js', 'cast.js', 'world.js', 'world_anchors.json']) {
   const src = path.join(jobDir, sib);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(tmp, sib));
 }
 fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
+
+// Load Stage 2 world_anchors.json into globalThis.__WORLD_ANCHORS so interact.js helpers resolve cleanly
+const anchorsPath = path.join(jobDir, 'world_anchors.json');
+let loadedAnchors = {};
+if (fs.existsSync(anchorsPath)) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(anchorsPath, 'utf8'));
+    loadedAnchors = parsed.anchors || parsed;
+    globalThis.__WORLD_ANCHORS = loadedAnchors;
+  } catch (e) {
+    console.error('WARN: failed to parse world_anchors.json:', e.message);
+  }
+}
 
 for (const m of fs.readFileSync(file, 'utf8').matchAll(/import\s*\{([^}]*)\}\s*from\s*'\.\/([\w-]+\.js)'/g)) {
   if (!fs.existsSync(path.join(tmp, m[2]))) {
@@ -42,7 +56,7 @@ for (const m of fs.readFileSync(file, 'utf8').matchAll(/import\s*\{([^}]*)\}\s*f
 
 const S = await import(pathToFileURL(path.join(tmp, 'story.js')));
 let isChar = false, charId = null, charOpts = null;
-const T = new Proxy({ OUTFITS: {} }, {
+const T = new Proxy({ OUTFITS: {}, prop: () => {} }, {
   get: (o, k) => (k in o ? o[k] : (...a) => {
     if (/^(romanFront|rideCard|lieCard|floorLieCard|outOfBedCard)$/.test(k)) {
       isChar = true;
@@ -81,6 +95,13 @@ const addWarn = (k, f) => (warns[k] ||= []).push(f);
 const history = {};
 const DECK = S.DECK ?? 6;
 const IDLE_POSES = new Set(['hip', 'cheek', 'wave']);
+const q2 = (v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v ?? '');
+const rigSig = (rig) => {
+  if (!rig) return '';
+  try {
+    return JSON.stringify(rig, (_, v) => (typeof v === 'number' ? Math.round(v * 10) / 10 : v));
+  } catch { return ''; }
+};
 
 for (let f = 0; f < S.TOTAL; f += step) {
   const C = S.camAt(f), N = S.camAt(Math.min(S.TOTAL - 1, f + 1));
@@ -97,7 +118,9 @@ for (let f = 0; f < S.TOTAL; f += step) {
 
   const shot = (S.camAt.report || []).filter((r) => r.t !== undefined && r.t * 30 <= f).at(-1);
   const actors = S.actorsAt(f, T);
+  const worldS = S.worldAt ? S.worldAt(f) : {};
   const people = [], props = [];
+  const heldPropIds = new Set();
 
   actors.forEach((a, i) => {
     isChar = false; charId = null; charOpts = null;
@@ -108,11 +131,11 @@ for (let f = 0; f < S.TOTAL; f += step) {
       const s = a.s || 1;
       const headPt = project(C, [a.x, a.y + 1.5 * s, a.z ?? 0]);
       const onScreen = !!(headPt && headPt[0] >= 0 && headPt[0] <= 1 && headPt[1] >= 0 && headPt[1] <= 1);
-      const q2 = (v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v ?? '');
       const sig = [
         q2(a.x), q2(a.y), q2(a.z ?? 0), q2(a.worldYaw),
         opts.expr || '', opts.L || '', opts.R || '', opts.lip || '-',
         q2(opts.bob), q2(opts.headTilt), q2(opts.bodyTurn), q2(opts.headTurn), q2(opts.gait),
+        rigSig(opts.rig),
       ].join('|');
       people.push({ a, i, id, opts, onScreen });
       (history[id] ||= []).push({
@@ -120,13 +143,31 @@ for (let f = 0; f < S.TOTAL; f += step) {
         back: !!opts.back, facing: opts.facing || 0, onScreen, sig,
       });
 
-      if (opts.item && IDLE_POSES.has(opts.R)) {
+      if (opts.item && IDLE_POSES.has(opts.R) && !(opts.rig && (opts.rig.handR || opts.rig.armR))) {
         addWarn(`${id}: opts.item still attached during '${opts.R}' pose`, f);
+      }
+      if (opts.itemL && IDLE_POSES.has(opts.L) && !(opts.rig && (opts.rig.handL || opts.rig.armL))) {
+        addWarn(`${id}: opts.itemL still attached during '${opts.L}' pose`, f);
+      }
+      for (const it of [opts.item, opts.itemL]) {
+        if (it && it.propId) {
+          if (heldPropIds.has(it.propId)) addWarn(`prop "${it.propId}" held by two characters simultaneously`, f);
+          heldPropIds.add(it.propId);
+        }
       }
     } else {
       props.push({ a, i, key: String(a.key || `prop_${i}`) });
     }
   });
+
+  // v6 Persistent Prop Conservation Check: never both visible in 3D world AND held in a character's hand
+  if (worldS && worldS.props) {
+    for (const [pid, pst] of Object.entries(worldS.props)) {
+      if (heldPropIds.has(pid) && pst && pst.visible !== false) {
+        addWarn(`prop duplication: "${pid}" is held in hand AND visible in worldAt().props`, f);
+      }
+    }
+  }
 
   if (!fastWhip) {
     for (const { a, id } of people) {
@@ -172,7 +213,7 @@ for (let f = 0; f < S.TOTAL; f += step) {
     if (/held|carry|hand/i.test(p.key)) {
       const near = people.find(({ a }) => Math.hypot(a.x - p.a.x, (a.z ?? 0) - (p.a.z ?? 0)) < 0.6);
       if (near && (p.a.y - DECK) < 0.5) {
-        addWarn(`detached low prop "${p.key}" near ${near.id} (use roman.js opts.item instead)`, f);
+        addWarn(`detached low prop "${p.key}" near ${near.id} (use roman.js opts.item / PropTracker instead)`, f);
       }
     }
   }
@@ -204,6 +245,12 @@ for (const [id, seq] of Object.entries(history)) {
   }
 }
 
+// Stage 1->2 contract check if both files exist
+const contractPath = path.join(jobDir, 'world_contract.json');
+if (fs.existsSync(contractPath) && !fs.existsSync(anchorsPath)) {
+  addWarn('world_contract.json exists but world_anchors.json is missing (run node tools/export_anchors.mjs <slug>)', 0);
+}
+
 const rows = Object.entries(found);
 const wrows = Object.entries(warns);
 console.log(
@@ -218,6 +265,6 @@ if (wrows.length) {
   console.log('PASS: no camera-speed, frozen-actor, teleport, facing-flip, or prop warnings');
 }
 
-const hardFail = rows.length > 0 || wrows.some(([k]) => /teleport|1-sample back-view flip|frozen > 12/.test(k));
+const hardFail = rows.length > 0 || wrows.some(([k]) => /teleport|1-sample back-view flip|frozen > 12|prop duplication|held by two/.test(k));
 if (hardFail) process.exitCode = 1;
 fs.rmSync(tmp, { recursive: true });

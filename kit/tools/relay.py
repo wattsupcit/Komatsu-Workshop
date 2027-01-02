@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Relay helper for Komatsu-Workshop. Requires env GH_TOKEN (never print it).
+"""Relay helper for Komatsu-Workshop (v6). Requires env GH_TOKEN (never print it).
   python3 relay.py setup [dir]                  clone or update the repo (default ./Komatsu-Workshop)
-  python3 relay.py save <slug> ["message"]      SAVE: commit everything in jobs/<slug>, push, then VERIFY it is on GitHub (run inside the clone, every few minutes)
+  python3 relay.py save <slug> ["message"]      SAVE: commit everything in jobs/<slug>, push, then VERIFY it is on GitHub
   python3 relay.py push <slug> ["message"]      older, unverified version of save
-  python3 relay.py dispatch <slug> [shards=12] [first] [last]
+  python3 relay.py dispatch <slug> [shards=12] [first] [last] [--force]
   python3 relay.py stills <slug> <frames>
   python3 relay.py status [n=3]                 latest runs and their jobs
   python3 relay.py fetch <slug> [outdir=.]      download the newest release files for the job
@@ -89,6 +89,28 @@ def purge_runs(slug):
     print(f"deleted {len(ids)} run(s) with their logs and files")
 
 
+def check_dispatch_gate(slug, force=False):
+    """v6 hard approval lock: refuse render dispatch if stage_state.json exists and Stage 3 is not Boss-approved."""
+    if force:
+        return
+    root = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    base = root.stdout.strip() if root.returncode == 0 else os.getcwd()
+    st_path = os.path.join(base, "jobs", slug, "stage_state.json")
+    if not os.path.exists(st_path):
+        return
+    try:
+        with open(st_path, "r", encoding="utf-8") as f:
+            st = json.load(f)
+    except Exception as e:
+        sys.exit(f"BLOCKED: could not read {st_path}: {e}")
+    s3 = st.get("stages", {}).get("3", {})
+    if s3.get("status") != "approved":
+        sys.exit(
+            f"BLOCKED: Stage 3 for '{slug}' is '{s3.get('status', 'unknown')}', not 'approved'.\n"
+            f"Wait for Boss approval first, then run: python3 tools/gate.py approve {slug} 3"
+        )
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -142,9 +164,12 @@ def main():
         p = git("push", "-q", "origin", "HEAD:main", check=False)
         print("pushed" if p.returncode == 0 else p.stderr)
     elif c == "dispatch":
-        slug = a[0]
-        sh = a[1] if len(a) > 1 else "12"
-        inp = {"job": slug, "shards": sh, "first": a[2] if len(a) > 2 else "", "last": a[3] if len(a) > 3 else ""}
+        force = "--force" in a
+        args = [x for x in a if x != "--force"]
+        slug = args[0]
+        check_dispatch_gate(slug, force=force)
+        sh = args[1] if len(args) > 1 else "12"
+        inp = {"job": slug, "shards": sh, "first": args[2] if len(args) > 2 else "", "last": args[3] if len(args) > 3 else ""}
         api("/actions/workflows/render.yml/dispatches", "POST", {"ref": "main", "inputs": inp})
         print("render started:", inp)
     elif c == "stills":
