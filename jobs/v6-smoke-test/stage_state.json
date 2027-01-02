@@ -1,7 +1,7 @@
 {
   "slug": "v6-smoke-test",
   "pipeline_version": "6.0",
-  "current_stage": 2,
+  "current_stage": 3,
   "stages": {
     "1": {
       "name": "Foundation",
@@ -32,7 +32,7 @@
     },
     "2": {
       "name": "World Builder",
-      "status": "awaiting_approval",
+      "status": "approved",
       "substeps": {
         "2A": {
           "done": true,
@@ -54,18 +54,18 @@
         }
       },
       "completed_at": "2027-01-02T12:03:50Z",
-      "approved_at": null,
-      "boss_notes": ""
+      "approved_at": "2027-01-02T12:04:50Z",
+      "boss_notes": "Boss: Approve"
     },
     "3": {
       "name": "Characters, Puppet Animation, Audio & Render",
-      "status": "locked",
+      "status": "in_progress",
       "substeps": {
         "3A": {
-          "done": false,
-          "summary": "",
-          "commit": null,
-          "at": null
+          "done": true,
+          "summary": "cast, rig blocking, persistent prop tracker",
+          "commit": "c4548fd",
+          "at": "2027-01-02T12:06:06Z"
         },
         "3B": {
           "done": false,
@@ -92,11 +92,11 @@
     }
   },
   "handoff": {
-    "updated_at": "2027-01-02T12:03:50Z",
+    "updated_at": "2027-01-02T12:06:06Z",
     "last_account": "",
-    "last_summary": "[Stage 2 DONE] Interactive room built, contract passed, anchors exported.",
-    "next_substep": "BOSS_APPROVE_STAGE_2",
-    "next_action": "WAIT FOR BOSS APPROVAL on Stage 2. Do NOT start Stage 3 until Boss approves.",
+    "last_summary": "[3A] cast, rig blocking, persistent prop tracker",
+    "next_substep": "3B",
+    "next_action": "Build continuous flyCam + doorway splines, worldAt(f) doors/windows/props, fxAt, and audio.py + mix.py (Stage 3B).",
     "blockers": []
   }
 }
